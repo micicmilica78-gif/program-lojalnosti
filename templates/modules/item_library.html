@@ -1,0 +1,332 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Item Library | {{ business_name }}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/settings.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/core/components.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/item_library.css') }}">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    {% include 'components/sidebar.html' %}
+
+    <main class="main-content item-library-content">
+
+        <!-- PAGE HEADER -->
+        <header class="page-header">
+
+            <div>
+                <div class="breadcrumb">
+                    Items <span>/</span> Product Catalog
+                </div>
+
+                <h1>Item Library</h1>
+
+                <p class="page-description">
+                    Manage your products, prices and availability.
+                </p>
+            </div>
+
+            <button class="primary-button" id="addItemButton">
+                <span>+</span>
+                Add Item
+            </button>
+
+        </header>
+
+
+        <!-- KPI CARDS -->
+        <section class="statistics-grid">
+
+            <div class="stat-card">
+                <div class="stat-label">Total Items</div>
+                <div class="stat-value" id="totalItems">0</div>
+                <div class="stat-description">Products in library</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Active Items</div>
+                <div class="stat-value" id="activeItems">0</div>
+                <div class="stat-description">Currently active products</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Categories</div>
+                <div class="stat-value" id="totalCategories">0</div>
+                <div class="stat-description">Product categories</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Out of Stock</div>
+                <div class="stat-value" id="outOfStock">0</div>
+                <div class="stat-description">Products with zero stock</div>
+            </div>
+
+        </section>
+
+
+        <!-- TABLE CONTAINER -->
+        <section class="table-section">
+
+            <div class="table-heading">
+
+                <div>
+                    <h2>All Products</h2>
+                    <p>Browse and manage your product catalog.</p>
+                </div>
+
+                <div class="table-count" id="productCount">
+                    0 products
+                </div>
+
+            </div>
+
+
+            <!-- TOOLBAR -->
+            <div class="table-toolbar">
+
+                <div class="product-search">
+
+                    <svg viewBox="0 0 24 24"
+                         width="17"
+                         height="17"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2">
+
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+
+                    </svg>
+
+                    <input type="search"
+                           id="productSearch"
+                           placeholder="Search products...">
+
+                </div>
+
+
+                <div class="filter-group">
+
+                    <select id="categoryFilter">
+                        <option value="">All Categories</option>
+                        <option>Smartphones</option>
+                        <option>Laptops & Computers</option>
+                        <option>Tablets</option>
+                        <option>TVs & Monitors</option>
+                        <option>Audio & Headphones</option>
+                        <option>Gaming</option>
+                        <option>Smartwatches</option>
+                        <option>Accessories</option>
+                    </select>
+
+                    <select id="brandFilter">
+                        <option value="">All Brands</option>
+                        <option>Apple</option>
+                        <option>Samsung</option>
+                        <option>Sony</option>
+                        <option>ASUS</option>
+                        <option>Logitech</option>
+                    </select>
+
+                    <select id="statusFilter">
+                        <option value="">All Statuses</option>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- PRODUCT TABLE -->
+            <div class="table-wrapper">
+
+                <table class="product-table">
+
+                    <thead>
+                        <tr>
+                            <th>PRODUCT</th>
+                            <th>SKU</th>
+                            <th>BRAND</th>
+                            <th>CATEGORY</th>
+                            <th>PRICE</th>
+                            <th>STOCK</th>
+                            <th>STATUS</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="productTableBody">
+                    </tbody>
+
+                </table>
+
+                <div class="empty-state" id="emptyState" hidden>
+                    <h3>No products found</h3>
+                    <p>Try changing your search or filters.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- ADD / EDIT MODAL -->
+<div class="modal-overlay" id="itemModal" hidden>
+
+    <div class="item-modal">
+
+        <div class="modal-header">
+
+            <div>
+                <h2 id="modalTitle">Add Item</h2>
+                <p>Enter the product information below.</p>
+            </div>
+
+            <button class="modal-close" id="closeModal">
+                &times;
+            </button>
+
+        </div>
+
+
+        <form id="itemForm">
+
+            <input type="hidden" id="productId">
+
+            <div class="form-grid">
+
+                <div class="form-field full-width">
+                    <label for="productName">Product Name</label>
+                    <input type="text" id="productName"
+                           placeholder="e.g. iPhone 16 Pro" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="productSKU">SKU</label>
+                    <input type="text" id="productSKU"
+                           placeholder="e.g. APP-IP16P-256" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="productBrand">Brand</label>
+                    <select id="productBrand" required>
+                        <option value="">Select brand</option>
+                        <option>Apple</option>
+                        <option>Samsung</option>
+                        <option>Sony</option>
+                        <option>ASUS</option>
+                        <option>Lenovo</option>
+                        <option>HP</option>
+                        <option>LG</option>
+                        <option>Logitech</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="productCategory">Category</label>
+                    <select id="productCategory" required>
+                        <option value="">Select category</option>
+                        <option>Smartphones</option>
+                        <option>Laptops & Computers</option>
+                        <option>Tablets</option>
+                        <option>TVs & Monitors</option>
+                        <option>Audio & Headphones</option>
+                        <option>Gaming</option>
+                        <option>Smartwatches</option>
+                        <option>Accessories</option>
+                        <option>Home Appliances</option>
+                        <option>Networking</option>
+                        <option>Components</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="productPrice">Price (RSD)</label>
+                    <input type="number" id="productPrice"
+                           min="0" placeholder="0" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="productStock">Stock Quantity</label>
+                    <input type="number" id="productStock"
+                           min="0" placeholder="0" required>
+                </div>
+
+                <div class="form-field full-width">
+                    <label for="productStatus">Status</label>
+                    <select id="productStatus">
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+
+            </div>
+
+
+            <div class="modal-actions">
+
+                <button type="button"
+                        class="secondary-button"
+                        id="cancelModal">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="primary-button"
+                        id="saveItemButton">
+                    Save Item
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- INITIAL PRODUCT DATA -->
+<script id="initial-products" type="application/json">
+    {{ products | tojson }}
+</script>
+
+<!-- LOAD PRODUCT DATA -->
+<script>
+    const productDataElement = document.getElementById('initial-products');
+
+    window.INITIAL_PRODUCTS = productDataElement
+        ? JSON.parse(productDataElement.textContent)
+        : [];
+</script>
+
+
+<!-- JAVASCRIPT FILES -->
+<script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+<script src="{{ url_for('static', filename='js/core/utils.js') }}"></script>
+<script src="{{ url_for('static', filename='js/item_library.js') }}"></script>
+
+</body>
+</html>

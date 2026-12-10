@@ -1,0 +1,89 @@
+/* Shared page headers and buttons. Loaded after settings.css. */
+
+/* PAGE HEADER */
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+}
+
+.breadcrumb {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 12px;
+}
+
+.breadcrumb span {
+    margin: 0 7px;
+    color: #ccc;
+}
+
+.page-header h1 {
+    margin: 0;
+    font-size: 29px;
+    font-weight: 650;
+    letter-spacing: -0.8px;
+}
+
+.page-description {
+    margin: 8px 0 0;
+    color: #888;
+    font-size: 13px;
+}
+
+
+/* BUTTONS */
+
+.primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    min-height: 42px;
+    padding: 0 18px;
+
+    border: none;
+    border-radius: 9px;
+
+    background: #222;
+    color: white;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.primary-button:hover {
+    background: #444;
+    transform: translateY(-1px);
+}
+
+.primary-button span {
+    font-size: 19px;
+    font-weight: 300;
+}
+
+.secondary-button {
+    min-height: 40px;
+    padding: 0 17px;
+
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+
+    background: white;
+    color: #555;
+
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.secondary-button:hover {
+    background: #f7f7f7;
+}
+
+

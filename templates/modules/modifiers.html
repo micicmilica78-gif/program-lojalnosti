@@ -1,0 +1,433 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Modifiers | Items</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modifiers.css') }}">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    {% include 'components/sidebar.html' %}
+
+    <main class="main-content modifiers-page">
+
+        <!-- HEADER -->
+        <header class="page-header">
+
+            <div>
+                <div class="breadcrumb">
+                    Items <span>/</span> Product Customization <span>/</span> Modifiers
+                </div>
+
+                <h1>Modifiers</h1>
+
+                <p class="page-description">
+                    Manage additional services and options available with your products.
+                </p>
+            </div>
+
+            <button class="primary-button" id="createModifierButton">
+                <span>+</span> Create modifier
+            </button>
+
+        </header>
+
+
+        <!-- STATISTICS -->
+        <section class="statistics-grid">
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span>Total modifiers</span>
+                    <span class="stat-icon">▦</span>
+                </div>
+                <strong id="totalModifiers">0</strong>
+                <p>All modifier groups</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span>Active modifiers</span>
+                    <span class="stat-icon green">✓</span>
+                </div>
+                <strong id="activeModifiers">0</strong>
+                <p>Available for use</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span>Inactive modifiers</span>
+                    <span class="stat-icon gray">—</span>
+                </div>
+                <strong id="inactiveModifiers">0</strong>
+                <p>Currently disabled</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span>Assigned products</span>
+                    <span class="stat-icon blue">⌑</span>
+                </div>
+                <strong id="assignedProducts">0</strong>
+                <p>Products with modifiers</p>
+            </div>
+
+        </section>
+
+
+        <!-- TABLE SECTION -->
+        <section class="table-section">
+
+            <div class="table-heading">
+                <div>
+                    <h2>Modifier groups</h2>
+                    <p>Configure selectable options and additional services.</p>
+                </div>
+
+                <span class="results-count" id="modifiersCount">0 modifiers</span>
+            </div>
+
+
+            <!-- TOOLBAR -->
+            <div class="table-toolbar">
+
+                <div class="product-search modifiers-search">
+
+                    <svg viewBox="0 0 24 24" width="17" height="17"
+                         fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+
+                    <input type="search"
+                           id="modifierSearch"
+                           placeholder="Search modifiers...">
+
+                </div>
+
+                <div class="filter-group">
+
+                    <select id="modifierSelectionFilter">
+                        <option value="all">All selection types</option>
+                        <option value="Single">Single choice</option>
+                        <option value="Multiple">Multiple choice</option>
+                    </select>
+
+                    <select id="modifierStatusFilter">
+                        <option value="all">All statuses</option>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+
+                    <select id="modifierSort">
+                        <option value="name-asc">Name: A–Z</option>
+                        <option value="name-desc">Name: Z–A</option>
+                        <option value="newest">Recently added</option>
+                        <option value="oldest">Oldest first</option>
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- TABLE -->
+            <div class="table-wrapper">
+
+                <table class="modifiers-table">
+
+                    <thead>
+                        <tr>
+                            <th>MODIFIER GROUP</th>
+                            <th>CODE</th>
+                            <th>OPTIONS</th>
+                            <th>SELECTION</th>
+                            <th>PRODUCTS</th>
+                            <th>STATUS</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="modifiersTableBody"></tbody>
+
+                </table>
+
+                <div class="modifiers-empty-state" id="modifiersEmptyState" hidden>
+                    <div class="empty-icon">▦</div>
+                    <h3>No modifiers found</h3>
+                    <p>Try changing your search or filters.</p>
+
+                    <button class="secondary-button" id="emptyCreateModifierButton">
+                        Create modifier
+                    </button>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- CREATE / EDIT MODAL -->
+<div class="modal-overlay" id="modifierModal" hidden>
+
+    <div class="modifier-modal">
+
+        <div class="modal-header">
+
+            <div>
+                <h2 id="modifierModalTitle">Create modifier</h2>
+                <p>Configure a group of additional product options.</p>
+            </div>
+
+            <button type="button"
+                    class="modal-close"
+                    id="closeModifierModal">×</button>
+
+        </div>
+
+
+        <form id="modifierForm">
+
+            <input type="hidden" id="modifierEditId">
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label for="modifierName">Modifier name <span>*</span></label>
+                    <input type="text"
+                           id="modifierName"
+                           placeholder="e.g. Extended Warranty"
+                           maxlength="60"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="modifierCode">Code <span>*</span></label>
+                    <input type="text"
+                           id="modifierCode"
+                           placeholder="e.g. EXT-WARRANTY"
+                           maxlength="30"
+                           required>
+                </div>
+
+            </div>
+
+
+            <div class="form-group">
+                <label for="modifierDescription">Description</label>
+                <textarea id="modifierDescription"
+                          rows="2"
+                          maxlength="180"
+                          placeholder="Describe this modifier group..."></textarea>
+            </div>
+
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label for="modifierSelectionType">Selection type <span>*</span></label>
+                    <select id="modifierSelectionType" required>
+                        <option value="Single">Single choice</option>
+                        <option value="Multiple">Multiple choice</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="modifierStatus">Status</label>
+                    <select id="modifierStatus">
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+
+            </div>
+
+
+            <div class="form-group">
+                <label for="modifierOptions">
+                    Modifier options <span>*</span>
+                </label>
+
+                <textarea id="modifierOptions"
+                          rows="5"
+                          required
+                          placeholder="1 Year | 5000&#10;2 Years | 9000&#10;3 Years | 12500"></textarea>
+
+                <small>
+                    Enter one option per line, using the format: Option name | Price in RSD.
+                </small>
+            </div>
+
+
+            <div class="form-group">
+                <label for="modifierProducts">Assigned products</label>
+
+                <select id="modifierProducts" multiple size="5">
+                    {% for product in products %}
+                        <option value="{{ product.id }}">
+                            {{ product.name }} — {{ product.sku }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <small>
+                    Hold Cmd on Mac to select multiple products. Leave empty if this group is not assigned yet.
+                </small>
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="secondary-button"
+                        id="cancelModifierModal">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="primary-button"
+                        id="saveModifierButton">
+                    Create modifier
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- DETAILS MODAL -->
+<div class="modal-overlay" id="modifierDetailsModal" hidden>
+
+    <div class="modifier-modal details-modal">
+
+        <div class="modal-header">
+
+            <div>
+                <span class="details-eyebrow">MODIFIER DETAILS</span>
+                <h2 id="detailsModifierName">Extended Warranty</h2>
+                <p id="detailsModifierDescription">Additional warranty coverage.</p>
+            </div>
+
+            <button type="button"
+                    class="modal-close"
+                    id="closeModifierDetails">×</button>
+
+        </div>
+
+
+        <div class="details-content">
+
+            <div class="details-grid">
+
+                <div class="details-item">
+                    <span>Modifier ID</span>
+                    <strong id="detailsModifierId">MOD-001</strong>
+                </div>
+
+                <div class="details-item">
+                    <span>Code</span>
+                    <strong id="detailsModifierCode">EXT-WARRANTY</strong>
+                </div>
+
+                <div class="details-item">
+                    <span>Selection type</span>
+                    <strong id="detailsModifierSelection">Single</strong>
+                </div>
+
+                <div class="details-item">
+                    <span>Assigned products</span>
+                    <strong id="detailsModifierProductsCount">0</strong>
+                </div>
+
+                <div class="details-item">
+                    <span>Status</span>
+                    <strong id="detailsModifierStatus">Active</strong>
+                </div>
+
+                <div class="details-item">
+                    <span>Required</span>
+                    <strong id="detailsModifierRequired">No</strong>
+                </div>
+
+            </div>
+
+
+            <div class="details-section">
+                <h3>Available options</h3>
+                <div id="detailsModifierOptions" class="details-options-list"></div>
+            </div>
+
+
+            <div class="details-section">
+                <h3>Assigned products</h3>
+                <div id="detailsModifierProducts" class="details-products-list"></div>
+            </div>
+
+        </div>
+
+
+        <div class="modal-footer details-footer">
+
+            <button type="button"
+                    class="danger-text-button"
+                    id="deleteModifierFromDetails">
+                Delete modifier
+            </button>
+
+            <div>
+                <button type="button"
+                        class="secondary-button"
+                        id="closeModifierDetailsButton">
+                    Close
+                </button>
+
+                <button type="button"
+                        class="primary-button"
+                        id="editModifierFromDetails">
+                    Edit modifier
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- INITIAL DATA -->
+<script id="initial-modifiers" type="application/json">{{ modifiers | tojson }}</script>
+<script id="initial-modifier-products" type="application/json">{{ products | tojson }}</script>
+
+<script>
+    window.INITIAL_MODIFIERS = JSON.parse(
+        document.getElementById('initial-modifiers').textContent
+    );
+
+    window.MODIFIER_PRODUCTS = JSON.parse(
+        document.getElementById('initial-modifier-products').textContent
+    );
+</script>
+
+<script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+<script src="{{ url_for('static', filename='js/modifiers.js') }}"></script>
+
+</body>
+</html>
