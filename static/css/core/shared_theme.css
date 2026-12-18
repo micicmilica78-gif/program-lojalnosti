@@ -1,0 +1,2621 @@
+/* Repeated values for the shared theme. Keep selectors in source order. */
+:root {
+    --shared-control-border: 1.5px solid #b3bac4;
+    --shared-thin-border: 1px solid #b3bac4;
+    --shared-panel-border: 1px solid rgb(255 255 255 / 90%);
+    --shared-focus-ring: 0 0 0 3px rgb(47 127 224 / 16%);
+    --shared-divider: linear-gradient(90deg, rgb(200 204 210 / 0%) 0%, #d3d7dc 15%, #d3d7dc 80%, rgb(200 204 210 / 0%) 100%);
+    --shared-control-transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+    --shared-danger-border: 1.5px solid #b32a30;
+    --shared-accent-border: 1.5px solid #1c66c4;
+    --shared-backdrop: blur(22px) saturate(180%);
+    --shared-dialog-shadow: 0 20px 60px rgb(22 29 38 / 24%);
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) {
+    background:
+        radial-gradient(38% 30% at 12% 18%, rgb(120 175 255 / 28%) 0%, rgb(120 175 255 / 0%) 100%),
+        radial-gradient(34% 28% at 88% 30%, rgb(170 150 255 / 18%) 0%, rgb(170 150 255 / 0%) 100%),
+        radial-gradient(40% 32% at 55% 78%, rgb(110 200 255 / 22%) 0%, rgb(110 200 255 / 0%) 100%),
+        radial-gradient(60% 40% at 95% 0%, rgb(255 255 255 / 80%) 0%, rgb(255 255 255 / 0%) 70%),
+        linear-gradient(160deg, #f3f9fe 0%, #ebf2fa 45%, #e2eef8 100%);
+    background-attachment: fixed;
+    color: #14181f;
+}
+
+/* Header */
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .page-header h1 {
+    color: #0b1220;
+    font-weight: 700;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .page-description {
+    color: #2d3236;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .breadcrumb,
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .breadcrumb a {
+    color: #4b5563;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .demo-data-badge {
+    border: var(--shared-panel-border);
+    background: rgb(255 255 255 / 70%);
+    color: #374151;
+    box-shadow: 0 2px 6px rgb(30 70 140 / 8%), inset 0 1px 0 #fff;
+}
+
+/* Liquid glass: statistic cards, sections and notes */
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.inventory-summary-item, .discount-stat-card, .transaction-stat-card, .account-settings-panel, .account-settings-notice, .device-management-kpi, .store-management-stat-card, .integration-kpi, .staff-stat-card, .staff-notice, .staff-role-card, .inventory-section, .discounts-section, .panel, .staff-panel, .inventory-alert, .discounts-separation-note, .notice, .transactions-section, .transaction-picker, .transaction-detail-card, .transaction-detail-items-card, .transaction-amount-card, .transaction-loyalty-note, .transaction-policy-note, .transaction-status-note, .price-list-switcher, .price-list-detail, .channel-stat-card, .channel-listings-note, .channel-listings-section, .image-stat-card, .image-library-note, .image-library-section, .payment-finance-note, .payment-finance-panel) {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid rgb(255 255 255 / 70%);
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgb(255 255 255 / 58%) 0%, rgb(255 255 255 / 34%) 100%);
+    -webkit-backdrop-filter: var(--shared-backdrop);
+    backdrop-filter: var(--shared-backdrop);
+    box-shadow:
+        0 10px 30px rgb(30 70 140 / 10%),
+        0 1px 2px rgb(30 70 140 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 85%),
+        inset 0 -1px 0 rgb(255 255 255 / 30%),
+        inset 1px 0 0 rgb(255 255 255 / 35%);
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.inventory-summary-item, .discount-stat-card, .transaction-stat-card, .account-settings-panel, .account-settings-notice, .device-management-kpi, .store-management-stat-card, .integration-kpi, .staff-stat-card, .staff-notice, .staff-role-card, .inventory-section, .discounts-section, .panel, .staff-panel, .transactions-section, .transaction-picker, .transaction-detail-card, .transaction-detail-items-card, .transaction-amount-card, .price-list-switcher, .price-list-detail, .channel-stat-card, .channel-listings-note, .channel-listings-section, .image-stat-card, .image-library-note, .image-library-section, .payment-finance-note, .payment-finance-panel)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 0%) 38%),
+        radial-gradient(120% 60% at 0% 0%, rgb(255 255 255 / 45%) 0%, rgb(255 255 255 / 0%) 55%);
+    pointer-events: none;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.inventory-section, .discounts-section, .panel, .staff-panel, .transactions-section, .transaction-picker, .price-list-switcher, .price-list-detail, .channel-listings-section, .image-library-section, .payment-finance-panel) {
+    overflow: visible;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.inventory-summary-item, .discount-stat-card, .transaction-stat-card, .channel-stat-card, .image-stat-card):hover {
+    border-color: rgb(255 255 255 / 90%);
+    box-shadow:
+        0 14px 34px rgb(30 70 140 / 14%),
+        0 1px 2px rgb(30 70 140 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 95%),
+        inset 0 -1px 0 rgb(255 255 255 / 35%),
+        inset 1px 0 0 rgb(255 255 255 / 40%);
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.inventory-summary-label, .discount-stat-label, .transaction-stat-label) {
+    color: #111827;
+    font-size: 13px;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.inventory-summary-item > strong, .discount-stat-value, .transaction-stat-card strong, .transaction-stat-value, .staff-stat-value, .channel-stat-value, .image-stat-value) {
+    color: #050c12;
+    font-weight: 700;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.inventory-summary-caption, .discount-stat-caption, .transaction-stat-caption, .staff-stat-caption) {
+    color: #4b5563;
+    font-size: 12px;
+}
+
+/* Notes keep their tint, in glass */
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .inventory-alert {
+    background: linear-gradient(135deg, rgb(255 246 222 / 80%) 0%, rgb(255 240 205 / 62%) 100%);
+    border-color: rgb(255 255 255 / 75%);
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .notice.error {
+    background: linear-gradient(135deg, rgb(255 240 236 / 85%) 0%, rgb(255 232 226 / 65%) 100%);
+}
+
+/* Section headings */
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.inventory-section-heading h2, .discounts-section-heading h2, .panel .bar h2, .panel h2, .panel h3, .staff-panel-header h2, .account-settings-panel-header h2) {
+    color: #0b1220;
+    font-weight: 700;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.inventory-section-heading p, .discounts-section-heading p, .inventory-result-count, .discount-result-count, .muted) {
+    color: #4b5563;
+}
+
+/* Search fields: glass like the product search */
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.inventory-search, .discount-search, .transaction-search, .device-search, .price-list-search, .price-item-search, .channel-listings-search, .image-library-search),
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .program-search input {
+    border: var(--shared-panel-border);
+    border-radius: 10px;
+    background: rgb(255 255 255 / 75%);
+    box-shadow:
+        0 2px 8px rgb(30 70 140 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 90%);
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.inventory-search, .discount-search, .transaction-search, .device-search, .price-list-search, .price-item-search, .channel-listings-search, .image-library-search):focus-within,
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .program-search input:focus {
+    border-color: #2f7fe0;
+    background: rgb(255 255 255 / 92%);
+    box-shadow: var(--shared-focus-ring);
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.inventory-search, .discount-search, .transaction-search, .device-search, .price-list-search, .price-item-search, .channel-listings-search, .image-library-search) input {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: #111827;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.inventory-search, .discount-search, .transaction-search, .program-search, .device-search, .price-list-search, .price-item-search, .channel-listings-search, .image-library-search) svg {
+    color: #6b7280;
+}
+
+/* Text fields on the page (forms) */
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page).program :is(.fields, .form-grid) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), textarea) {
+    border: var(--shared-panel-border);
+    border-radius: 10px;
+    background: rgb(255 255 255 / 75%);
+    color: #111827;
+    box-shadow:
+        0 2px 8px rgb(30 70 140 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 90%);
+    transition: var(--shared-control-transition);
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page).program :is(.fields, .form-grid) :is(input:not([type="checkbox"]):not([type="radio"]), textarea):focus {
+    outline: none;
+    border-color: #2f7fe0;
+    background: rgb(255 255 255 / 95%);
+    box-shadow: var(--shared-focus-ring);
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .check input[type="checkbox"] {
+    accent-color: #2e8f12;
+}
+
+/* Tables: white panel inside the glass */
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.inventory-table-wrapper, .discount-table-wrapper, .scroll, .transaction-table-wrapper, .staff-table-wrapper, .device-table-wrapper, .integration-table-wrap, .transaction-detail-items-table-wrapper) {
+    border: 1px solid rgb(255 255 255 / 85%);
+    border-radius: 12px;
+    background: rgb(255 255 255 / 78%);
+    box-shadow: 0 1px 3px rgb(30 70 140 / 6%);
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.inventory-table-wrapper, .discount-table-wrapper, .scroll, .transaction-table-wrapper, .staff-table-wrapper, .device-table-wrapper, .integration-table-wrap, .transaction-detail-items-table-wrapper) thead,
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.inventory-table-wrapper, .discount-table-wrapper, .scroll, .transaction-table-wrapper, .staff-table-wrapper, .device-table-wrapper, .integration-table-wrap, .transaction-detail-items-table-wrapper) th {
+    background: rgb(240 246 253 / 85%);
+    color: #4b5563;
+    border-bottom-color: #e3eaf3;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.inventory-table-wrapper, .discount-table-wrapper, .scroll, .transaction-table-wrapper, .staff-table-wrapper, .device-table-wrapper, .integration-table-wrap, .transaction-detail-items-table-wrapper) td {
+    border-bottom-color: #edf2f8;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.inventory-table-wrapper, .discount-table-wrapper, .scroll, .transaction-table-wrapper, .staff-table-wrapper, .device-table-wrapper, .integration-table-wrap, .transaction-detail-items-table-wrapper) tbody tr:hover {
+    background: #f5f9ff;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .offer-row {
+    border-top-color: #e3eaf3;
+}
+
+/* Buttons: glossy, same shapes as the sidebar back button */
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .primary-button {
+    border: var(--shared-accent-border);
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #4ea0f6 0%, #3190ef 50%, #267ddf 100%);
+    color: #fff;
+    box-shadow:
+        0 1px 3px rgb(15 50 110 / 28%),
+        inset 0 1px 1px rgb(255 255 255 / 40%);
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .primary-button:hover {
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #4196f0 0%, #2685e6 50%, #1d72d3 100%);
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .secondary-button {
+    border: var(--shared-control-border);
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 15%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f4f6f8 0%, #e4e8ed 50%, #d5dae1 100%);
+    color: #374151;
+    box-shadow:
+        0 1px 3px rgb(30 40 55 / 18%),
+        inset 0 1px 1px rgb(255 255 255 / 70%);
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .secondary-button:hover {
+    border-color: #9ea6b1;
+    color: #111827;
+}
+
+/* Create / adjust buttons in the page header: glossy green like Add Item */
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.inventory-header-actions, .discounts-header-actions, .page-tools, .price-lists-header-actions, .channel-listings-header-actions, .image-library-header-actions) .primary-button {
+    border: 1.5px solid #1d6a08;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #4fb526 0%, #2e8f12 50%, #3a9f1a 100%);
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-shadow: 0 1px 1px rgb(10 50 0 / 45%);
+    box-shadow:
+        0 1px 3px rgb(10 60 5 / 30%),
+        inset 0 1px 1px rgb(255 255 255 / 40%);
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.inventory-header-actions, .discounts-header-actions, .page-tools, .price-lists-header-actions, .channel-listings-header-actions, .image-library-header-actions) .primary-button:hover {
+    border-color: #175a06;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #46a821 0%, #27820e 50%, #339216 100%);
+}
+
+/* ==========================================
+   DROPDOWNS (static/js/core/glass_select.js)
+   ========================================== */
+
+select.glass-select-native {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .glass-select,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select {
+    position: relative;
+    min-width: 150px;
+    max-width: 100%;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .glass-select-button,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select-button {
+    width: 100%;
+    min-height: 39px;
+    height: 39px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 10px 0 14px;
+    border: var(--shared-panel-border);
+    border-radius: 10px;
+    background: rgb(255 255 255 / 75%);
+    color: #111827;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    box-shadow:
+        0 2px 8px rgb(30 70 140 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 90%);
+    transition: var(--shared-control-transition);
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .glass-select-button:hover,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select-button:hover {
+    background: rgb(255 255 255 / 92%);
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .glass-select-button:focus-visible,
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .glass-select.is-open .glass-select-button,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select-button:focus-visible,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select.is-open .glass-select-button {
+    outline: none;
+    border-color: #2f7fe0;
+    box-shadow: var(--shared-focus-ring);
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .glass-select-button:disabled,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select-button:disabled {
+    opacity: 0.62;
+    cursor: default;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .glass-select.is-placeholder .glass-select-label,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select.is-placeholder .glass-select-label {
+    color: #9ca3af;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .glass-select-label,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .glass-select-chevron,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select-chevron {
+    position: relative;
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    border: var(--shared-thin-border);
+    border-radius: 50%;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 15%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f4f6f8 0%, #e4e8ed 50%, #d5dae1 100%);
+    box-shadow:
+        0 1px 2px rgb(30 40 55 / 18%),
+        inset 0 1px 1px rgb(255 255 255 / 70%);
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .glass-select-chevron::after,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select-chevron::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 6.5px;
+    width: 5px;
+    height: 5px;
+    border-right: 2px solid #4b5563;
+    border-bottom: 2px solid #4b5563;
+    transform: rotate(45deg);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), top 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .glass-select.is-open .glass-select-chevron::after,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select.is-open .glass-select-chevron::after {
+    top: 7.5px;
+    transform: rotate(225deg);
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .glass-select-list,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select-list {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 30;
+    min-width: 100%;
+    max-height: 280px;
+    margin: 0;
+    padding: 6px;
+    overflow-y: auto;
+    list-style: none;
+    border: 1px solid rgb(255 255 255 / 85%);
+    border-radius: 12px;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+    -webkit-backdrop-filter: var(--shared-backdrop);
+    backdrop-filter: var(--shared-backdrop);
+    box-shadow:
+        0 16px 36px rgb(30 70 140 / 16%),
+        0 2px 6px rgb(30 70 140 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 90%);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px) scale(0.98);
+    transform-origin: top center;
+    transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.22s;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .glass-select.open-up .glass-select-list,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select.open-up .glass-select-list {
+    top: auto;
+    bottom: calc(100% + 6px);
+    transform: translateY(6px) scale(0.98);
+    transform-origin: bottom center;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .glass-select.is-open .glass-select-list,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select.is-open .glass-select-list {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+    transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .glass-select-option,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select-option {
+    position: relative;
+    padding: 8px 12px 8px 28px;
+    border-radius: 6px;
+    color: #374151;
+    font-size: 12px;
+    font-weight: 400;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: var(--option-cursor, pointer);
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .glass-select-option[aria-selected="true"],
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select-option[aria-selected="true"] {
+    color: #111827;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .glass-select-option[aria-selected="true"]::before,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select-option[aria-selected="true"]::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 11px;
+    width: 4px;
+    height: 8px;
+    margin-top: -6px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .glass-select-option.is-active,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select-option.is-active {
+    background: linear-gradient(180deg, #2f86ff 0%, #0a6cf5 100%);
+    color: #fff;
+}
+
+/* Dropdowns inside forms fill their field */
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.fields, .form-grid) .glass-select,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select {
+    width: 100%;
+    min-width: 0;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page).program :is(.fields, .form-grid) .glass-select-button,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select-button {
+    font-weight: 400;
+}
+
+/* ==========================================
+   DIALOGS = sidebar search window (look + open/close animation)
+   ========================================== */
+
+/* Keep the form and its actions reachable when the dialog is taller than the screen. */
+:is(.channel-listing-modal, .discount-modal, .image-modal) {
+    overflow-y: auto;
+}
+
+:is(.channel-listing-modal-content, .discount-modal-content, .image-modal-content) {
+    overflow: visible;
+}
+
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) {
+    background: rgb(25 29 35 / 42%);
+    -webkit-backdrop-filter: blur(1.5px);
+    backdrop-filter: blur(1.5px);
+    opacity: 1;
+    transition:
+        opacity 0.2s ease,
+        display 0.24s allow-discrete;
+}
+
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay)[hidden] {
+    opacity: 0;
+}
+
+@starting-style {
+    :is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay):not([hidden]) {
+        opacity: 0;
+    }
+}
+
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) :is(.inventory-modal, .discount-modal, .item-modal, .modal, .unit-modal, .modifier-modal, .attribute-modal, .price-modal, .channel-listing-modal, .image-modal) {
+    border: 1px solid #e6e8eb;
+    border-radius: 20px;
+    background: #fff;
+    color: #222;
+    box-shadow: var(--shared-dialog-shadow);
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay)[hidden] :is(.inventory-modal, .discount-modal, .item-modal, .modal, .unit-modal, .modifier-modal, .attribute-modal, .price-modal, .channel-listing-modal, .image-modal) {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.99);
+}
+
+@starting-style {
+    :is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay):not([hidden]) :is(.inventory-modal, .discount-modal, .item-modal, .modal, .unit-modal, .modifier-modal, .attribute-modal, .price-modal, .channel-listing-modal, .image-modal) {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.99);
+    }
+}
+
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) :is(.inventory-modal-header, .discount-modal-header, .modal-header, .price-modal-header, .channel-listing-modal-header, .image-modal-header) {
+    border-bottom: 0;
+    background-image: var(--shared-divider);
+    background-size: 100% 1px;
+    background-position: bottom;
+    background-repeat: no-repeat;
+}
+
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) :is(.inventory-modal-footer, .discount-modal-footer, .modal-footer, .modal-actions, .price-modal-footer, .channel-listing-modal-footer, .image-modal-footer) {
+    border-top: 0;
+    background-image: var(--shared-divider);
+    background-size: 100% 1px;
+    background-position: top;
+    background-repeat: no-repeat;
+}
+
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) :is(.inventory-modal-header, .discount-modal-header, .modal-header, .price-modal-header, .channel-listing-modal-header, .image-modal-header) h2 {
+    color: #111;
+    font-weight: 700;
+}
+
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) :is(.inventory-modal-header, .discount-modal-header, .modal-header, .price-modal-header, .channel-listing-modal-header, .image-modal-header) p {
+    color: #555;
+}
+
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) label {
+    color: #222;
+}
+
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), textarea, select[multiple]),
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select-button {
+    border: 1px solid #e1e4e8;
+    border-radius: 10px;
+    background: #fff;
+    color: #111827;
+    box-shadow: none;
+}
+
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) :is(input, textarea, select[multiple]):focus,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select-button:focus-visible,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select.is-open .glass-select-button {
+    outline: none;
+    border-color: #2f7fe0;
+    box-shadow: var(--shared-focus-ring);
+}
+
+/* Red glossy close button with a centered X */
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) :is(.inventory-modal-close, .discount-modal-close, .modal-close, .price-modal-close, .channel-listing-modal-close, .image-modal-close) {
+    position: relative;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: var(--shared-danger-border);
+    border-radius: 50%;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f2787c 0%, #e5585d 50%, #d6464c 100%);
+    color: #fff;
+    font-size: 0;
+    line-height: 0;
+    box-shadow:
+        0 1px 3px rgb(60 10 15 / 28%),
+        inset 0 1px 1px rgb(255 255 255 / 40%);
+}
+
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) :is(.inventory-modal-close, .discount-modal-close, .modal-close, .price-modal-close, .channel-listing-modal-close, .image-modal-close):hover {
+    border-color: #9e2228;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #ec6a6f 0%, #dc4d53 50%, #c93d43 100%);
+}
+
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) :is(.inventory-modal-close, .discount-modal-close, .modal-close, .price-modal-close, .channel-listing-modal-close, .image-modal-close)::before,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) :is(.inventory-modal-close, .discount-modal-close, .modal-close, .price-modal-close, .channel-listing-modal-close, .image-modal-close)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 13px;
+    height: 2px;
+    margin: -1px 0 0 -6.5px;
+    border-radius: 1px;
+    background: #fff;
+    transform: rotate(45deg);
+}
+
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) :is(.inventory-modal-close, .discount-modal-close, .modal-close, .price-modal-close, .channel-listing-modal-close, .image-modal-close)::after {
+    transform: rotate(-45deg);
+}
+
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .primary-button {
+    border: var(--shared-accent-border);
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #4ea0f6 0%, #3190ef 50%, #267ddf 100%);
+    color: #fff;
+    box-shadow:
+        0 1px 3px rgb(15 50 110 / 28%),
+        inset 0 1px 1px rgb(255 255 255 / 40%);
+}
+
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .primary-button:hover {
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #4196f0 0%, #2685e6 50%, #1d72d3 100%);
+}
+
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .secondary-button {
+    border: var(--shared-control-border);
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 15%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f4f6f8 0%, #e4e8ed 50%, #d5dae1 100%);
+    color: #374151;
+    box-shadow:
+        0 1px 3px rgb(30 40 55 / 18%),
+        inset 0 1px 1px rgb(255 255 255 / 70%);
+}
+
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .secondary-button:hover {
+    border-color: #9ea6b1;
+    color: #111827;
+}
+
+/* Invalid field: red border that fades out, plus a short shake */
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .field-flash {
+    animation: items-field-flash 1.8s ease-out;
+}
+
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .field-shake {
+    animation: items-field-shake 0.4s ease;
+}
+
+@keyframes items-field-flash {
+    0%, 25% {
+        border-color: #e5484d;
+        box-shadow: 0 0 0 3px rgb(229 72 77 / 14%);
+    }
+}
+
+@keyframes items-field-shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay),
+    :is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) :is(.inventory-modal, .discount-modal, .item-modal, .modal, .unit-modal, .modifier-modal, .attribute-modal, .price-modal, .channel-listing-modal, .image-modal),
+    main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .glass-select-list,
+    :is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select-list {
+        transition: none;
+    }
+
+    :is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .field-shake {
+        animation: none;
+    }
+}
+
+/* Chevron identical on every page (same box model as Item Library) */
+.glass-select-chevron {
+    box-sizing: border-box;
+}
+
+.glass-select-chevron::after {
+    box-sizing: content-box;
+}
+
+/* Row buttons in the tables: glossy gray, black for Adjust, red for Delete */
+:is(main.inventory-page, main.discounts-page) :is(.inventory-row-actions, .discount-row-actions) button {
+    border: var(--shared-control-border);
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 15%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f4f6f8 0%, #e4e8ed 50%, #d5dae1 100%);
+    color: #374151;
+    box-shadow:
+        0 1px 3px rgb(30 40 55 / 18%),
+        inset 0 1px 1px rgb(255 255 255 / 70%);
+}
+
+:is(main.inventory-page, main.discounts-page) :is(.inventory-row-actions, .discount-row-actions) button:hover {
+    border-color: #9ea6b1;
+    color: #111827;
+}
+
+main.inventory-page .inventory-row-actions .row-adjust-button,
+main.inventory-page .inventory-row-actions .row-adjust-button:hover {
+    border-color: #1c66c4;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #4ea0f6 0%, #3190ef 50%, #267ddf 100%);
+    color: #fff;
+    box-shadow:
+        0 1px 3px rgb(15 50 110 / 28%),
+        inset 0 1px 1px rgb(255 255 255 / 40%);
+}
+
+main.discounts-page .discount-row-actions .delete-discount-button,
+main.discounts-page .discount-row-actions .delete-discount-button:hover {
+    border-color: #b32a30;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f2787c 0%, #e5585d 50%, #d6464c 100%);
+    color: #fff;
+    box-shadow:
+        0 1px 3px rgb(60 10 15 / 28%),
+        inset 0 1px 1px rgb(255 255 255 / 40%);
+}
+
+#discountModalOverlay input[type="checkbox"] {
+    accent-color: #2e8f12;
+}
+
+/* Long option names: keep the open list inside the screen */
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .glass-select-list,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select-list {
+    max-width: min(460px, calc(100vw - 32px));
+}
+
+.glass-select-list {
+    width: max-content;
+    overscroll-behavior: contain;
+}
+
+.glass-select-option[aria-disabled="true"] {
+    opacity: 0.55;
+    --option-cursor: not-allowed;
+}
+
+/* Let the filters wrap before the search input is squeezed out of the card. */
+main:is(.units-page, .modifiers-page) :is(.table-toolbar, .filter-group) {
+    flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+    main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .glass-select-list,
+    :is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select-list {
+        max-width: 100%;
+    }
+}
+
+/* All discounts: the table fits its card, no sideways scrolling */
+main.discounts-page .discounts-table {
+    width: 100%;
+    min-width: 0;
+}
+
+main.discounts-page .discounts-table :is(th, td) {
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+main.discounts-page .discounts-table :is(th, td):first-child {
+    padding-left: 16px;
+}
+
+main.discounts-page .discounts-table :is(th, td):last-child {
+    padding-right: 16px;
+}
+
+main.discounts-page .discount-channel-list {
+    flex-wrap: wrap;
+}
+
+main.discounts-page .discount-schedule {
+    white-space: normal;
+}
+
+@media (max-width: 1100px) {
+    main.discounts-page .discount-row-actions {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    main.discounts-page .discounts-table th {
+        white-space: normal;
+    }
+}
+
+/* Invalid fields on the pages: same red fade and shake as in the dialogs */
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .field-flash,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .field-flash {
+    animation: items-field-flash 1.8s ease-out;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .field-shake,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .field-shake {
+    animation: items-field-shake 0.4s ease;
+}
+
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .glass-select-button.field-flash,
+:is(#stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select-button.field-flash {
+    animation: items-field-flash 1.8s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .field-shake {
+        animation: none;
+    }
+}
+
+/* Closed dropdown lists take no space, so they never stretch the page scroll */
+:is(main, #itemModal, #categoryModal, #stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select .glass-select-list {
+    transition:
+        opacity 0.18s ease,
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0.22s,
+        display 0.22s allow-discrete;
+}
+
+:is(main, #itemModal, #categoryModal, #stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select:not(.is-open) .glass-select-list {
+    display: none;
+}
+
+:is(main, #itemModal, #categoryModal, #stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select.is-open .glass-select-list {
+    display: block;
+    transition:
+        opacity 0.18s ease,
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s,
+        display 0s allow-discrete;
+}
+
+@starting-style {
+    :is(main, #itemModal, #categoryModal, #stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select.is-open .glass-select-list {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+    }
+
+    :is(main, #itemModal, #categoryModal, #stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay, #brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) .glass-select.open-up.is-open .glass-select-list {
+        transform: translateY(6px) scale(0.98);
+    }
+}
+
+/* ==========================================
+   PAYMENTS: transaction rows and the transaction dialog
+   ========================================== */
+
+main.main-content.module-payments .transaction-view-button {
+    border: var(--shared-control-border);
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 15%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f4f6f8 0%, #e4e8ed 50%, #d5dae1 100%);
+    color: #374151;
+    box-shadow:
+        0 1px 3px rgb(30 40 55 / 18%),
+        inset 0 1px 1px rgb(255 255 255 / 70%);
+}
+
+main.main-content.module-payments .transaction-view-button:hover {
+    border-color: #9ea6b1;
+    color: #111827;
+}
+
+main.main-content.module-payments .transaction-detail-card-header,
+main.main-content.module-payments .transaction-amount-rows {
+    border-color: rgb(211 215 220 / 70%);
+}
+
+/* Dialog: same look and animation as the sidebar search window */
+#transactionDialog.transaction-dialog::backdrop {
+    background: rgb(25 29 35 / 42%);
+    -webkit-backdrop-filter: blur(1.5px);
+    backdrop-filter: blur(1.5px);
+}
+
+#transactionDialog.transaction-dialog {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.99);
+    transition:
+        opacity 0.2s ease,
+        transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        display 0.24s allow-discrete,
+        overlay 0.24s allow-discrete;
+}
+
+#transactionDialog.transaction-dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+@starting-style {
+    #transactionDialog.transaction-dialog[open] {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.99);
+    }
+}
+
+#transactionDialog .transaction-dialog-card {
+    border: 1px solid #e6e8eb;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: var(--shared-dialog-shadow);
+}
+
+#transactionDialog .transaction-dialog-header {
+    border-bottom: 0;
+    background-image: var(--shared-divider);
+    background-size: 100% 1px;
+    background-position: bottom;
+    background-repeat: no-repeat;
+}
+
+#transactionDialog .transaction-dialog-footer {
+    border-top: 0;
+    background-image: var(--shared-divider);
+    background-size: 100% 1px;
+    background-position: top;
+    background-repeat: no-repeat;
+}
+
+#transactionDialog .transaction-dialog-header h2 {
+    color: #111;
+    font-weight: 700;
+}
+
+#transactionDialog .transaction-dialog-close {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border: var(--shared-danger-border);
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f2787c 0%, #e5585d 50%, #d6464c 100%);
+    color: #fff;
+    box-shadow:
+        0 1px 3px rgb(60 10 15 / 28%),
+        inset 0 1px 1px rgb(255 255 255 / 40%);
+}
+
+#transactionDialog .transaction-dialog-close:hover {
+    border-color: #9e2228;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #ec6a6f 0%, #dc4d53 50%, #c93d43 100%);
+    color: #fff;
+}
+
+#transactionDialog .transaction-dialog-close svg {
+    width: 15px;
+    height: 15px;
+    stroke-width: 2.4;
+}
+
+#transactionDialog .secondary-button {
+    border: var(--shared-control-border);
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 15%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f4f6f8 0%, #e4e8ed 50%, #d5dae1 100%);
+    color: #374151;
+    box-shadow:
+        0 1px 3px rgb(30 40 55 / 18%),
+        inset 0 1px 1px rgb(255 255 255 / 70%);
+}
+
+#transactionDialog .secondary-button:hover {
+    border-color: #9ea6b1;
+    color: #111827;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #transactionDialog.transaction-dialog {
+        transition: none;
+    }
+}
+
+/* Open dropdowns stay above the following glass cards */
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.panel, .staff-panel, .transactions-section, .transaction-picker, .transaction-detail-card, .inventory-section, .discounts-section, section, form, div):has(> .glass-select.is-open, > * > .glass-select.is-open, > * > * > .glass-select.is-open) {
+  position: relative;
+  z-index: 30;
+}
+
+/* PAYMENTS: All Orders and Shipments table fits without horizontal scroll */
+main.main-content.module-payments .scroll:has(a[href*="/orders/all?order="]) th {
+    white-space: normal;
+    letter-spacing: .02em;
+    font-size: 10px;
+    line-height: 1.25;
+    padding: 6px 6px;
+}
+
+main.main-content.module-payments .scroll:has(a[href*="/orders/all?order="]) td {
+    padding-left: 6px;
+    padding-right: 6px;
+    font-size: 12px;
+}
+
+main.main-content.module-payments .scroll:has(a[href*="/orders/all?order="]) :is(th, td):first-child {
+    padding-left: 12px;
+}
+
+main.main-content.module-payments .scroll:has(a[href*="/orders/all?order="]) :is(th, td):last-child {
+    padding-right: 12px;
+}
+
+@media (max-width: 1279px) {
+    main.main-content.module-payments .scroll:has(a[href*="/orders/all?order="]) th {
+        white-space: nowrap;
+        letter-spacing: 0;
+        font-size: 9px;
+        padding-left: 3px;
+        padding-right: 3px;
+    }
+
+    main.main-content.module-payments .scroll:has(a[href*="/orders/all?order="]) td {
+        padding-left: 4px;
+        padding-right: 3px;
+        font-size: 11px;
+    }
+
+    main.main-content.module-payments .scroll:has(a[href*="/orders/all?order="]) :is(td.nowrap, td a) {
+        white-space: normal;
+    }
+
+    main.main-content.module-payments .scroll:has(a[href*="/orders/all?order="]) td:is(:first-child, :nth-child(3)),
+    main.main-content.module-payments .scroll:has(a[href*="/orders/all?order="]) td:first-child a {
+        white-space: nowrap;
+    }
+
+    main.main-content.module-payments .scroll:has(a[href*="/orders/all?order="]) td:first-child {
+        padding-left: 10px;
+        font-size: 11px;
+    }
+}
+
+/* Open dropdowns stay above later panels at any nesting depth */
+main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.panel, section, .transaction-picker, .transaction-detail-card):has(.glass-select.is-open) {
+    position: relative;
+    z-index: 30;
+}
+
+/* PAYMENTS: All Transactions table fits without horizontal scroll */
+main.main-content.module-payments .transactions-table {
+    min-width: 0;
+}
+
+main.main-content.module-payments .transactions-table th {
+    padding: 0 10px;
+}
+
+main.main-content.module-payments .transactions-table td {
+    padding: 10px;
+}
+
+@media (max-width: 1279px) {
+    main.main-content.module-payments .transactions-table th {
+        padding: 0 6px;
+        letter-spacing: 0;
+    }
+
+    main.main-content.module-payments .transactions-table td {
+        padding: 8px 6px;
+        font-size: 11.5px;
+    }
+
+    main.main-content.module-payments .transactions-table :is(th, td):first-child {
+        padding-left: 14px;
+    }
+
+    main.main-content.module-payments .transactions-table :is(th, td):last-child {
+        padding-right: 14px;
+    }
+}
+
+/* STAFF: buttons, workday panels and permission table */
+main.main-content.staff-page .workday-clock-action {
+    border: 1px solid #1c66c4;
+    border-radius: 999px;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 50%, transparent 51%),
+        linear-gradient(180deg, #4ea0f6 0%, #3190ef 55%, #267ddf 100%);
+    box-shadow: 0 1px 3px rgb(15 50 110 / 28%), inset 0 1px 1px rgb(255 255 255 / 40%);
+    color: #fff;
+    font-weight: 600;
+    text-shadow: 0 1px 1px rgb(0 0 0 / 18%);
+}
+
+main.main-content.staff-page .workday-clock-action:hover:not(:disabled) {
+    border-color: #1c66c4;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 50%, transparent 51%),
+        linear-gradient(180deg, #4196f0 0%, #2685e6 55%, #1d72d3 100%);
+    box-shadow: 0 1px 3px rgb(15 50 110 / 28%), inset 0 1px 1px rgb(255 255 255 / 40%);
+}
+
+main.main-content.staff-page .workday-clock-action.is-ending {
+    border-color: #b32a30;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 50%, transparent 51%),
+        linear-gradient(180deg, #f2787c 0%, #e5585d 55%, #d6464c 100%);
+    color: #fff;
+}
+
+main.main-content.staff-page .schedule-week-button {
+    border: var(--shared-thin-border);
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 12%) 50%, transparent 51%),
+        linear-gradient(180deg, #f4f6f8 0%, #e4e8ed 55%, #d5dae1 100%);
+    box-shadow: 0 1px 3px rgb(30 50 80 / 18%), inset 0 1px 1px rgb(255 255 255 / 80%);
+}
+
+main.main-content.staff-page .workday-layout .staff-panel + .staff-panel {
+    margin-top: 0;
+}
+
+main.main-content.staff-page .staff-permission-table {
+    min-width: 0;
+}
+
+main.main-content.staff-page .staff-permission-table td {
+    white-space: normal;
+}
+
+
+/* ==========================================
+   SETTINGS: account, store, device and integration pages
+   ========================================== */
+main.main-content.account-settings-page :is(.device-management-kpi, .store-management-stat-card, .integration-kpi) > span:first-child {
+    color: #4b5563;
+}
+
+main.main-content.account-settings-page :is(.device-management-kpi, .store-management-stat-card, .integration-kpi) strong {
+    color: #0f172a;
+}
+
+/* Text fields */
+main.main-content.account-settings-page :is(.account-settings-field, .account-settings-form) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), textarea) {
+    border: var(--shared-panel-border);
+    border-radius: 10px;
+    background: rgb(255 255 255 / 75%);
+    color: #111827;
+    box-shadow:
+        0 2px 8px rgb(30 70 140 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 90%);
+    transition: var(--shared-control-transition);
+}
+
+main.main-content.account-settings-page :is(.account-settings-field, .account-settings-form) :is(input:not([type="checkbox"]):not([type="radio"]), textarea):focus {
+    outline: none;
+    border-color: #2f7fe0;
+    background: rgb(255 255 255 / 95%);
+    box-shadow: var(--shared-focus-ring);
+}
+
+main.main-content.account-settings-page :is(.account-settings-field, .account-settings-form) .glass-select {
+    width: 100%;
+}
+
+/* "Add" buttons in panel headers: glossy green like Add Item */
+main.main-content.account-settings-page :is(.device-add-button, .integration-add-button) {
+    border: 1.5px solid #1d6a08;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #4fb526 0%, #2e8f12 50%, #3a9f1a 100%);
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-shadow: 0 1px 1px rgb(10 50 0 / 45%);
+    box-shadow:
+        0 1px 3px rgb(10 60 5 / 30%),
+        inset 0 1px 1px rgb(255 255 255 / 40%);
+}
+
+main.main-content.account-settings-page :is(.device-add-button, .integration-add-button):hover {
+    border-color: #175a06;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #46a821 0%, #27820e 50%, #339216 100%);
+}
+
+/* Dialogs: same look and animation as the sidebar search window */
+:is(.device-management-dialog, .integration-dialog)::backdrop {
+    background: rgb(25 29 35 / 42%);
+    -webkit-backdrop-filter: blur(1.5px);
+    backdrop-filter: blur(1.5px);
+}
+
+:is(.device-management-dialog, .integration-dialog) {
+    border: 1px solid #e6e8eb;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: var(--shared-dialog-shadow);
+    opacity: 0;
+    transform: translateY(-10px) scale(0.99);
+    transition:
+        opacity 0.2s ease,
+        transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        display 0.24s allow-discrete,
+        overlay 0.24s allow-discrete;
+}
+
+:is(.device-management-dialog, .integration-dialog)[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+@starting-style {
+    :is(.device-management-dialog, .integration-dialog)[open] {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.99);
+    }
+}
+
+:is(.device-dialog-header, .integration-dialog-header) {
+    border-bottom: 0;
+    background-image: var(--shared-divider);
+    background-size: 100% 1px;
+    background-position: bottom;
+    background-repeat: no-repeat;
+}
+
+:is(.device-dialog-footer, .integration-dialog-footer) {
+    border-top: 0;
+    background-image: var(--shared-divider);
+    background-size: 100% 1px;
+    background-position: top;
+    background-repeat: no-repeat;
+}
+
+:is(.device-dialog-header, .integration-dialog-header) h2 {
+    color: #111;
+    font-weight: 700;
+}
+
+/* Red glossy close button with a centered X */
+:is(.device-dialog-close, .integration-dialog-close) {
+    position: relative;
+    display: inline-block;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    padding: 0;
+    border: var(--shared-danger-border);
+    border-radius: 50%;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f2787c 0%, #e5585d 50%, #d6464c 100%);
+    color: transparent;
+    font-size: 0;
+    box-shadow:
+        0 1px 3px rgb(60 10 15 / 28%),
+        inset 0 1px 1px rgb(255 255 255 / 40%);
+    cursor: pointer;
+}
+
+:is(.device-dialog-close, .integration-dialog-close):hover {
+    border-color: #9e2228;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #ec6a6f 0%, #dc4d53 50%, #c93d43 100%);
+}
+
+:is(.device-dialog-close, .integration-dialog-close)::before,
+:is(.device-dialog-close, .integration-dialog-close)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 13px;
+    height: 2.2px;
+    border-radius: 2px;
+    background: #fff;
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+:is(.device-dialog-close, .integration-dialog-close)::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* Dialog fields and buttons */
+:is(.device-dialog-field, .integration-dialog-field) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), textarea) {
+    border: 1px solid #dfe3e8;
+    border-radius: 10px;
+    background: #fff;
+    color: #111827;
+}
+
+:is(.device-dialog-field, .integration-dialog-field) :is(input, textarea):focus {
+    outline: none;
+    border-color: #2f7fe0;
+    box-shadow: var(--shared-focus-ring);
+}
+
+:is(.device-dialog-field, .integration-dialog-field) .glass-select {
+    width: 100%;
+}
+
+:is(.device-management-dialog, .integration-dialog) .primary-button {
+    border: var(--shared-accent-border);
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #4ea0f6 0%, #3190ef 50%, #267ddf 100%);
+    color: #fff;
+    font-weight: 600;
+    box-shadow:
+        0 1px 3px rgb(15 50 110 / 28%),
+        inset 0 1px 1px rgb(255 255 255 / 40%);
+}
+
+:is(.device-management-dialog, .integration-dialog) .primary-button:hover {
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #4196f0 0%, #2685e6 50%, #1d72d3 100%);
+}
+
+:is(.device-management-dialog, .integration-dialog) .secondary-button {
+    border: var(--shared-control-border);
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 15%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f4f6f8 0%, #e4e8ed 50%, #d5dae1 100%);
+    color: #374151;
+    box-shadow:
+        0 1px 3px rgb(30 40 55 / 18%),
+        inset 0 1px 1px rgb(255 255 255 / 70%);
+}
+
+:is(.device-management-dialog, .integration-dialog) :is(.field-flash, .glass-select-button.field-flash) {
+    animation: items-field-flash 1.8s ease-out;
+}
+
+:is(.device-management-dialog, .integration-dialog) .field-shake {
+    animation: items-field-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(.device-management-dialog, .integration-dialog) {
+        transition: none;
+    }
+}
+
+/* Form footers sit in the glass, with a faded divider */
+main.main-content.account-settings-page .account-settings-form-footer {
+    border-top: 0;
+    background:
+        linear-gradient(90deg, rgb(200 204 210 / 0%) 0%, #d3d7dc 15%, #d3d7dc 80%, rgb(200 204 210 / 0%) 100%) top / 100% 1px no-repeat,
+        transparent;
+}
+
+main.main-content.account-settings-page .account-settings-panel-header {
+    border-bottom-color: transparent;
+    background:
+        linear-gradient(90deg, rgb(200 204 210 / 0%) 0%, #d3d7dc 15%, #d3d7dc 80%, rgb(200 204 210 / 0%) 100%) bottom / 100% 1px no-repeat;
+}
+
+/* Toggles: glossy gray when off, glossy green when on */
+main.main-content.account-settings-page .notification-toggle-track {
+    border: var(--shared-thin-border);
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 12%) 50%, transparent 51%),
+        linear-gradient(180deg, #f4f6f8 0%, #e4e8ed 55%, #d5dae1 100%);
+    box-shadow: inset 0 1px 2px rgb(30 50 80 / 12%);
+}
+
+main.main-content.account-settings-page .notification-toggle input:checked + .notification-toggle-track {
+    border-color: #1d6a08;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 50%, transparent 51%),
+        linear-gradient(180deg, #4fb526 0%, #2e8f12 55%, #3a9f1a 100%);
+}
+
+main.main-content.account-settings-page .notification-toggle input:focus-visible + .notification-toggle-track {
+    outline: 2px solid #2f7fe0;
+    outline-offset: 2px;
+}
+
+/* Security: Sign out is glossy yellow like Log out on the Welcome page */
+main.main-content.account-settings-page .security-sign-out {
+    border: 1.5px solid #c98a00 !important;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 30%) 0%, rgb(255 255 255 / 8%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #ffd34d 0%, #fcc21b 50%, #f2b300 100%) !important;
+    color: #5a3d00 !important;
+    font-weight: 600;
+    box-shadow:
+        0 1px 3px rgb(90 60 0 / 28%),
+        inset 0 1px 1px rgb(255 255 255 / 45%);
+}
+
+main.main-content.account-settings-page .security-sign-out:hover {
+    border-color: #b07800 !important;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 30%) 0%, rgb(255 255 255 / 8%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #ffcb2e 0%, #f5b90b 50%, #e8a900 100%) !important;
+}
+
+/* Security: "Loyalty access and privacy" panel spaced like the other panels */
+main.main-content.account-settings-page .account-settings-panel:has(> h2:first-child) {
+    padding: 21px 22px 22px;
+}
+
+main.main-content.account-settings-page .account-settings-panel > h2:first-child {
+    margin: 0 0 8px;
+    color: #111;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+main.main-content.account-settings-page .account-settings-panel:has(> h2:first-child) > p {
+    margin: 0 0 6px;
+    color: #6b7280;
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+main.main-content.account-settings-page .account-settings-panel > .account-settings-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+main.main-content.account-settings-page .account-settings-actions a.secondary-button {
+    display: inline-flex;
+    min-height: 36px;
+    align-items: center;
+    padding: 0 15px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Store Locations: map buttons are glossy gray */
+main.main-content.account-settings-page :is(.store-map-control, .store-map-recenter) {
+    border: var(--shared-control-border);
+    border-radius: 999px;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 15%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f4f6f8 0%, #e4e8ed 50%, #d5dae1 100%);
+    color: #374151;
+    box-shadow:
+        0 1px 3px rgb(30 40 55 / 18%),
+        inset 0 1px 1px rgb(255 255 255 / 70%);
+}
+
+main.main-content.account-settings-page :is(.store-map-control, .store-map-recenter):hover {
+    border-color: #9ea6b1;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 15%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #eef1f4 0%, #dde2e8 50%, #cdd3db 100%);
+    color: #111827;
+}
+
+/* Integrations: "Demo transaction flow" panel laid out like the other panels */
+main.main-content.account-settings-page div.account-settings-panel:has(> strong:first-child) {
+    padding: 21px 0 0;
+}
+
+main.main-content.account-settings-page div.account-settings-panel > strong:first-child {
+    display: block;
+    padding: 0 22px;
+    color: #111;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+main.main-content.account-settings-page div.account-settings-panel:has(> strong:first-child) > p {
+    margin: 6px 0 16px;
+    padding: 0 22px;
+    color: #6b7280;
+    font-size: 12px;
+}
+
+main.main-content.account-settings-page div.account-settings-panel > .integration-related-links {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+main.main-content.account-settings-page div.account-settings-panel > .integration-related-links a {
+    min-height: 0;
+    justify-content: center;
+    padding: 14px 16px;
+    border-color: rgb(255 255 255 / 90%);
+    background: rgb(255 255 255 / 75%);
+    box-shadow: 0 2px 8px rgb(30 70 140 / 8%), inset 0 1px 0 rgb(255 255 255 / 90%);
+    color: #1f4f9a;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+@media (max-width: 900px) {
+    main.main-content.account-settings-page div.account-settings-panel > .integration-related-links {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Device and integration tables fit their card without sideways scrolling */
+main.main-content.account-settings-page :is(.device-management-table, .integration-table) {
+    min-width: 0;
+}
+
+:is(.device-management-dialog, .integration-dialog) > form {
+    border-radius: 20px;
+}
+
+:is(.device-dialog-footer, .integration-dialog-footer) {
+    border-radius: 0 0 20px 20px;
+}
+
+:is(.device-dialog-header, .integration-dialog-header) {
+    border-radius: 20px 20px 0 0;
+}
+
+/* ==========================================
+   REPORTS: charts (main color blue, red for worse values)
+   ========================================== */
+main.reports-page {
+    --ct-blue: #3b82e6;
+    --ct-blue-light: #6aa9f4;
+    --ct-blue-dark: #2f74d8;
+    --ct-red: #e5585d;
+    --ct-orange: #f59342;
+    --ct-gray: #a3acb6;
+    --ct-track: #e9edf2;
+}
+
+/* Grid lines: light and dashed */
+main.reports-page :is(.sales-line-grid, .loyalty-grid-line, .financial-timeline-grid, .custom-report-line-grid, .customer-line-grid) {
+    stroke: #e1e6ee;
+    stroke-dasharray: 4 4;
+}
+
+/* Lines */
+main.reports-page :is(.sales-trend-line, .loyalty-issued-line, .financial-timeline-line, .custom-report-line-path, .customer-line-path),
+main.reports-page .registration-chart :is(polyline, path.ct-line) {
+    fill: none;
+    stroke: var(--ct-blue);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+main.reports-page .sales-trend-line.previous {
+    stroke: var(--ct-gray);
+    stroke-dasharray: 6 5;
+}
+
+main.reports-page .loyalty-redeemed-line {
+    fill: none;
+    stroke: var(--ct-orange);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+main.reports-page .ct-line.ct-negative,
+main.reports-page .financial-timeline-line.ct-negative {
+    stroke: var(--ct-red);
+}
+
+/* Soft area under the main line */
+main.reports-page .ct-area {
+    fill: url(#ctAreaBlue);
+    stroke: none;
+}
+
+main.reports-page .ct-area.ct-negative {
+    fill: url(#ctAreaRed);
+}
+
+/* Points: small solid dots with a white ring */
+main.reports-page :is(.sales-line-point, .loyalty-issued-point, .financial-timeline-point, .custom-report-line-point, .customer-line-point),
+main.reports-page .registration-chart circle {
+    r: 4.5px;
+    fill: var(--ct-blue);
+    stroke: #fff;
+    stroke-width: 2;
+}
+
+main.reports-page .sales-line-point.previous {
+    fill: var(--ct-gray);
+}
+
+main.reports-page .loyalty-redeemed-point {
+    r: 4.5px;
+    fill: var(--ct-blue);
+    stroke: #fff;
+    stroke-width: 2;
+}
+
+main.reports-page svg:has(.loyalty-redeemed-line) .loyalty-redeemed-point {
+    fill: var(--ct-orange);
+}
+
+main.reports-page[data-financial-report="financial_refunds"] .financial-timeline-point {
+    fill: var(--ct-red);
+}
+
+/* SVG columns */
+main.reports-page .loyalty-issued-column {
+    rx: 7px;
+    fill: url(#ctBarBlue);
+    stroke: none;
+}
+
+main.reports-page .registration-chart rect {
+    rx: 5px;
+}
+
+main.reports-page .registration-chart rect[fill="#103e75"] {
+    fill: url(#ctBarBlue);
+}
+
+main.reports-page .registration-chart rect[fill="#286eb4"] {
+    fill: url(#ctBarPurple);
+}
+
+main.reports-page .registration-chart rect[fill="#74a7da"] {
+    fill: url(#ctBarGreen);
+}
+
+/* Vertical bars: rounded top, blue gradient, no heavy outline */
+main.reports-page :is(.sales-chart-bar, .loyalty-month-bar, .sales-grouped-track i) {
+    border: 0;
+    border-radius: 8px 8px 3px 3px;
+    background: linear-gradient(180deg, var(--ct-blue-light) 0%, var(--ct-blue-dark) 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%);
+}
+
+main.reports-page .sales-grouped-track i.without-promotion {
+    background: linear-gradient(180deg, #7fcf93 0%, #3f9d5a 100%);
+}
+
+main.reports-page :is(.sales-grouped-track, .loyalty-month-track) {
+    border: 0;
+    border-radius: 8px 8px 3px 3px;
+    background: rgb(233 237 242 / 55%);
+}
+
+/* Horizontal bars: gray track, rounded blue bar */
+main.reports-page :is(.sales-rank-track, .loyalty-rank-track, .custom-report-bar-track, .financial-channel-track) {
+    border: 0;
+    border-radius: 999px;
+    background: var(--ct-track);
+}
+
+main.reports-page :is(.sales-rank-button, .loyalty-rank-track i, .custom-report-bar-fill) {
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--ct-blue-dark) 0%, var(--ct-blue-light) 100%);
+    box-shadow: none;
+}
+
+main.reports-page .financial-channel-bar {
+    border: 0;
+    background: linear-gradient(90deg, var(--series-color) 0%, color-mix(in srgb, var(--series-color) 70%, white) 100%);
+    box-shadow: none;
+}
+
+/* Grant balances (Outstanding Points) */
+main.reports-page progress {
+    width: 120px;
+    height: 8px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ct-track);
+    vertical-align: middle;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+main.reports-page progress::-webkit-progress-bar {
+    border-radius: 999px;
+    background: var(--ct-track);
+}
+
+main.reports-page progress::-webkit-progress-value {
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--ct-blue-dark), var(--ct-blue-light));
+}
+
+main.reports-page progress::-moz-progress-bar {
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--ct-blue-dark), var(--ct-blue-light));
+}
+
+/* Legends */
+main.reports-page :is(.sales-legend-swatch, .loyalty-legend-swatch.issued) {
+    border: 0;
+    background: var(--ct-blue);
+}
+
+main.reports-page .sales-legend-swatch.previous {
+    background: var(--ct-gray);
+}
+
+main.reports-page .sales-legend-swatch.with-promotion {
+    background: var(--ct-blue);
+}
+
+main.reports-page .sales-legend-swatch.without-promotion {
+    background: #4caf6a;
+}
+
+main.reports-page .loyalty-legend-swatch.redeemed {
+    border: 0;
+    background: var(--ct-orange);
+}
+
+/* Heatmap: blue intensity */
+main.reports-page .customer-heatmap td {
+    border: 0;
+    border-radius: 7px;
+    background: rgb(59 130 230 / calc(0.14 + var(--activity-intensity, 0) * 0.76));
+    color: #fff;
+    font-weight: 600;
+}
+
+main.reports-page .customer-heatmap td[data-count="0"] {
+    background: rgb(233 237 242 / 70%);
+    color: transparent;
+}
+
+main.reports-page .customer-heatmap-legend i {
+    border: 0;
+    background: linear-gradient(90deg, rgb(59 130 230 / 14%), var(--ct-blue-dark));
+}
+
+/* Donut center stays clean white */
+main.reports-page :is(.sales-donut-center, .financial-status-donut-center, .customer-analytics-donut-center) {
+    box-shadow: 0 2px 10px rgb(30 70 140 / 8%);
+}
+
+/* REPORTS: details, links, no table scroll */
+main.reports-page .financial-channel-bar {
+    display: block;
+}
+
+main.reports-page .loyalty-month-track {
+    background: rgb(233 237 242 / 30%);
+}
+
+#repeatPurchaseDonutLegend .customer-donut-swatch {
+    background: #3b82e6;
+}
+
+#repeatPurchaseDonutLegend .customer-donut-swatch--secondary {
+    background: #4caf6a;
+}
+
+main.reports-page .transactions-section > h2 {
+    margin: 0;
+    padding: 22px 24px 16px;
+    color: #111827;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    border-bottom: 1px solid transparent;
+    border-image: linear-gradient(90deg, transparent, #dfe3e8 18%, #dfe3e8 82%, transparent) 1;
+}
+
+main.reports-page .transactions-section-heading > a:not([class]),
+main.reports-page a#openFilteredTransactions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 16px;
+    border: var(--shared-thin-border);
+    border-radius: 9px;
+    background: linear-gradient(180deg, #f4f6f8 0%, #e4e8ed 55%, #d5dae1 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 2px 6px rgba(15,23,42,.10);
+    color: #1f2937;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+main.reports-page a#openFilteredTransactions {
+    margin: 0 24px 22px;
+}
+
+main.reports-page .transactions-section-heading > a:not([class]):hover,
+main.reports-page a#openFilteredTransactions:hover {
+    filter: brightness(1.04);
+}
+
+main.reports-page .reconciliation-result {
+    margin: 14px 24px 6px;
+    color: #374151;
+    font-size: 13px;
+}
+
+main.reports-page .reconciliation-history {
+    margin: 0 24px 20px;
+}
+
+main.reports-page .reconciliation-history > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 2px;
+    color: #111827;
+    font-size: 14px;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+}
+
+main.reports-page .reconciliation-history > summary::-webkit-details-marker {
+    display: none;
+}
+
+main.reports-page .reconciliation-history > summary::before {
+    content: "";
+    width: 22px;
+    height: 22px;
+    flex: none;
+    border: var(--shared-thin-border);
+    border-radius: 50%;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23374151' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / 12px no-repeat, linear-gradient(180deg, #f4f6f8 0%, #e4e8ed 55%, #d5dae1 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 1px 3px rgba(15,23,42,.12);
+    transition: transform .2s ease;
+}
+
+main.reports-page .reconciliation-history[open] > summary::before {
+    transform: rotate(90deg);
+}
+
+main.reports-page .reconciliation-history > .transactions-table {
+    width: 100%;
+    margin-top: 10px;
+}
+
+main.reports-page .transactions-section + .transaction-statistics {
+    margin-top: 20px;
+}
+
+/* Report tables and charts fit without horizontal scroll */
+main.reports-page .transactions-table,
+main.main-content.module-reports table {
+    min-width: 0;
+}
+
+main.reports-page .registration-chart svg {
+    min-width: 0 !important;
+}
+
+main.reports-page .customer-heatmap {
+    min-width: 0;
+    border-spacing: 2px;
+}
+
+main.reports-page .customer-heatmap th:first-child,
+main.reports-page .customer-heatmap td:first-child {
+    width: 72px;
+}
+
+@media (max-width: 1279px) {
+    main.reports-page .transactions-table th,
+    main.main-content.module-reports table th {
+        padding: 0 6px;
+        letter-spacing: 0;
+        font-size: 9.5px;
+    }
+
+    main.reports-page .transactions-table td,
+    main.main-content.module-reports table td {
+        padding: 9px 6px;
+        font-size: 11.5px;
+    }
+
+    main.reports-page .customer-heatmap th,
+    main.reports-page .customer-heatmap td {
+        padding: 0;
+        font-size: 8.5px;
+    }
+}
+
+@media (max-width: 1279px) {
+    main.main-content.module-reports .scroll table th {
+        white-space: normal;
+        line-height: 1.25;
+        vertical-align: middle;
+    }
+}
+
+main.reports-page .transactions-toolbar .transaction-filters .glass-select {
+    min-width: 124px;
+    flex: 0 1 auto;
+}
+
+main.reports-page .transactions-toolbar .transaction-filters .glass-select .glass-select-trigger {
+    min-width: 0;
+}
+
+main.reports-page :is(.loyalty-chart-scroll, .custom-report-chart, .sales-line-chart-wrap) svg {
+    overflow: visible;
+}
+
+/* ALL THEMED MODULES: tables fit without sideways scroll from 1100px */
+@media (min-width: 1000px) and (max-width: 1279px) {
+    main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .scroll table th {
+        padding-left: 6px;
+        padding-right: 6px;
+        white-space: normal;
+        letter-spacing: 0;
+        line-height: 1.25;
+    }
+
+    main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .scroll table td {
+        padding-left: 6px;
+        padding-right: 6px;
+    }
+
+    main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.inventory-table, .schedule-table, .availability-table) {
+        min-width: 0;
+    }
+
+    main.main-content:is(.inventory-page, .discounts-page, .module-items, .module-payments, .module-customers, .staff-page, .module-settings, .account-settings-page, .module-reports, .reports-page, .brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.inventory-table, .schedule-table, .availability-table) :is(th, td) {
+        padding-left: 6px;
+        padding-right: 6px;
+    }
+}
+
+@media (max-width: 700px) {
+    main.reports-page .custom-report-output {
+        overflow-x: auto;
+    }
+}
+
+
+/* ==========================================
+   HIDDEN ITEMS PAGES (Brands, Product Variants, Units, Modifiers,
+   Custom Attributes, Price Lists, Channel Listings, Image Library):
+   same look as Item Library
+   ========================================== */
+
+
+
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) {
+    background:
+        radial-gradient(60% 40% at 95% 0%, rgb(255 255 255 / 80%) 0%, rgb(255 255 255 / 0%) 70%),
+        linear-gradient(160deg, #f3f9fe 0%, #ebf2fa 45%, #e2eef8 100%);
+    background-attachment: fixed;
+    color: #14181f;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .page-header h1 {
+    color: #0b1220;
+    font-weight: 700;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .page-description {
+    color: #2d3236;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .breadcrumb,
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .breadcrumb a {
+    color: #4b5563;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .stat-card {
+    background: linear-gradient(180deg, rgb(255 255 255 / 96%) 0%, rgb(246 249 253 / 94%) 100%);
+    border: var(--shared-panel-border);
+    border-radius: 14px;
+    box-shadow:
+        0 8px 24px rgb(30 70 140 / 8%),
+        0 1px 3px rgb(30 70 140 / 6%);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .stat-card:hover {
+    border-color: #fff;
+    box-shadow:
+        0 12px 28px rgb(30 70 140 / 12%),
+        0 1px 3px rgb(30 70 140 / 8%);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .stat-label {
+    color: #111827;
+    font-size: 13px;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .stat-value {
+    color: #050c12;
+    font-weight: 700;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .stat-description {
+    color: #4b5563;
+    font-size: 12px;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .table-section {
+    padding: 24px 22px 22px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 94%) 0%, rgb(246 249 253 / 92%) 100%);
+    border: var(--shared-panel-border);
+    border-radius: 14px;
+    box-shadow:
+        0 8px 24px rgb(30 70 140 / 8%),
+        0 1px 3px rgb(30 70 140 / 6%);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .table-heading h2 {
+    color: #0b1220;
+    font-weight: 700;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .table-heading p,
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .table-count {
+    color: #4b5563;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .product-search {
+    background: #fff;
+    border: 1px solid #e3eaf3;
+    box-shadow: 0 2px 6px rgb(30 70 140 / 7%);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .product-search:focus-within {
+    border-color: #2f7fe0;
+    box-shadow: 0 0 0 3px rgb(47 127 224 / 14%);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .filter-group select {
+    background-color: #fff;
+    border: 1px solid #e3eaf3;
+    color: #111827;
+    box-shadow: 0 2px 6px rgb(30 70 140 / 7%);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .filter-group select:focus {
+    border-color: #2f7fe0;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .table-wrapper {
+    background: #fff;
+    border: 1px solid #e3eaf3;
+    border-radius: 12px;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .product-table thead,
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .product-table th {
+    background: #f3f7fc;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .product-table th {
+    color: #4b5563;
+    border-bottom-color: #e3eaf3;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .product-table td {
+    border-bottom-color: #edf2f8;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .product-table tbody tr:hover {
+    background: #f5f9ff;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .primary-button {
+    border: var(--shared-accent-border);
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #4ea0f6 0%, #3190ef 50%, #267ddf 100%);
+    color: #fff;
+    box-shadow:
+        0 1px 3px rgb(15 50 110 / 28%),
+        inset 0 1px 1px rgb(255 255 255 / 40%);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .primary-button:hover {
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #4196f0 0%, #2685e6 50%, #1d72d3 100%);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .action-button:hover {
+    border: var(--shared-control-border);
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 15%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f4f6f8 0%, #e4e8ed 50%, #d5dae1 100%);
+    color: #374151;
+    box-shadow:
+        0 1px 3px rgb(30 40 55 / 18%),
+        inset 0 1px 1px rgb(255 255 255 / 70%);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .action-menu {
+    border: 1px solid #e3eaf3;
+    border-radius: 10px;
+    box-shadow: 0 12px 28px rgb(30 70 140 / 14%);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) {
+    background:
+        radial-gradient(38% 30% at 12% 18%, rgb(120 175 255 / 28%) 0%, rgb(120 175 255 / 0%) 100%),
+        radial-gradient(34% 28% at 88% 30%, rgb(170 150 255 / 18%) 0%, rgb(170 150 255 / 0%) 100%),
+        radial-gradient(40% 32% at 55% 78%, rgb(110 200 255 / 22%) 0%, rgb(110 200 255 / 0%) 100%),
+        radial-gradient(60% 40% at 95% 0%, rgb(255 255 255 / 80%) 0%, rgb(255 255 255 / 0%) 70%),
+        linear-gradient(160deg, #f3f9fe 0%, #ebf2fa 45%, #e2eef8 100%);
+    background-attachment: fixed;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .stat-card,
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .table-section {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgb(255 255 255 / 58%) 0%, rgb(255 255 255 / 34%) 100%);
+    border: 1px solid rgb(255 255 255 / 70%);
+    -webkit-backdrop-filter: var(--shared-backdrop);
+    backdrop-filter: var(--shared-backdrop);
+    box-shadow:
+        0 10px 30px rgb(30 70 140 / 10%),
+        0 1px 2px rgb(30 70 140 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 85%),
+        inset 0 -1px 0 rgb(255 255 255 / 30%),
+        inset 1px 0 0 rgb(255 255 255 / 35%);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .stat-card::before,
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .table-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 0%) 38%),
+        radial-gradient(120% 60% at 0% 0%, rgb(255 255 255 / 45%) 0%, rgb(255 255 255 / 0%) 55%);
+    pointer-events: none;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .stat-card:hover {
+    border-color: rgb(255 255 255 / 90%);
+    box-shadow:
+        0 14px 34px rgb(30 70 140 / 14%),
+        0 1px 2px rgb(30 70 140 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 95%),
+        inset 0 -1px 0 rgb(255 255 255 / 35%),
+        inset 1px 0 0 rgb(255 255 255 / 40%);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .table-wrapper {
+    background: rgb(255 255 255 / 78%);
+    border: 1px solid rgb(255 255 255 / 85%);
+    box-shadow: 0 1px 3px rgb(30 70 140 / 6%);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .product-table thead,
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .product-table th {
+    background: rgb(240 246 253 / 85%);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .product-search {
+    background: rgb(255 255 255 / 75%);
+    border-color: rgb(255 255 255 / 90%);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .filter-group select {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 39px;
+    min-width: 150px;
+    padding: 0 42px 0 14px;
+    border: var(--shared-panel-border);
+    border-radius: 10px;
+    background-color: rgb(255 255 255 / 75%);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9.5' fill='%232c63c0' stroke='%2378a5f0' stroke-opacity='.55'/%3E%3Cpath d='M6.6 8.6 10 12l3.4-3.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 20px 20px;
+    color: #111827;
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow:
+        0 2px 8px rgb(30 70 140 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 90%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    backdrop-filter: blur(12px) saturate(160%);
+    transition: var(--shared-control-transition);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .filter-group select:hover {
+    background-color: rgb(255 255 255 / 92%);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .filter-group select:focus {
+    border-color: #2f7fe0;
+    box-shadow: var(--shared-focus-ring);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .filter-group select option {
+    color: #111827;
+    background: #fff;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .filter-group select.glass-select-native {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select {
+    position: relative;
+    min-width: 150px;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select-button {
+    width: 100%;
+    height: 39px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 10px 0 14px;
+    border: var(--shared-panel-border);
+    border-radius: 10px;
+    background: rgb(255 255 255 / 75%);
+    color: #111827;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    box-shadow:
+        0 2px 8px rgb(30 70 140 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 90%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    backdrop-filter: blur(12px) saturate(160%);
+    transition: var(--shared-control-transition);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select-button:hover {
+    background: rgb(255 255 255 / 92%);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select-button:focus-visible,
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select.is-open .glass-select-button {
+    outline: none;
+    border-color: #2f7fe0;
+    box-shadow: var(--shared-focus-ring);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select-chevron {
+    position: relative;
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    border: var(--shared-thin-border);
+    border-radius: 50%;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 15%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f4f6f8 0%, #e4e8ed 50%, #d5dae1 100%);
+    box-shadow:
+        0 1px 2px rgb(30 40 55 / 18%),
+        inset 0 1px 1px rgb(255 255 255 / 70%);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select-chevron::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 6.5px;
+    width: 5px;
+    height: 5px;
+    border-right: 2px solid #4b5563;
+    border-bottom: 2px solid #4b5563;
+    transform: rotate(45deg);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), top 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select.is-open .glass-select-chevron::after {
+    top: 7.5px;
+    transform: rotate(225deg);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select-list {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 30;
+    min-width: 100%;
+    max-height: 280px;
+    margin: 0;
+    padding: 6px;
+    overflow-y: auto;
+    list-style: none;
+    border: 1px solid rgb(255 255 255 / 85%);
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgb(255 255 255 / 88%) 0%, rgb(248 251 255 / 80%) 100%);
+    -webkit-backdrop-filter: var(--shared-backdrop);
+    backdrop-filter: var(--shared-backdrop);
+    box-shadow:
+        0 16px 36px rgb(30 70 140 / 16%),
+        0 2px 6px rgb(30 70 140 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 90%);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px) scale(0.98);
+    transform-origin: top center;
+    transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.22s;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select.is-open .glass-select-list {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+    transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select-option {
+    padding: 9px 12px;
+    border-radius: 7px;
+    color: #374151;
+    font-size: 12px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: var(--option-cursor, pointer);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select-option.is-active {
+    background: #eaf1fa;
+    color: #17459e;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select-option[aria-selected="true"] {
+    font-weight: 700;
+    color: #111827;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select-option[aria-selected="true"].is-active {
+    color: #17459e;
+}
+
+@media (max-width: 1100px) {
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select {
+        flex: 1 1 150px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select-list,
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select-chevron::after {
+        transition: none;
+    }
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .table-section {
+    overflow: visible;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select-option {
+    position: relative;
+    padding: 8px 12px 8px 28px;
+    border-radius: 6px;
+    transition: none;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select-option[aria-selected="true"] {
+    font-weight: 400;
+    color: #111827;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select-option[aria-selected="true"]::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 11px;
+    width: 4px;
+    height: 8px;
+    margin-top: -6px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select-option.is-active,
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .glass-select-option[aria-selected="true"].is-active {
+    background: linear-gradient(180deg, #2f86ff 0%, #0a6cf5 100%);
+    color: #fff;
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .page-header > .primary-button {
+    border: 1.5px solid #1d6a08;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #4fb526 0%, #2e8f12 50%, #3a9f1a 100%);
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-shadow: 0 1px 1px rgb(10 50 0 / 45%);
+    box-shadow:
+        0 1px 3px rgb(10 60 5 / 30%),
+        inset 0 1px 1px rgb(255 255 255 / 40%);
+}
+
+main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page) .page-header > .primary-button:hover {
+    border-color: #175a06;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #46a821 0%, #27820e 50%, #339216 100%);
+}
+
+/* Hidden pages: row buttons, links, list cards */
+main.main-content:is(.price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.price-item-actions button, .channel-listings-table button[data-action="edit"], .image-card button[data-action="edit"]) {
+    border: var(--shared-control-border);
+    border-radius: 8px;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 15%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f4f6f8 0%, #e4e8ed 50%, #d5dae1 100%);
+    color: #374151;
+    box-shadow:
+        0 1px 3px rgb(30 40 55 / 18%),
+        inset 0 1px 1px rgb(255 255 255 / 70%);
+}
+
+main.main-content:is(.price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.price-item-actions button, .channel-listings-table button[data-action="edit"], .image-card button[data-action="edit"]):hover {
+    border-color: #9ea6b1;
+    color: #111827;
+}
+
+main.main-content:is(.price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.remove-listing-button, .remove-image-button) {
+    border: var(--shared-danger-border);
+    border-radius: 8px;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f2787c 0%, #e5585d 50%, #d6464c 100%);
+    color: #fff;
+    box-shadow:
+        0 1px 3px rgb(60 10 15 / 28%),
+        inset 0 1px 1px rgb(255 255 255 / 40%);
+}
+
+main.main-content:is(.price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.remove-listing-button, .remove-image-button):hover {
+    border-color: #9e2228;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #ec6a6f 0%, #dc4d53 50%, #c93d43 100%);
+}
+
+main.main-content:is(.price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) a.payment-finance-text-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0 14px;
+    border: var(--shared-control-border);
+    border-radius: 8px;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 15%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f4f6f8 0%, #e4e8ed 50%, #d5dae1 100%);
+    box-shadow:
+        0 1px 3px rgb(30 40 55 / 18%),
+        inset 0 1px 1px rgb(255 255 255 / 70%);
+    color: #374151;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+main.main-content:is(.price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) a.payment-finance-text-link:hover {
+    border-color: #9ea6b1;
+    color: #111827;
+}
+
+main.main-content:is(.price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .price-list-card {
+    border: 1px solid rgb(255 255 255 / 85%);
+    border-radius: 12px;
+    background: rgb(255 255 255 / 62%);
+    box-shadow: 0 2px 8px rgb(30 70 140 / 7%), inset 0 1px 0 rgb(255 255 255 / 90%);
+}
+
+main.main-content:is(.price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) .price-list-card.selected {
+    border-color: #9cc3f5;
+    background: linear-gradient(135deg, rgb(234 243 255 / 92%) 0%, rgb(220 235 255 / 78%) 100%);
+    box-shadow: 0 0 0 3px rgb(47 127 224 / 12%), inset 0 1px 0 rgb(255 255 255 / 90%);
+}
+
+main.main-content:is(.price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.price-list-summary-strip, .payment-method-card, .image-card) {
+    border-color: #e6e8eb;
+    background: rgb(255 255 255 / 82%);
+}
+
+/* Brand dialogs open with a class instead of the hidden attribute */
+:is(#brandModal, #brandDetailsModal):not(.active) {
+    opacity: 0;
+}
+
+:is(#brandModal, #brandDetailsModal):not(.active) .item-modal {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.99);
+}
+
+@starting-style {
+    :is(#brandModal, #brandDetailsModal).active {
+        opacity: 0;
+    }
+
+    :is(#brandModal, #brandDetailsModal).active .item-modal {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.99);
+    }
+}
+
+/* Dialog buttons on the hidden pages: same size as the other dialogs */
+:is(#brandModal, #brandDetailsModal, #variantModal, #variantDetailsModal, #unitModal, #unitDetailsModal, #modifierModal, #modifierDetailsModal, #attributeModal, #attributeDetailsModal, #priceListModal, #itemPriceModal, #channelListingModalOverlay, #imageModalOverlay) :is(.primary-button, .secondary-button) {
+    min-height: 38px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Delete in a details dialog: red glossy, like the row Delete buttons */
+:is(#unitDetailsModal, #modifierDetailsModal) .danger-text-button {
+    min-height: 38px;
+    padding: 10px 16px;
+    border: var(--shared-danger-border);
+    border-radius: 8px;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f2787c 0%, #e5585d 50%, #d6464c 100%);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow:
+        0 1px 3px rgb(60 10 15 / 28%),
+        inset 0 1px 1px rgb(255 255 255 / 40%);
+    cursor: pointer;
+}
+
+:is(#unitDetailsModal, #modifierDetailsModal) .danger-text-button:hover {
+    border-color: #9e2228;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #ec6a6f 0%, #dc4d53 50%, #c93d43 100%);
+}
+
+/* Hidden pages: tables fit their card without sideways scroll on desktop */
+@media (min-width: 1000px) {
+    main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.product-table, .modifiers-table, .attribute-table, .price-items-table, .channel-listings-table, .units-table, .payment-finance-table) {
+        min-width: 0;
+    }
+
+    main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.product-table, .modifiers-table, .attribute-table, .price-items-table, .channel-listings-table, .units-table, .payment-finance-table) td > * {
+        min-width: 0;
+    }
+
+    main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.product-table, .modifiers-table, .attribute-table, .price-items-table, .channel-listings-table, .units-table, .payment-finance-table) th {
+        white-space: normal;
+        line-height: 1.25;
+    }
+}
+
+@media (min-width: 1000px) and (max-width: 1440px) {
+    main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.product-table, .modifiers-table, .attribute-table, .price-items-table, .channel-listings-table, .units-table, .payment-finance-table) th {
+        padding-left: 6px;
+        padding-right: 6px;
+        letter-spacing: 0;
+    }
+
+    main.main-content:is(.brands-page, .variants-page, .units-page, .modifiers-page, .custom-attributes-page, .price-lists-page, .channel-listings-page, .image-library-page, .payment-finance-page) :is(.product-table, .modifiers-table, .attribute-table, .price-items-table, .channel-listings-table, .units-table, .payment-finance-table) td {
+        padding-left: 6px;
+        padding-right: 6px;
+    }
+}
+
+@media (min-width: 1000px) and (max-width: 1279px) {
+    main.main-content:is(.variants-page, .custom-attributes-page) :is(.variants-table, .attribute-table) td,
+    main.main-content:is(.variants-page, .custom-attributes-page) :is(.variants-table, .attribute-table) td * {
+        white-space: normal;
+    }
+
+    main.main-content:is(.variants-page, .custom-attributes-page) :is(.variants-table, .attribute-table) td :is([class*="status"], [class*="badge"], [class*="type"], [class*="pill"], [class*="tag"]) {
+        white-space: nowrap;
+    }
+}
+
+
+/* ==========================================
+   DROPDOWN LISTS NOT CLIPPED (17 Dec)
+   On shorter windows the Custom Attributes and Devices filter lists open upward;
+   their panels clip overflow, which cut the list off. Let it show while open.
+   ========================================== */
+
+main.main-content :is(section.attribute-table-section, section.device-table-panel):has(.glass-select.is-open) {
+    overflow: visible;
+}

@@ -1,0 +1,57 @@
+{% extends "modules/settings/integrations/base.html" %}
+
+ {% block integration_content %}
+<div class="account-settings-panel"><strong>Demo transaction flow</strong>
+<p>{{ demo.orders|length }} orders · {{ demo.pending_sync.values()|rejectattr('done')|list|length }} pending receipts · {{ demo.reconcile()|length }} reconciliation exceptions</p>
+<div class="integration-related-links">
+<a href="{{ url_for('pos_page') }}">POS Checkout</a><a href="{{ url_for('cart_page') }}">Online Cart</a><a href="{{ url_for('incidents_page') }}">Payment Incidents</a><a href="{{ url_for('financial_reconciliation_report_page') }}">Reconciliation</a></div></div>
+<section class="integration-kpis" aria-label="API and connections summary">
+    <article class="integration-kpi"><span>Connection drafts</span><strong id="apiConnectionsKpi">{{ api_connections|length }}</strong><small>No external connection records</small></article>
+    <article class="integration-kpi"><span>API credentials</span><strong>Not issued</strong><small>No keys are stored or displayed</small></article>
+    <article class="integration-kpi"><span>Webhook endpoints</span><strong>Not configured</strong><small>Delivery rules not defined</small></article>
+    <article class="integration-kpi"><span>Connection activity</span><strong>None</strong><small>No events recorded</small></article>
+</section>
+
+<aside class="account-settings-notice" aria-label="API connections security notice">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div><strong>This prototype does not issue keys, accept secrets, or expose API endpoints.</strong><p>Connection drafts store only a label and type in page memory. Credential storage, permissions, endpoint URLs, rotation, and audit behavior require a separate implementation decision.</p></div>
+</aside>
+
+<section class="account-settings-panel api-connections-panel" aria-labelledby="apiConnectionsTitle">
+    <header class="account-settings-panel-header integration-panel-header">
+        <div><span class="account-settings-eyebrow">External access inventory</span><h2 id="apiConnectionsTitle">API & Connections</h2><p>Keep external connection records visible without exposing credentials.</p></div>
+        <button type="button" class="primary-button integration-add-button" data-open-dialog="addApiConnectionDialog"><span aria-hidden="true">+</span> Add connection draft</button>
+    </header>
+    <div class="integration-table-wrap">
+        <table class="integration-table">
+            <thead><tr><th>Connection</th><th>Type</th><th>Access scope</th><th>Credential status</th><th>Connection status</th></tr></thead>
+            <tbody id="apiConnectionTableBody">
+                {% for connection in api_connections %}
+                <tr><td><strong>{{ connection.name }}</strong></td><td>{{ connection.type }}</td><td>Not configured</td><td>Not issued</td><td><span class="integration-status-pill">{{ connection.status }}</span></td></tr>
+                {% else %}
+                <tr class="integration-empty-row"><td colspan="5"><div class="integration-empty-state"><span class="integration-empty-mark" aria-hidden="true">API</span><strong>No connections configured</strong><small>Add a local draft record; no endpoint or secret will be requested.</small></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="integration-footnote">Never paste production API keys or secrets into this prototype.</p>
+</section>
+
+<section class="api-capability-grid" aria-label="API and webhook configuration status">
+    <article class="account-settings-panel api-capability-card"><span class="account-settings-eyebrow">API access</span><h2>Credentials</h2><p>Key creation, scope, expiration, and rotation rules remain unconfigured.</p><span class="integration-status-pill">Not issued</span></article>
+    <article class="account-settings-panel api-capability-card"><span class="account-settings-eyebrow">Event delivery</span><h2>Webhooks</h2><p>Endpoint validation, subscribed events, retries, and signing rules remain unconfigured.</p><span class="integration-status-pill">Not configured</span></article>
+    <article class="account-settings-panel api-capability-card"><span class="account-settings-eyebrow">Audit trail</span><h2>Connection activity</h2><p>Requests, delivery results, and access history are not recorded in this prototype.</p><span class="integration-status-pill">No events</span></article>
+</section>
+
+<dialog class="integration-dialog" id="addApiConnectionDialog" aria-labelledby="addApiConnectionTitle">
+    <form id="addApiConnectionForm">
+        <header class="integration-dialog-header"><div><span class="account-settings-eyebrow">Local connection draft</span><h2 id="addApiConnectionTitle">Add connection draft</h2><p>No endpoint, credential, or secret is collected.</p></div><button type="button" class="integration-dialog-close" data-close-dialog aria-label="Close dialog">×</button></header>
+        <div class="integration-dialog-fields">
+            <div class="integration-dialog-field integration-field-wide"><label for="apiConnectionName">Connection name</label><input id="apiConnectionName" type="text" maxlength="80" placeholder="Enter a connection label" required></div>
+            <div class="integration-dialog-field integration-field-wide"><label for="apiConnectionType">Connection type</label><select id="apiConnectionType" required><option value="">Select a type</option><option>API connection</option><option>Incoming webhook</option><option>Outgoing webhook</option></select></div>
+        </div>
+        <p class="integration-dialog-note" id="apiConnectionFeedback" role="status" aria-live="polite"></p>
+        <footer class="integration-dialog-footer"><button type="button" class="secondary-button" data-close-dialog>Cancel</button><button type="submit" class="primary-button">Save draft</button></footer>
+    </form>
+</dialog>
+{% endblock %}

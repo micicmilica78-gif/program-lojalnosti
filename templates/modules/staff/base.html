@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} | {{ business_name }}</title>
+    {% include 'components/layout_styles.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/items_standard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/payments/payments.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/staff/staff.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/shared_theme.css') }}">
+</head>
+<body>
+<div class="app-layout">
+    {% include 'components/sidebar.html' %}
+
+    <main class="main-content payments-page staff-page" data-staff-page="{{ page_key }}">
+        <header class="page-header payments-page-header staff-page-header">
+            <div>
+                <div class="breadcrumb">Staff <span>/</span> Team Management</div>
+                <h1>{{ page_title }}</h1>
+                <p class="page-description">{{ page_description }}</p>
+            </div>
+            <span class="demo-data-badge">Demo data</span>
+        </header>
+
+        <div class="staff-content">
+            {% block staff_content %}{% endblock %}
+        </div>
+    </main>
+</div>
+
+<script id="staff-members-data" type="application/json">{{ staff_members | tojson }}</script>
+<script id="staff-roles-data" type="application/json">{{ staff_roles | tojson }}</script>
+<script id="staff-schedule-data" type="application/json">{{ staff_schedule | tojson }}</script>
+<script id="staff-availability-data" type="application/json">{{ staff_availability | tojson }}</script>
+<script id="staff-time-off-data" type="application/json">{{ staff_time_off | tojson }}</script>
+<script id="staff-timecards-data" type="application/json">{{ staff_timecards | tojson }}</script>
+<script id="staff-activity-data" type="application/json">{{ staff_activity | tojson }}</script>
+<script>
+    window.STAFF_MEMBERS = JSON.parse(document.getElementById('staff-members-data').textContent);
+    window.STAFF_ROLES = JSON.parse(document.getElementById('staff-roles-data').textContent);
+    window.STAFF_SCHEDULE = JSON.parse(document.getElementById('staff-schedule-data').textContent);
+    window.STAFF_AVAILABILITY = JSON.parse(document.getElementById('staff-availability-data').textContent);
+    window.STAFF_TIME_OFF = JSON.parse(document.getElementById('staff-time-off-data').textContent);
+    window.STAFF_TIMECARDS = JSON.parse(document.getElementById('staff-timecards-data').textContent);
+    window.STAFF_ACTIVITY = JSON.parse(document.getElementById('staff-activity-data').textContent);
+</script>
+{% block staff_page_data %}{% endblock %}
+{% include 'components/sidebar_scripts.html' %}
+<script src="{{ url_for('static', filename='js/staff/staff.js') }}"></script>
+{% include 'components/field_scripts.html' %}
+</body>
+</html>

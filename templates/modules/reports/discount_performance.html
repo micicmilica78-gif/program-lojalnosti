@@ -1,0 +1,35 @@
+{% extends "modules/reports/base.html" %}
+
+{% block report_content %}
+<section class="transaction-statistics sales-summary-statistics" aria-label="Discount performance metrics">
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Total discount amount</span><strong class="transaction-stat-value currency-value" id="discountAppliedTotal">RSD 0</strong><span class="transaction-stat-caption">Applied to completed orders</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Discount conversion</span><strong class="transaction-stat-value sales-metric-placeholder" id="discountConversionRate">Not available</strong><span class="transaction-stat-caption">Needs offer views or eligible visits</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Orders with promotion</span><strong class="transaction-stat-value" id="discountTransactionCount">0</strong><span class="transaction-stat-caption">Completed orders with promotional savings</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Revenue with promotion</span><strong class="transaction-stat-value currency-value" id="discountPromotedSales">RSD 0</strong><span class="transaction-stat-caption">Recorded amount after order discounts</span></article>
+</section>
+
+<aside class="transaction-loyalty-note sales-summary-note" aria-label="Discount performance note">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div><strong>Revenue is grouped by promotional discount, not loyalty credit.</strong><p>The amount below totals promotional savings recorded on completed orders. The demo does not record a separate approval state or offer views, so conversion remains unavailable.</p><span class="sales-discount-loyalty-note" id="discountLoyaltyCreditNote">Loyalty credit is tracked separately.</span></div>
+</aside>
+
+<section class="transactions-section sales-summary-section" aria-labelledby="discountPerformanceTitle">
+    <header class="transactions-section-heading sales-summary-heading">
+        <div><h2 id="discountPerformanceTitle">Revenue with discount vs without discount</h2><p id="discountPerformanceCaption">Completed order revenue by channel</p></div>
+        <div class="sales-summary-filters">
+            <label><span class="visually-hidden">Filter by demo date</span><select id="reportDateFilter" aria-label="Filter by demo date"><option value="all">All demo dates</option></select></label>
+            <label><span class="visually-hidden">Filter by sales channel</span><select id="reportChannelFilter" aria-label="Filter by sales channel"><option value="all">All channels</option><option value="Retail Store">Retail Store</option><option value="Online Store">Online Store</option><option value="Mobile">Mobile</option></select></label>
+        </div>
+    </header>
+    <div class="sales-grouped-chart-wrap"><div class="sales-period-legend" id="discountPerformanceLegend" aria-label="Chart legend"></div><div class="sales-grouped-chart" id="discountPerformanceChart" role="img" aria-label="Revenue grouped by promotional discount status"></div></div>
+    <div class="sales-summary-table-wrap">
+        <table class="sales-summary-table" id="discountPerformanceTable">
+            <caption class="visually-hidden">Completed sales with and without promotional discounts</caption>
+            <thead><tr><th scope="col">Sales channel</th><th scope="col">Revenue with promotion</th><th scope="col">Revenue without promotion</th><th scope="col">Discount amount</th></tr></thead>
+            <tbody id="discountPerformanceTableBody"></tbody>
+        </table>
+        <div class="sales-summary-empty" id="discountPerformanceEmpty" hidden><h3>No completed sales in this view</h3><p>Try another date or channel.</p></div>
+    </div>
+</section>
+<p class="sales-summary-footnote">Loyalty point credit is not classified as a promotional discount. Conversion will populate when exposure data and its denominator are connected.</p>
+{% endblock %}

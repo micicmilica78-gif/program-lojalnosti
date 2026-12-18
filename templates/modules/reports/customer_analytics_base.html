@@ -1,0 +1,28 @@
+{% extends 'modules/reports/layout.html' %}
+
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reports/reports_customer_analytics.css') }}">
+{% endblock %}
+
+{% block main_attributes %}class="main-content payments-page reports-page customer-analytics-page" data-customer-report="{{ report_page }}"{% endblock %}
+
+{% block section_title %}Customer Analytics{% endblock %}
+
+{% block page_content %}
+    {% block customer_analytics_content %}{% endblock %}
+{% endblock %}
+
+{% block page_data %}
+<script>
+    window.CUSTOMER_ANALYTICS_DATA = {
+        today: {{ demo.stamp|tojson }},
+        members: {{ customers | tojson }},
+        transactions: {{ transactions | tojson }},
+        membershipLevels: {{ membership_levels | tojson }}
+    };
+</script>
+{% endblock %}
+
+{% block report_scripts %}
+<script src="{{ url_for('static', filename='js/reports/reports_customer_analytics.js') }}"></script>
+{% endblock %}

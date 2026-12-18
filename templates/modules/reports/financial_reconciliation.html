@@ -1,0 +1,30 @@
+{% extends "modules/reports/financial_base.html" %}
+
+{% block financial_report_content %}
+{% set issues=demo.reconcile() %}
+<section class="transactions-section sales-summary-section">
+<header class="transactions-section-heading sales-summary-heading"><div><h2>Internal reconciliation · {{ issues|length }} exceptions</h2><p>Fiscal documents, purchase awards, stock and point reservations</p></div><a href="{{ url_for('incidents_page') }}">Payment incidents</a></header>
+{% for ref,reason in issues %}<p class="reconciliation-result">{{ ref }} · {{ reason }}</p>{% else %}<p class="reconciliation-result">Current demo records agree.</p>{% endfor %}
+<details class="reconciliation-history"><summary>Daily checks</summary><table class="transactions-table"><thead><tr><th>Date</th><th>Exceptions</th><th>Orders</th><th>Point events</th></tr></thead><tbody>{% for row in demo.reconciliations[:30] %}<tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></details>
+</section>
+<section class="transaction-statistics sales-summary-statistics" aria-label="Reconciliation metrics">
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Discrepancies</span><strong class="transaction-stat-value financial-report-placeholder" id="reconciliationDiscrepancyCount">Not available</strong><span class="transaction-stat-caption">Settlement comparisons are not recorded</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Discrepancy value</span><strong class="transaction-stat-value currency-value financial-report-placeholder" id="reconciliationDiscrepancyValue">Not available</strong><span class="transaction-stat-caption">Requires expected and actual amounts</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Expected account total</span><strong class="transaction-stat-value currency-value financial-report-placeholder" id="reconciliationExpectedTotal">Not available</strong><span class="transaction-stat-caption">Settlement schedule is not configured</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Actual account total</span><strong class="transaction-stat-value currency-value financial-report-placeholder" id="reconciliationActualTotal">Not available</strong><span class="transaction-stat-caption">No bank or processor statement is connected</span></article>
+</section>
+
+<aside class="transaction-loyalty-note sales-summary-note financial-report-note" aria-label="Reconciliation data note">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div><strong>Transaction records alone do not confirm settlement.</strong><p>The prototype has payment method and transaction amounts, but no processor batches, settlement fees, deposit dates, or account statement values. The page does not treat transaction amount as a bank deposit.</p></div>
+</aside>
+
+<section class="transactions-section sales-summary-section financial-reconciliation-section" aria-labelledby="financialReconciliationTitle">
+    <header class="transactions-section-heading sales-summary-heading"><div><h2 id="financialReconciliationTitle">Settlement reconciliation</h2><p>Compare expected and actual account amounts by batch and payment method.</p></div><span class="finance-status-badge">No settlement data</span></header>
+    <div class="transaction-table-wrapper">
+        <table class="transactions-table financial-record-table"><caption class="visually-hidden">Payment settlement reconciliation</caption><thead><tr><th scope="col">Settlement date</th><th scope="col">Batch / reference</th><th scope="col">Payment method</th><th scope="col">Expected amount</th><th scope="col">Actual amount</th><th scope="col">Discrepancy</th><th scope="col">Status</th></tr></thead><tbody id="reconciliationTableBody"></tbody></table>
+        <div class="transactions-empty-state" id="reconciliationEmptyState"><h3>No settlement records available</h3><p>Settlement batches and statement totals will appear after those records are added.</p></div>
+    </div>
+</section>
+<p class="transactions-footnote">Read-only demo report. External bank settlement requires a processor statement.</p>
+{% endblock %}

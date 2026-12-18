@@ -1,0 +1,185 @@
+/* ==========================================
+   WELCOME THEME (same look as Login and Forgot password)
+   Visual overrides only.
+   ========================================== */
+
+html {
+    min-height: 100%;
+    background: #ffffff;
+}
+
+body {
+    background: transparent;
+    color: #14181f;
+}
+
+.welcome-header p {
+    color: #4b5563;
+}
+
+/* Menu */
+.menu-item {
+    color: #111827;
+    font-weight: 600;
+}
+
+.menu-item svg {
+    stroke: #111827;
+}
+
+.menu-item:hover {
+    color: #17459e;
+}
+
+.menu-item:hover svg {
+    stroke: #17459e;
+}
+
+.menu-item:focus-visible,
+.logout-link:focus-visible {
+    outline: 3px solid rgb(47 127 224 / 30%);
+}
+
+/* Log out: yellow glossy, same as Back to Login */
+.logout-link {
+    color: #1f5fbf;
+    font-weight: 600;
+}
+
+.logout-link:hover {
+    color: #17459e;
+}
+
+.logout-icon.auth-icon-button {
+    border: 1.5px solid #c98a00;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 30%) 0%, rgb(255 255 255 / 8%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #ffd34d 0%, #fcc21b 50%, #f2b300 100%);
+    color: #fff;
+    box-shadow:
+        0 1px 3px rgb(90 60 0 / 28%),
+        inset 0 1px 1px rgb(255 255 255 / 45%);
+}
+
+.logout-icon svg {
+    stroke-width: 2.2;
+    filter: drop-shadow(0 1px 0 rgb(140 90 0 / 45%));
+}
+
+.logout-link:hover .logout-icon.auth-icon-button {
+    border-color: #b07800;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 30%) 0%, rgb(255 255 255 / 8%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #ffcb2e 0%, #f5b90b 50%, #e8a900 100%);
+    color: #fff;
+    box-shadow:
+        0 1px 3px rgb(90 60 0 / 32%),
+        inset 0 1px 1px rgb(255 255 255 / 45%);
+}
+
+/* Center the whole block: the container takes the width of its content */
+.welcome-container {
+    width: fit-content;
+    min-width: min(420px, calc(100% - 40px));
+}
+
+.menu-grid {
+    grid-template-columns: repeat(2, max-content);
+    column-gap: 210px;
+}
+
+@media (max-width: 600px) {
+    .welcome-container {
+        width: calc(100% - 40px);
+        min-width: 0;
+    }
+
+    .menu-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Slightly larger welcome title */
+.welcome-header h1 {
+    font-size: 38px;
+    font-weight: 700;
+}
+
+@media (max-width: 600px) {
+    .welcome-header h1 {
+        font-size: clamp(28px, 8.5vw, 34px);
+    }
+}
+
+/* Larger page elements (Log out unchanged) */
+.welcome-header {
+    margin-bottom: 56px;
+}
+
+.welcome-header h1 {
+    font-size: 46px;
+    margin-bottom: 16px;
+}
+
+.welcome-header p {
+    font-size: 17px;
+}
+
+.menu-grid {
+    row-gap: 38px;
+}
+
+.menu-item {
+    gap: 18px;
+    font-size: 19px;
+}
+
+.menu-item svg {
+    width: 30px;
+    height: 30px;
+    stroke-width: 1.6;
+}
+
+.logout-section {
+    margin-top: 56px;
+}
+
+@media (max-width: 600px) {
+    .welcome-header h1 {
+        font-size: clamp(30px, 9vw, 38px);
+    }
+
+    .menu-grid {
+        row-gap: 28px;
+    }
+
+    .menu-item {
+        font-size: 17px;
+    }
+
+    .menu-item svg {
+        width: 26px;
+        height: 26px;
+    }
+}
+
+/* ==========================================
+   MACOS-STYLE ROUND BUTTONS (Boza, 17 Dec)
+   Log out: flat macOS yellow with a thin darker ring, no gloss. Symbol always visible.
+   ========================================== */
+
+.logout-icon.auth-icon-button,
+.logout-link:hover .logout-icon.auth-icon-button {
+    border: 1px solid #dfa023;
+    background: #febc2e;
+    color: #985712;
+    box-shadow: none;
+}
+
+.logout-icon svg {
+    filter: none;
+}
+
+.logout-link:active .logout-icon.auth-icon-button {
+    background: #e0a420;
+}

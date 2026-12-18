@@ -1,0 +1,1054 @@
+/* ==========================================
+   ITEM LIBRARY THEME (light blue page, white glass cards, glossy buttons)
+   Visual overrides only, scoped to the Item Library page.
+   ========================================== */
+
+main.item-library-content {
+    background:
+        radial-gradient(60% 40% at 95% 0%, rgb(255 255 255 / 80%) 0%, rgb(255 255 255 / 0%) 70%),
+        linear-gradient(160deg, #f3f9fe 0%, #ebf2fa 45%, #e2eef8 100%);
+    background-attachment: fixed;
+    color: #14181f;
+}
+
+/* Header */
+main.item-library-content .page-header h1 {
+    color: #0b1220;
+    font-weight: 700;
+}
+
+main.item-library-content .page-description {
+    color: #2d3236;
+}
+
+main.item-library-content .breadcrumb,
+main.item-library-content .breadcrumb a {
+    color: #4b5563;
+}
+
+/* Statistic cards */
+main.item-library-content .stat-card {
+    background: linear-gradient(180deg, rgb(255 255 255 / 96%) 0%, rgb(246 249 253 / 94%) 100%);
+    border: 1px solid rgb(255 255 255 / 90%);
+    border-radius: 14px;
+    box-shadow:
+        0 8px 24px rgb(30 70 140 / 8%),
+        0 1px 3px rgb(30 70 140 / 6%);
+}
+
+main.item-library-content .stat-card:hover {
+    border-color: #fff;
+    box-shadow:
+        0 12px 28px rgb(30 70 140 / 12%),
+        0 1px 3px rgb(30 70 140 / 8%);
+}
+
+main.item-library-content .stat-label {
+    color: #111827;
+    font-size: 13px;
+}
+
+main.item-library-content .stat-value {
+    color: #050c12;
+    font-weight: 700;
+}
+
+main.item-library-content .stat-description {
+    color: #4b5563;
+    font-size: 12px;
+}
+
+/* Table section as a white glass card */
+main.item-library-content .table-section {
+    padding: 24px 22px 22px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 94%) 0%, rgb(246 249 253 / 92%) 100%);
+    border: 1px solid rgb(255 255 255 / 90%);
+    border-radius: 14px;
+    box-shadow:
+        0 8px 24px rgb(30 70 140 / 8%),
+        0 1px 3px rgb(30 70 140 / 6%);
+}
+
+main.item-library-content .table-heading h2 {
+    color: #0b1220;
+    font-weight: 700;
+}
+
+main.item-library-content .table-heading p,
+main.item-library-content .table-count {
+    color: #4b5563;
+}
+
+/* Search and filters: white, rounded, soft shadow */
+main.item-library-content .product-search {
+    background: #fff;
+    border: 1px solid #e3eaf3;
+    box-shadow: 0 2px 6px rgb(30 70 140 / 7%);
+}
+
+main.item-library-content .product-search:focus-within {
+    border-color: #2f7fe0;
+    box-shadow: 0 0 0 3px rgb(47 127 224 / 14%);
+}
+
+main.item-library-content .filter-group select {
+    background-color: #fff;
+    border: 1px solid #e3eaf3;
+    color: #111827;
+    box-shadow: 0 2px 6px rgb(30 70 140 / 7%);
+}
+
+main.item-library-content .filter-group select:focus {
+    border-color: #2f7fe0;
+}
+
+/* Table */
+main.item-library-content .table-wrapper {
+    background: #fff;
+    border: 1px solid #e3eaf3;
+    border-radius: 12px;
+}
+
+main.item-library-content .product-table thead,
+main.item-library-content .product-table th {
+    background: #f3f7fc;
+}
+
+main.item-library-content .product-table th {
+    color: #4b5563;
+    border-bottom-color: #e3eaf3;
+}
+
+main.item-library-content .product-table td {
+    border-bottom-color: #edf2f8;
+}
+
+main.item-library-content .product-table tbody tr:hover {
+    background: #f5f9ff;
+}
+
+/* Glossy black primary button (Add Item, Save) */
+main.item-library-content .primary-button,
+#itemModal .primary-button {
+    border: 1.5px solid #1c66c4;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #4ea0f6 0%, #3190ef 50%, #267ddf 100%);
+    color: #fff;
+    box-shadow:
+        0 1px 3px rgb(15 50 110 / 28%),
+        inset 0 1px 1px rgb(255 255 255 / 40%);
+}
+
+main.item-library-content .primary-button:hover,
+#itemModal .primary-button:hover {
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #4196f0 0%, #2685e6 50%, #1d72d3 100%);
+}
+
+/* Glossy gray secondary button (Cancel) and row menu button */
+#itemModal .secondary-button,
+main.item-library-content .action-button:hover {
+    border: 1.5px solid #b3bac4;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 15%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f4f6f8 0%, #e4e8ed 50%, #d5dae1 100%);
+    color: #374151;
+    box-shadow:
+        0 1px 3px rgb(30 40 55 / 18%),
+        inset 0 1px 1px rgb(255 255 255 / 70%);
+}
+
+#itemModal .secondary-button:hover {
+    border-color: #9ea6b1;
+    color: #111827;
+}
+
+main.item-library-content .action-menu {
+    border: 1px solid #e3eaf3;
+    border-radius: 10px;
+    box-shadow: 0 12px 28px rgb(30 70 140 / 14%);
+}
+
+/* Add item dialog */
+#itemModal .item-modal {
+    background: linear-gradient(180deg, #ffffff 0%, #f6f9fd 100%);
+    border: 1px solid #e3eaf3;
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgb(16 45 120 / 22%);
+}
+
+#itemModal .modal-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid #b32a30;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f2787c 0%, #e5585d 50%, #d6464c 100%);
+    color: #fff;
+    box-shadow:
+        0 1px 3px rgb(60 10 15 / 28%),
+        inset 0 1px 1px rgb(255 255 255 / 40%);
+}
+
+#itemModal .form-field input,
+#itemModal .form-field select,
+#itemModal .form-field textarea {
+    background-color: #fff;
+    border-color: #d5e0ee;
+}
+
+#itemModal .form-field input:focus,
+#itemModal .form-field select:focus,
+#itemModal .form-field textarea:focus {
+    border-color: #2f7fe0;
+    box-shadow: 0 0 0 3px rgb(47 127 224 / 14%);
+}
+
+#itemModal .modal-actions {
+    border-top-color: #e3eaf3;
+}
+
+/* ==========================================
+   LIQUID GLASS (Item Library cards) and themed filter dropdowns
+   ========================================== */
+
+/* Soft color fields behind the glass so the blur and refraction are visible */
+main.item-library-content {
+    background:
+        radial-gradient(38% 30% at 12% 18%, rgb(120 175 255 / 28%) 0%, rgb(120 175 255 / 0%) 100%),
+        radial-gradient(34% 28% at 88% 30%, rgb(170 150 255 / 18%) 0%, rgb(170 150 255 / 0%) 100%),
+        radial-gradient(40% 32% at 55% 78%, rgb(110 200 255 / 22%) 0%, rgb(110 200 255 / 0%) 100%),
+        radial-gradient(60% 40% at 95% 0%, rgb(255 255 255 / 80%) 0%, rgb(255 255 255 / 0%) 70%),
+        linear-gradient(160deg, #f3f9fe 0%, #ebf2fa 45%, #e2eef8 100%);
+    background-attachment: fixed;
+}
+
+main.item-library-content .stat-card,
+main.item-library-content .table-section {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgb(255 255 255 / 58%) 0%, rgb(255 255 255 / 34%) 100%);
+    border: 1px solid rgb(255 255 255 / 70%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+    box-shadow:
+        0 10px 30px rgb(30 70 140 / 10%),
+        0 1px 2px rgb(30 70 140 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 85%),
+        inset 0 -1px 0 rgb(255 255 255 / 30%),
+        inset 1px 0 0 rgb(255 255 255 / 35%);
+}
+
+/* Specular highlight across the top edge of the glass */
+main.item-library-content .stat-card::before,
+main.item-library-content .table-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 0%) 38%),
+        radial-gradient(120% 60% at 0% 0%, rgb(255 255 255 / 45%) 0%, rgb(255 255 255 / 0%) 55%);
+    pointer-events: none;
+}
+
+main.item-library-content .stat-card:hover {
+    border-color: rgb(255 255 255 / 90%);
+    box-shadow:
+        0 14px 34px rgb(30 70 140 / 14%),
+        0 1px 2px rgb(30 70 140 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 95%),
+        inset 0 -1px 0 rgb(255 255 255 / 35%),
+        inset 1px 0 0 rgb(255 255 255 / 40%);
+}
+
+/* Keep the table readable inside the glass card */
+main.item-library-content .table-wrapper {
+    background: rgb(255 255 255 / 78%);
+    border: 1px solid rgb(255 255 255 / 85%);
+    box-shadow: 0 1px 3px rgb(30 70 140 / 6%);
+}
+
+main.item-library-content .product-table thead,
+main.item-library-content .product-table th {
+    background: rgb(240 246 253 / 85%);
+}
+
+main.item-library-content .product-search {
+    background: rgb(255 255 255 / 75%);
+    border-color: rgb(255 255 255 / 90%);
+}
+
+/* Filter dropdowns: rounded glass fields with the sidebar's blue chevron button */
+main.item-library-content .filter-group select {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 39px;
+    min-width: 150px;
+    padding: 0 42px 0 14px;
+    border: 1px solid rgb(255 255 255 / 90%);
+    border-radius: 10px;
+    background-color: rgb(255 255 255 / 75%);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9.5' fill='%232c63c0' stroke='%2378a5f0' stroke-opacity='.55'/%3E%3Cpath d='M6.6 8.6 10 12l3.4-3.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 20px 20px;
+    color: #111827;
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow:
+        0 2px 8px rgb(30 70 140 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 90%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    backdrop-filter: blur(12px) saturate(160%);
+    transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+main.item-library-content .filter-group select:hover {
+    background-color: rgb(255 255 255 / 92%);
+}
+
+main.item-library-content .filter-group select:focus {
+    border-color: #2f7fe0;
+    box-shadow: 0 0 0 3px rgb(47 127 224 / 16%);
+}
+
+main.item-library-content .filter-group select option {
+    color: #111827;
+    background: #fff;
+}
+
+/* ==========================================
+   FILTER DROPDOWNS (static/js/core/glass_select.js)
+   ========================================== */
+
+main.item-library-content .filter-group select.glass-select-native,
+#itemModal .form-field select.glass-select-native,
+main.categories-page .toolbar-controls select.glass-select-native,
+#categoryModal .form-field select.glass-select-native {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+:is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select {
+    position: relative;
+    min-width: 150px;
+}
+
+:is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select-button {
+    width: 100%;
+    height: 39px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 10px 0 14px;
+    border: 1px solid rgb(255 255 255 / 90%);
+    border-radius: 10px;
+    background: rgb(255 255 255 / 75%);
+    color: #111827;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    box-shadow:
+        0 2px 8px rgb(30 70 140 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 90%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    backdrop-filter: blur(12px) saturate(160%);
+    transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+:is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select-button:hover {
+    background: rgb(255 255 255 / 92%);
+}
+
+:is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select-button:focus-visible,
+:is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select.is-open .glass-select-button {
+    outline: none;
+    border-color: #2f7fe0;
+    box-shadow: 0 0 0 3px rgb(47 127 224 / 16%);
+}
+
+:is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Gray glossy chevron button */
+:is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select-chevron {
+    position: relative;
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    border: 1px solid #b3bac4;
+    border-radius: 50%;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 15%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f4f6f8 0%, #e4e8ed 50%, #d5dae1 100%);
+    box-shadow:
+        0 1px 2px rgb(30 40 55 / 18%),
+        inset 0 1px 1px rgb(255 255 255 / 70%);
+}
+
+:is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select-chevron::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 6.5px;
+    width: 5px;
+    height: 5px;
+    border-right: 2px solid #4b5563;
+    border-bottom: 2px solid #4b5563;
+    transform: rotate(45deg);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), top 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select.is-open .glass-select-chevron::after {
+    top: 7.5px;
+    transform: rotate(225deg);
+}
+
+/* Open list: glass panel */
+:is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select-list {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 30;
+    min-width: 100%;
+    width: max-content;
+    max-width: min(460px, calc(100vw - 32px));
+    max-height: 280px;
+    margin: 0;
+    padding: 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    list-style: none;
+    border: 1px solid rgb(255 255 255 / 85%);
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgb(255 255 255 / 88%) 0%, rgb(248 251 255 / 80%) 100%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+    box-shadow:
+        0 16px 36px rgb(30 70 140 / 16%),
+        0 2px 6px rgb(30 70 140 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 90%);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px) scale(0.98);
+    transform-origin: top center;
+    transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.22s;
+}
+
+:is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select.is-open .glass-select-list {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+    transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+}
+
+:is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select-option {
+    padding: 9px 12px;
+    border-radius: 7px;
+    color: #374151;
+    font-size: 12px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+:is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select-option[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* !important: the list rule above includes #itemModal, so its top value would otherwise win
+   and squash an upward list to a few pixels (All Categories filter on shorter windows). */
+:is(main.item-library-content, main.categories-page) .glass-select.open-up .glass-select-list {
+    top: auto !important;
+    bottom: calc(100% + 6px);
+    transform-origin: bottom center;
+}
+
+:is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select-option.is-active {
+    background: #eaf1fa;
+    color: #17459e;
+}
+
+:is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select-option[aria-selected="true"] {
+    font-weight: 700;
+    color: #111827;
+}
+
+:is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select-option[aria-selected="true"].is-active {
+    color: #17459e;
+}
+
+@media (max-width: 1100px) {
+    :is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select {
+        flex: 1 1 150px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select-list,
+    :is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select-chevron::after {
+        transition: none;
+    }
+}
+
+/* Let the open filter list extend past the card when the table is short */
+main.item-library-content .table-section {
+    overflow: visible;
+}
+
+/* macOS-style highlight: solid blue with white text, check mark on the chosen value */
+:is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select-option {
+    position: relative;
+    padding: 8px 12px 8px 28px;
+    border-radius: 6px;
+    transition: none;
+}
+
+:is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select-option[aria-selected="true"] {
+    font-weight: 400;
+    color: #111827;
+}
+
+:is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select-option[aria-selected="true"]::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 11px;
+    width: 4px;
+    height: 8px;
+    margin-top: -6px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+}
+
+:is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select-option.is-active,
+:is(main.item-library-content, #itemModal, main.categories-page, #categoryModal) .glass-select-option[aria-selected="true"].is-active {
+    background: linear-gradient(180deg, #2f86ff 0%, #0a6cf5 100%);
+    color: #fff;
+}
+
+/* ==========================================
+   ADD ITEM DIALOG: liquid glass, same look as the page
+   ========================================== */
+
+#itemModal.modal-overlay {
+    background:
+        radial-gradient(60% 50% at 25% 20%, rgb(90 150 255 / 22%) 0%, rgb(90 150 255 / 0%) 70%),
+        radial-gradient(50% 45% at 80% 85%, rgb(36 87 208 / 18%) 0%, rgb(36 87 208 / 0%) 70%),
+        rgb(20 40 80 / 22%);
+    -webkit-backdrop-filter: blur(8px) saturate(140%);
+    backdrop-filter: blur(8px) saturate(140%);
+}
+
+#itemModal .item-modal {
+    position: relative;
+    border: 1px solid rgb(255 255 255 / 85%);
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgb(255 255 255 / 82%) 0%, rgb(244 249 255 / 70%) 100%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+    box-shadow:
+        0 30px 70px rgb(16 45 120 / 24%),
+        0 2px 8px rgb(16 45 120 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 95%),
+        inset 0 -1px 0 rgb(255 255 255 / 35%);
+}
+
+/* Specular highlight along the top edge */
+#itemModal .item-modal::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 90px;
+    border-radius: 20px 20px 0 0;
+    background: linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 0%) 100%);
+    pointer-events: none;
+}
+
+#itemModal .modal-header,
+#itemModal form {
+    position: relative;
+}
+
+#itemModal .modal-header h2 {
+    color: #111827;
+    font-weight: 700;
+}
+
+#itemModal .modal-header p {
+    color: #6b7280;
+}
+
+#itemModal .form-field label {
+    color: #374151;
+}
+
+/* Text fields: glass like the search field and filters */
+#itemModal .form-field input,
+#itemModal .form-field textarea {
+    border: 1px solid rgb(255 255 255 / 90%);
+    border-radius: 10px;
+    background: rgb(255 255 255 / 75%);
+    color: #111827;
+    font-size: 12px;
+    box-shadow:
+        0 2px 8px rgb(30 70 140 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 90%);
+    transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+#itemModal .form-field input:hover {
+    background: rgb(255 255 255 / 92%);
+}
+
+#itemModal .form-field input::placeholder {
+    color: #9ca3af;
+}
+
+#itemModal .form-field input:focus,
+#itemModal .form-field textarea:focus {
+    border-color: #2f7fe0;
+    background: rgb(255 255 255 / 95%);
+    box-shadow: 0 0 0 3px rgb(47 127 224 / 16%);
+}
+
+#itemModal .form-field input:disabled {
+    background: rgb(255 255 255 / 45%);
+    color: #6b7280;
+}
+
+/* Dropdowns inside the dialog */
+#itemModal .glass-select {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+}
+
+#itemModal .glass-select-button {
+    font-weight: 400;
+}
+
+#itemModal .glass-select.is-placeholder .glass-select-label {
+    color: #9ca3af;
+}
+
+#itemModal .glass-select-button:disabled {
+    background: rgb(255 255 255 / 45%);
+    color: #6b7280;
+    cursor: default;
+}
+
+#itemModal .glass-select-button:disabled .glass-select-chevron {
+    opacity: 0.55;
+}
+
+#itemModal .glass-select-list {
+    max-height: 220px;
+    background: linear-gradient(135deg, rgb(255 255 255 / 97%) 0%, rgb(248 251 255 / 94%) 100%);
+}
+
+#itemModal .glass-select.open-up .glass-select-list {
+    top: auto;
+    bottom: calc(100% + 6px);
+    transform: translateY(6px) scale(0.98);
+    transform-origin: bottom center;
+}
+
+#itemModal .glass-select.open-up.is-open .glass-select-list {
+    transform: translateY(0) scale(1);
+}
+
+#itemModal .modal-actions {
+    border-top: 1px solid rgb(255 255 255 / 0%);
+    background-image: linear-gradient(90deg, rgb(150 165 185 / 0%), rgb(150 165 185 / 40%) 50%, rgb(150 165 185 / 0%));
+    background-size: 100% 1px;
+    background-repeat: no-repeat;
+}
+
+/* Invalid field: red border that fades out, plus a short shake */
+#itemModal .field-flash {
+    animation: item-field-flash 1.8s ease-out;
+}
+
+#itemModal .field-shake {
+    animation: item-field-shake 0.4s ease;
+}
+
+@keyframes item-field-flash {
+    0%, 25% {
+        border-color: #e5484d;
+        box-shadow: 0 0 0 3px rgb(229 72 77 / 14%);
+    }
+}
+
+@keyframes item-field-shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #itemModal .field-shake {
+        animation: none;
+    }
+}
+
+/* ==========================================
+   ADD ITEM DIALOG: wider, whiter, larger text
+   ========================================== */
+
+#itemModal .item-modal {
+    max-width: 760px;
+    padding: 32px 36px;
+    background: linear-gradient(135deg, rgb(255 255 255 / 96%) 0%, rgb(246 250 255 / 93%) 100%);
+}
+
+#itemModal .modal-header {
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+#itemModal .modal-header h2 {
+    font-size: 24px;
+    letter-spacing: -0.01em;
+}
+
+#itemModal .modal-header p {
+    margin-top: 6px;
+    font-size: 13.5px;
+}
+
+#itemModal .form-grid {
+    column-gap: 22px;
+    row-gap: 20px;
+}
+
+#itemModal .form-field {
+    gap: 8px;
+}
+
+#itemModal .form-field label {
+    font-size: 13px;
+}
+
+#itemModal .form-field input,
+#itemModal .glass-select-button {
+    height: 44px;
+    padding-left: 14px;
+    font-size: 14px;
+}
+
+#itemModal .glass-select-option {
+    font-size: 14px;
+}
+
+#itemModal .modal-actions {
+    margin-top: 30px;
+    padding-top: 22px;
+}
+
+#itemModal .modal-actions button {
+    font-size: 14px;
+}
+
+/* Red close button: X drawn with two lines so it sits exactly in the center */
+#itemModal .modal-close {
+    position: relative;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    font-size: 0;
+    line-height: 0;
+}
+
+#itemModal .modal-close::before,
+#itemModal .modal-close::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 13px;
+    height: 2px;
+    margin: -1px 0 0 -6.5px;
+    border-radius: 1px;
+    background: #fff;
+    transform: rotate(45deg);
+}
+
+#itemModal .modal-close::after {
+    transform: rotate(-45deg);
+}
+
+/* Fields stay visible on the whiter card */
+#itemModal .form-field input,
+#itemModal .glass-select-button {
+    border-color: #dde5ef;
+    background: #fff;
+}
+
+#itemModal .form-field input:focus,
+#itemModal .glass-select-button:focus-visible,
+#itemModal .glass-select.is-open .glass-select-button {
+    border-color: #2f7fe0;
+}
+
+@media (max-width: 640px) {
+    #itemModal .item-modal {
+        padding: 24px 20px;
+    }
+}
+
+/* Wide dialog: three columns so everything fits without scrolling
+   Row 1: Product Name (2) + SKU | Row 2: Brand, Category, Price | Row 3: Stock + Status (2) */
+#itemModal .item-modal {
+    max-width: 1040px;
+}
+
+#itemModal .form-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#itemModal .form-field.full-width {
+    grid-column: span 2;
+}
+
+@media (max-width: 860px) {
+    #itemModal .form-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    #itemModal .form-field.full-width {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 640px) {
+    #itemModal .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* On screens where the whole dialog fits, no scroll area: open lists may extend past the card */
+@media (min-width: 861px) and (min-height: 620px) {
+    #itemModal .item-modal {
+        max-height: none;
+        overflow: visible;
+    }
+}
+
+/* ==========================================
+   GREEN ADD ITEM + dialog that no longer looks like the search window
+   ========================================== */
+
+/* Glossy green Add Item (page button only); darker green so the white text reads clearly */
+main.item-library-content #addItemButton {
+    border: 1.5px solid #1d6a08;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #4fb526 0%, #2e8f12 50%, #3a9f1a 100%);
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-shadow: 0 1px 1px rgb(10 50 0 / 45%);
+    box-shadow:
+        0 1px 3px rgb(10 60 5 / 30%),
+        inset 0 1px 1px rgb(255 255 255 / 40%);
+}
+
+main.item-library-content #addItemButton:hover {
+    border-color: #175a06;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #46a821 0%, #27820e 50%, #339216 100%);
+}
+
+/* Dialog: light blue glass with a blue header line, unlike the plain white search window */
+#itemModal .item-modal {
+    background: linear-gradient(160deg, rgb(239 246 255 / 97%) 0%, rgb(222 236 253 / 95%) 100%);
+    border: 1px solid rgb(255 255 255 / 90%);
+    box-shadow:
+        0 30px 70px rgb(16 45 120 / 26%),
+        inset 0 1px 0 #fff;
+}
+
+#itemModal .item-modal::before {
+    height: 70px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 60%) 0%, rgb(255 255 255 / 0%) 100%);
+}
+
+#itemModal .modal-header {
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+    background-image: linear-gradient(90deg, rgb(36 87 208 / 0%), rgb(36 87 208 / 35%) 20%, rgb(36 87 208 / 35%) 80%, rgb(36 87 208 / 0%));
+    background-size: 100% 1px;
+    background-position: bottom;
+    background-repeat: no-repeat;
+}
+
+#itemModal .modal-header h2 {
+    color: #17459e;
+}
+
+#itemModal .modal-header p {
+    color: #4b5f80;
+}
+
+#itemModal .form-field label {
+    color: #1f3a6b;
+}
+
+#itemModal .form-field input,
+#itemModal .glass-select-button {
+    border-color: #cfdcef;
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(30 70 140 / 8%);
+}
+
+#itemModal .modal-actions {
+    background-image: linear-gradient(90deg, rgb(36 87 208 / 0%), rgb(36 87 208 / 22%) 50%, rgb(36 87 208 / 0%));
+}
+
+/* ==========================================
+   ADD ITEM DIALOG = sidebar search window (look + open/close animation)
+   ========================================== */
+
+#itemModal.modal-overlay {
+    background: rgb(25 29 35 / 42%);
+    -webkit-backdrop-filter: blur(1.5px);
+    backdrop-filter: blur(1.5px);
+    opacity: 1;
+    transition:
+        opacity 0.2s ease,
+        display 0.24s allow-discrete;
+}
+
+#itemModal.modal-overlay[hidden] {
+    opacity: 0;
+}
+
+@starting-style {
+    #itemModal.modal-overlay:not([hidden]) {
+        opacity: 0;
+    }
+}
+
+#itemModal .item-modal {
+    border: 1px solid #e6e8eb;
+    border-radius: 20px;
+    background: #fff;
+    color: #222;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 20px 60px rgb(22 29 38 / 24%);
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#itemModal[hidden] .item-modal {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.99);
+}
+
+@starting-style {
+    #itemModal:not([hidden]) .item-modal {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.99);
+    }
+}
+
+#itemModal .item-modal::before {
+    display: none;
+}
+
+/* Black text */
+#itemModal .modal-header h2 {
+    color: #111;
+}
+
+#itemModal .modal-header p {
+    color: #555;
+}
+
+#itemModal .form-field label {
+    color: #222;
+}
+
+/* Gray faded dividers, same as the search window */
+#itemModal .modal-header {
+    background-image: linear-gradient(90deg, rgb(200 204 210 / 0%) 0%, #d3d7dc 15%, #d3d7dc 80%, rgb(200 204 210 / 0%) 100%);
+}
+
+#itemModal .modal-actions {
+    background-image: linear-gradient(90deg, rgb(200 204 210 / 0%) 0%, #d3d7dc 15%, #d3d7dc 80%, rgb(200 204 210 / 0%) 100%);
+}
+
+#itemModal .form-field input,
+#itemModal .glass-select-button {
+    border-color: #e1e4e8;
+    background: #fff;
+    box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #itemModal.modal-overlay,
+    #itemModal .item-modal {
+        transition: none;
+    }
+}
+
+/* Closed dropdown lists take no space, so they never stretch the page scroll */
+:is(main, #itemModal, #categoryModal, #stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay) .glass-select .glass-select-list {
+    transition:
+        opacity 0.18s ease,
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0.22s,
+        display 0.22s allow-discrete;
+}
+
+:is(main, #itemModal, #categoryModal, #stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay) .glass-select:not(.is-open) .glass-select-list {
+    display: none;
+}
+
+:is(main, #itemModal, #categoryModal, #stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay) .glass-select.is-open .glass-select-list {
+    display: block;
+    transition:
+        opacity 0.18s ease,
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s,
+        display 0s allow-discrete;
+}
+
+@starting-style {
+    :is(main, #itemModal, #categoryModal, #stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay) .glass-select.is-open .glass-select-list {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+    }
+
+    :is(main, #itemModal, #categoryModal, #stockAdjustmentModal, #inventoryDetailsModal, #discountModalOverlay) .glass-select.open-up.is-open .glass-select-list {
+        transform: translateY(6px) scale(0.98);
+    }
+}

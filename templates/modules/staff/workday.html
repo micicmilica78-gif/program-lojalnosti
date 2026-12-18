@@ -1,0 +1,83 @@
+{% extends "modules/staff/base.html" %}
+
+{% block staff_content %}
+<section class="staff-statistics" aria-label="Workday summary">
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Active demo workday</span>
+        <strong class="staff-stat-value staff-stat-value-text" id="workdayStatusSummary">Not started</strong>
+        <span class="staff-stat-caption">This browser session only</span>
+    </article>
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Time records</span>
+        <strong class="staff-stat-value" id="workdayRecordCount">0</strong>
+        <span class="staff-stat-caption">Demo timecard records</span>
+    </article>
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Current branch</span>
+        <strong class="staff-stat-value staff-stat-value-text">{{ branch_name }}</strong>
+        <span class="staff-stat-caption">Business settings placeholder</span>
+    </article>
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Payable hours</span>
+        <strong class="staff-stat-value staff-stat-value-text">Not calculated</strong>
+        <span class="staff-stat-caption">Break and rounding rules not set</span>
+    </article>
+</section>
+
+<aside class="staff-notice" aria-label="Workday prototype notice">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div>
+        <strong>Clock actions below are a local demo simulation.</strong>
+        <p>They do not verify identity, enforce schedules, or create payroll records. The simulated session and events disappear when the page is reloaded.</p>
+    </div>
+</aside>
+
+<section class="workday-layout">
+    <article class="staff-panel workday-clock-panel" aria-labelledby="workdayClockTitle">
+        <header class="staff-panel-header">
+            <div>
+                <h2 id="workdayClockTitle">Workday Clock</h2>
+                <p>Start or end a demo time tracking session.</p>
+            </div>
+            <span class="workday-live-indicator" id="workdayLiveIndicator"><i aria-hidden="true"></i> Not active</span>
+        </header>
+
+        <div class="workday-clock-content">
+            <label class="workday-member-field" for="workdayMemberSelect">Team member</label>
+            <select id="workdayMemberSelect" class="workday-member-select">
+                <option value="">Select a team member</option>
+                {% for member in staff_members %}<option value="{{ member.id }}">{{ member.name }} — {{ member.role }}</option>{% endfor %}
+            </select>
+
+            <div class="workday-current-time" id="workdayCurrentTime" aria-live="off">--:--:--</div>
+            <div class="workday-current-date" id="workdayCurrentDate"></div>
+            <p class="workday-state-message" id="workdayStateMessage" aria-live="polite">Choose a demo team member to begin.</p>
+            <div class="workday-elapsed-row" id="workdayElapsedRow" hidden>
+                <span>Elapsed session time</span>
+                <strong id="workdayElapsedTime">00:00:00</strong>
+            </div>
+            <button type="button" class="workday-clock-action" id="workdayClockAction" disabled>Start demo workday</button>
+            <p class="workday-location-label">{{ branch_name }} · {{ branch_city }}</p>
+        </div>
+    </article>
+
+    <article class="staff-panel workday-today-panel" aria-labelledby="workdayTodayTitle">
+        <header class="staff-panel-header">
+            <div>
+                <h2 id="workdayTodayTitle">Session Events</h2>
+                <p>Clock actions performed during this page session.</p>
+            </div>
+            <span class="transaction-result-count" id="workdayEventCount" aria-live="polite">0 events</span>
+        </header>
+        <div class="workday-event-list" id="workdayEventList" aria-live="polite">
+            <div class="workday-event-empty" id="workdayEventEmpty">
+                <span class="workday-empty-mark" aria-hidden="true">—</span>
+                <strong>No session events yet</strong>
+                <p>Starting or ending a demo workday will add an event here.</p>
+            </div>
+        </div>
+    </article>
+</section>
+
+<p class="staff-footnote">Clock-in and clock-out times are demonstration values only and do not calculate paid time.</p>
+{% endblock %}

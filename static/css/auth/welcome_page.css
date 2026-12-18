@@ -1,0 +1,219 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: "SF Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: #fff;
+    color: #222;
+}
+
+/* Main layout */
+
+.page-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: safe center;
+    padding: 40px 0;
+}
+
+.welcome-container {
+    width: 640px;
+    max-width: calc(100% - 40px);
+    margin: 0 auto;
+}
+
+/* Header */
+
+.welcome-header {
+    margin-bottom: 42px;
+    text-align: left;
+}
+
+.welcome-header h1 {
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+    color: #222;
+}
+
+.welcome-header p {
+    font-size: 14px;
+    color: #888;
+    margin: 0;
+}
+
+/* Menu */
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 36px;
+    row-gap: 28px;
+    justify-items: start;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    width: fit-content;
+    color: #333;
+    text-decoration: none;
+
+    font-size: 15px;
+    font-weight: 550;
+
+    transition:
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+/* Icons */
+
+.menu-item svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+
+    fill: none;
+    stroke: #555;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    transition:
+        stroke 0.2s ease,
+        transform 0.2s ease;
+}
+
+/* Hover effect */
+
+.menu-item:hover {
+    color: #000;
+    transform: translateX(5px);
+}
+
+.menu-item:hover svg {
+    stroke: #000;
+    transform: scale(1.08);
+}
+
+/* Keyboard navigation */
+
+.menu-item:focus-visible,
+.logout-link:focus-visible {
+    outline: 2px solid #777;
+    outline-offset: 5px;
+    border-radius: 3px;
+}
+
+/* Log out */
+
+.logout-section {
+    display: flex;
+    justify-content: flex-start;
+    margin-top: 42px;
+}
+
+.logout-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+
+    color: #52677d;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+
+    transition:
+        color 0.2s ease;
+}
+
+.logout-icon.auth-icon-button {
+    width: 34px;
+    height: 34px;
+    color: #2f6ec5;
+    border-color: #a9c1e4;
+    background: linear-gradient(145deg, #ffffff, #dce9fb);
+    box-shadow:
+        0 2px 5px rgb(47 110 197 / 16%),
+        inset 0 1px 1px rgb(255 255 255 / 95%),
+        inset 0 -1px 2px rgb(47 110 197 / 12%);
+}
+
+.logout-icon svg {
+    width: 17px;
+    height: 17px;
+
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.logout-link:hover {
+    color: #304f78;
+}
+
+.logout-link:hover .logout-icon.auth-icon-button {
+    border-color: #86a9da;
+    background: linear-gradient(145deg, #f0f6ff, #c8ddfb);
+    color: #245ba8;
+    box-shadow:
+        0 3px 8px rgb(47 110 197 / 22%),
+        inset 0 1px 1px rgb(255 255 255 / 95%),
+        inset 0 -1px 2px rgb(47 110 197 / 15%);
+}
+
+/* Responsive layout */
+
+@media (max-width: 600px) {
+
+    .page-container {
+        padding: 24px 0;
+    }
+
+    .welcome-container {
+        width: calc(100% - 40px);
+        margin: 0 auto;
+    }
+
+    .welcome-header {
+        margin-bottom: 36px;
+    }
+
+    .welcome-header h1 {
+        font-size: clamp(24px, 7vw, 28px);
+    }
+
+    .menu-grid {
+        grid-template-columns: 1fr;
+        row-gap: 22px;
+    }
+
+    .logout-section {
+        margin-top: 36px;
+    }
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+    }
+}
+
+
+

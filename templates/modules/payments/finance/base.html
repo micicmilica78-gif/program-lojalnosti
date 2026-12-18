@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} | {{ business_name }}</title>
+
+    {% include 'components/layout_styles.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/items_standard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/payments/payments.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/payments/payments_finance.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/shared_theme.css') }}">
+</head>
+<body>
+<div class="app-layout">
+    {% include 'components/sidebar.html' %}
+
+    <main class="main-content payments-page payment-finance-page"
+          data-finance-page="{{ page_key }}"
+          data-transaction-details-url="{{ url_for('transaction_details_page') }}">
+        <header class="page-header payments-page-header payment-finance-header">
+            <div>
+                <div class="breadcrumb">
+                    Payments &amp; Invoices <span>/</span> {{ page_title }}
+                </div>
+                <h1>{{ page_title }}</h1>
+                <p class="page-description">{{ page_description }}</p>
+            </div>
+            <span class="demo-data-badge">Demo data</span>
+        </header>
+
+        <div class="payment-finance-content">
+            {% block finance_content %}{% endblock %}
+        </div>
+    </main>
+</div>
+
+<script id="payment-method-data" type="application/json">{{ transactions | tojson }}</script>
+<script id="invoice-data" type="application/json">{{ invoices | tojson }}</script>
+<script id="dispute-data" type="application/json">{{ disputes | tojson }}</script>
+<script>
+    window.PAYMENT_METHOD_RECORDS = JSON.parse(document.getElementById('payment-method-data').textContent);
+    window.INVOICE_RECORDS = JSON.parse(document.getElementById('invoice-data').textContent);
+    window.DISPUTE_RECORDS = JSON.parse(document.getElementById('dispute-data').textContent);
+    window.LOYALTY_POINT_VALUE_RSD = {{ loyalty_rules.point_value_rsd | tojson }};
+</script>
+{% include 'components/sidebar_scripts.html' %}
+<script src="{{ url_for('static', filename='js/core/utils.js') }}"></script>
+<script src="{{ url_for('static', filename='js/payments/payments_shared.js') }}"></script>
+<script src="{{ url_for('static', filename='js/payments/payments_finance.js') }}"></script>
+{% include 'components/field_scripts.html' %}
+</body>
+</html>

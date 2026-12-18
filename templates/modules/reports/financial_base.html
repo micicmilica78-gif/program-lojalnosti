@@ -1,0 +1,28 @@
+{% extends 'modules/reports/layout.html' %}
+
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reports/reports_financial.css') }}">
+{% endblock %}
+
+{% block main_attributes %}class="main-content payments-page reports-page financial-report-page" data-financial-report="{{ report_page }}"{% endblock %}
+
+{% block section_title %}Financial Reports{% endblock %}
+
+{% block page_content %}
+    {% block financial_report_content %}{% endblock %}
+{% endblock %}
+
+{% block page_data %}
+<script>
+    window.FINANCIAL_REPORT_DATA = {
+        transactions: {{ transactions | tojson }},
+        returns: {{ demo.refunds|tojson }},
+        realized: [{% for o in demo.orders %}{% for u in o.units if u.delivered %}{date:{{ u.delivered|tojson }}, paid:{{ u.paid }}},{% endfor %}{% endfor %}]
+    };
+</script>
+{% endblock %}
+
+{% block report_scripts %}
+<script src="{{ url_for('static', filename='js/reports/reports_financial.js') }}"></script>
+<script src="{{ url_for('static', filename='js/reports/reports_financial_records.js') }}"></script>
+{% endblock %}

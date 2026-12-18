@@ -87,3 +87,9 @@
 }
 
 
+
+/* Anchor visually hidden table text inside its own horizontal scroll area. */
+.main-content [class$="table-wrapper"] {
+    position: relative;
+}
+

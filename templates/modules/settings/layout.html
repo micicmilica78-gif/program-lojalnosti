@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} | Settings</title>
+    {% include 'components/layout_styles.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/items_standard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/payments/payments.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/settings/account_settings.css') }}">
+    {% block extra_styles %}{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/shared_theme.css') }}">
+</head>
+<body>
+<div class="app-layout">
+    {% include 'components/sidebar.html' %}
+
+    <main {% block main_attributes %}{% endblock %}>
+        <header class="page-header payments-page-header account-settings-header">
+            <div>
+                <div class="breadcrumb">Settings <span>/</span> {% block section_title %}{% endblock %}</div>
+                <h1>{{ page_title }}</h1>
+                <p class="page-description">{{ page_description }}</p>
+            </div>
+            <span class="demo-data-badge">{% block badge %}{% endblock %}</span>
+        </header>
+
+        <div class="{% block content_class %}{% endblock %}">
+            {% block page_content %}{% endblock %}
+        </div>
+    </main>
+</div>
+{% block page_data %}{% endblock %}
+{% include 'components/sidebar_scripts.html' %}
+{% block settings_script %}{% endblock %}
+{% include 'components/field_scripts.html' %}
+</body>
+</html>

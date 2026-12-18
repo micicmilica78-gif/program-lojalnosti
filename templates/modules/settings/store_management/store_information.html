@@ -1,0 +1,75 @@
+{% extends "modules/settings/store_management/base.html" %}
+
+{% block store_management_content %}
+<section class="store-management-statistics" aria-label="Store information summary">
+    <article class="store-management-stat-card">
+        <span>Current branch</span>
+        <strong>{{ branch_name }}</strong>
+        <small>Primary location placeholder</small>
+    </article>
+    <article class="store-management-stat-card">
+        <span>Address details</span>
+        <strong>{{ branch_city }}</strong>
+        <small>{{ country }}</small>
+    </article>
+    <article class="store-management-stat-card">
+        <span>Operating hours</span>
+        <strong>Not configured</strong>
+        <small>No opening schedule provided</small>
+    </article>
+    <article class="store-management-stat-card">
+        <span>Contact details</span>
+        <strong>Not configured</strong>
+        <small>No phone or email provided</small>
+    </article>
+</section>
+
+<aside class="account-settings-notice" aria-label="Store information prototype notice">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div>
+        <strong>Only the existing primary branch details are available.</strong>
+        <p>Opening hours, local time zone, store phone, and store email remain unconfigured. The values below are read-only references to current demo placeholders.</p>
+    </div>
+</aside>
+
+<section class="store-information-layout">
+    <article class="account-settings-panel store-information-card" aria-labelledby="storeIdentityTitle">
+        <header class="account-settings-panel-header">
+            <div>
+                <span class="account-settings-eyebrow">Location identity</span>
+                <h2 id="storeIdentityTitle">{{ branch_name }}</h2>
+                <p>Primary branch in the current demo setup.</p>
+            </div>
+            <span class="account-settings-status account-settings-status-active">Primary</span>
+        </header>
+        <dl class="store-information-facts">
+            <div><dt>Street address</dt><dd>{{ branch_address }}</dd></div>
+            <div><dt>City</dt><dd>{{ branch_city }}</dd></div>
+            <div><dt>Country</dt><dd>{{ country }}</dd></div>
+            <div><dt>Currency</dt><dd>{{ currency }}</dd></div>
+        </dl>
+    </article>
+
+    <article class="account-settings-panel store-information-card" aria-labelledby="storeOperationsTitle">
+        <header class="account-settings-panel-header">
+            <div>
+                <span class="account-settings-eyebrow">Operating details</span>
+                <h2 id="storeOperationsTitle">Store Operations</h2>
+                <p>Fields available for future store configuration.</p>
+            </div>
+            <span class="account-settings-status">Not configured</span>
+        </header>
+        <dl class="store-information-facts">
+            <div><dt>Opening hours</dt><dd>Not configured</dd></div>
+            <div><dt>Store time zone</dt><dd>Not configured</dd></div>
+            <div><dt>Store phone</dt><dd>Not configured</dd></div>
+            <div><dt>Store email</dt><dd>Not configured</dd></div>
+        </dl>
+    </article>
+</section>
+
+<div class="account-settings-panel store-management-note-panel">
+    <span class="account-settings-note-mark" aria-hidden="true">i</span>
+    <p>Business-wide name, type, country, and default currency are shown in <a href="{{ url_for('my_business_page') }}">My Business</a>. Operational details have not been inferred from those values.</p>
+</div>
+{% endblock %}

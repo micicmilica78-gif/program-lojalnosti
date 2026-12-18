@@ -1,0 +1,17 @@
+{% extends 'modules/settings/layout.html' %}
+
+{% block main_attributes %}class="main-content payments-page account-settings-page" data-account-settings-page="{{ page_key }}"{% endblock %}
+
+{% block section_title %}Account Settings{% endblock %}
+
+{% block badge %}Demo settings{% endblock %}
+
+{% block content_class %}account-settings-content{% endblock %}
+
+{% block page_content %}
+    {% block account_settings_content %}{% endblock %}
+{% endblock %}
+
+{% block settings_script %}
+<script src="{{ url_for('static', filename='js/settings/account_settings.js') }}"></script>
+{% endblock %}

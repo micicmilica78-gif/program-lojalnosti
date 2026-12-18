@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory | {{ business_name }}</title>
+
+    {% include 'components/layout_styles.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/items/inventory.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/items_standard.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/core/shared_theme.css') }}">
+</head>
+<body>
+
+<div class="app-layout">
+    {% include 'components/sidebar.html' %}
+
+    <main class="main-content inventory-page">
+        <header class="page-header inventory-page-header">
+            <div>
+                <div class="breadcrumb">
+                    Items <span>/</span> Inventory
+                </div>
+                <h1>Inventory</h1>
+                <p class="page-description">
+                    Monitor stock levels and record simulated adjustments.
+                </p>
+            </div>
+
+            <div class="inventory-header-actions">
+                <span class="demo-data-badge">Sales system · Simulated</span>
+                <button type="button" class="primary-button" id="adjustStockButton">
+                    <span>＋</span>
+                    Adjust stock
+                </button>
+            </div>
+        </header>
+
+        <form method="get" class="inventory-filters branch-choice">
+            <label for="inventoryStore">Store</label>
+            <select id="inventoryStore" name="store">
+            {% for key,name in demo.stores.items() %}<option value="{{ key }}" {{ 'selected' if key==store }}>{{ name }}</option>{% endfor %}
+            </select>
+            <button class="secondary-button" type="submit">View inventory</button>
+        </form>
+        <section class="inventory-summary" aria-label="Inventory summary">
+            <div class="inventory-summary-item">
+                <span class="inventory-summary-label">Tracked SKUs</span>
+                <strong id="trackedSkuCount">0</strong>
+                <span class="inventory-summary-caption">Sellable items and variants</span>
+            </div>
+            <div class="inventory-summary-item">
+                <span class="inventory-summary-label">Units on hand</span>
+                <strong id="unitsOnHand">0</strong>
+                <span class="inventory-summary-caption">Across tracked SKUs</span>
+            </div>
+            <div class="inventory-summary-item">
+                <span class="inventory-summary-label">Low stock</span>
+                <strong id="lowStockCount">0</strong>
+                <span class="inventory-summary-caption">At or below reorder level</span>
+            </div>
+            <div class="inventory-summary-item">
+                <span class="inventory-summary-label">Out of stock</span>
+                <strong id="outOfStockCount">0</strong>
+                <span class="inventory-summary-caption">No units available</span>
+            </div>
+        </section>
+
+        <section class="inventory-alert" id="inventoryAlert" aria-live="polite" hidden>
+            <div class="inventory-alert-icon" aria-hidden="true">!</div>
+            <div class="inventory-alert-copy">
+                <strong id="inventoryAlertTitle">Stock needs attention</strong>
+                <p id="inventoryAlertDescription"></p>
+            </div>
+            <button type="button" class="text-button" id="viewAttentionButton">
+                View items
+            </button>
+        </section>
+
+        <section class="inventory-section" aria-labelledby="stockTableTitle">
+            <div class="inventory-section-heading">
+                <div>
+                    <h2 id="stockTableTitle">Stock on hand</h2>
+                    <p>Quantities at {{ demo.stores[store] }}</p>
+                </div>
+                <span class="inventory-result-count" id="inventoryResultCount" aria-live="polite">
+                    0 SKUs
+                </span>
+            </div>
+
+            <div class="inventory-toolbar">
+                <label class="inventory-search">
+                    <svg viewBox="0 0 24 24" width="17" height="17"
+                         fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+                    <input type="search" id="inventorySearch"
+                           placeholder="Search items or SKUs..."
+                           aria-label="Search inventory">
+                </label>
+
+                <div class="inventory-filters">
+                    <label class="visually-hidden" for="inventoryCategoryFilter">Category</label>
+                    <select id="inventoryCategoryFilter">
+                        <option value="">All categories</option>
+                        {% for product_category in product_categories %}
+                        <option value="{{ product_category.name }}">{{ product_category.name }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <label class="visually-hidden" for="inventoryStatusFilter">Stock status</label>
+                    <select id="inventoryStatusFilter">
+                        <option value="all">All stock statuses</option>
+                        <option value="attention">Needs attention</option>
+                        <option value="in-stock">In stock</option>
+                        <option value="low-stock">Low stock</option>
+                        <option value="out-of-stock">Out of stock</option>
+                    </select>
+
+                    <label class="visually-hidden" for="inventorySort">Sort inventory</label>
+                    <select id="inventorySort">
+                        <option value="name-asc">Name A–Z</option>
+                        <option value="quantity-asc">Lowest quantity</option>
+                        <option value="quantity-desc">Highest quantity</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="inventory-table-wrapper">
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Item</th>
+                            <th scope="col">SKU</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">On hand</th>
+                            <th scope="col">Reorder at</th>
+                            <th scope="col">Stock status</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody"></tbody>
+                </table>
+
+                <div class="inventory-empty-state" id="inventoryEmptyState" hidden>
+                    <h3>No inventory items found</h3>
+                    <p>Try another search or change the selected filters.</p>
+                    <button type="button" class="secondary-button" id="resetInventoryFilters">
+                        Clear filters
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <p class="inventory-footnote">
+            Stock is shared across sales and rewards for this demo login. <a href="{{ url_for('reservations_page',store=store) }}">View stock reservations</a>
+        </p>
+    </main>
+</div>
+
+<div class="inventory-modal-overlay" id="stockAdjustmentModal" hidden>
+    <section class="inventory-modal" role="dialog" aria-modal="true"
+             aria-labelledby="stockAdjustmentTitle">
+        <header class="inventory-modal-header">
+            <div>
+                <h2 id="stockAdjustmentTitle">Adjust stock</h2>
+                <p>Record a simulated inventory change.</p>
+            </div>
+            <button type="button" class="inventory-modal-close"
+                    data-close-modal="stockAdjustmentModal"
+                    aria-label="Close stock adjustment">&times;</button>
+        </header>
+
+        <form action="{{ url_for('reservations_page') }}" method="post" id="stockAdjustmentForm">
+            <input type="hidden" name="store" value="{{ store }}">
+            <div class="inventory-form-content">
+                <label for="adjustmentItem">Inventory item <span>*</span></label>
+                <select id="adjustmentItem" required>
+                    <option value="">Select an item</option>
+                </select>
+
+                <div class="inventory-form-row">
+                    <div>
+                        <label for="adjustmentType">Adjustment <span>*</span></label>
+                        <select id="adjustmentType" required>
+                            <option value="increase">Receive stock</option>
+                            <option value="decrease">Remove stock</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="adjustmentQuantity">Quantity <span>*</span></label>
+                        <input type="number" id="adjustmentQuantity"
+                               min="1" step="1" value="1" required>
+                    </div>
+                </div>
+
+                <label for="adjustmentReason">Reason <span>*</span></label>
+                <select id="adjustmentReason" required>
+                    <option value="Delivery received">Delivery received</option>
+                    <option value="Customer return">Customer return</option>
+                    <option value="Damaged item">Damaged item</option>
+                    <option value="Stock count correction">Stock count correction</option>
+                </select>
+
+                <label for="adjustmentNote">Note</label>
+                <textarea id="adjustmentNote" rows="3"
+                          placeholder="Add a short note"></textarea>
+
+                <p class="inventory-form-error" id="adjustmentError" role="alert" hidden></p>
+            </div>
+
+            <footer class="inventory-modal-footer">
+                <button type="button" class="secondary-button"
+                        data-close-modal="stockAdjustmentModal">Cancel</button>
+                <button type="submit" class="primary-button">Save adjustment</button>
+            </footer>
+        </form>
+    </section>
+</div>
+
+<div class="inventory-modal-overlay" id="inventoryDetailsModal" hidden>
+    <section class="inventory-modal inventory-details-modal" role="dialog"
+             aria-modal="true" aria-labelledby="inventoryDetailsTitle">
+        <header class="inventory-modal-header">
+            <div>
+                <span class="inventory-details-eyebrow">Inventory details</span>
+                <h2 id="inventoryDetailsTitle">Item details</h2>
+                <p id="inventoryDetailsSubtitle"></p>
+            </div>
+            <button type="button" class="inventory-modal-close"
+                    data-close-modal="inventoryDetailsModal"
+                    aria-label="Close inventory details">&times;</button>
+        </header>
+
+        <div class="inventory-details-content">
+            <dl class="inventory-details-grid">
+                <div>
+                    <dt>SKU</dt>
+                    <dd id="detailsSku"></dd>
+                </div>
+                <div>
+                    <dt>Category</dt>
+                    <dd id="detailsCategory"></dd>
+                </div>
+                <div>
+                    <dt>On hand</dt>
+                    <dd id="detailsOnHand"></dd>
+                </div>
+                <div>
+                    <dt>Reorder level</dt>
+                    <dd id="detailsReorderLevel"></dd>
+                </div>
+                <div>
+                    <dt>Brand</dt>
+                    <dd id="detailsBrand"></dd>
+                </div>
+                <div>
+                    <dt>Branch</dt>
+                    <dd>{{ demo.stores[store] }}</dd>
+                </div>
+            </dl>
+
+            <section class="inventory-history" aria-labelledby="inventoryHistoryTitle">
+                <div class="inventory-history-heading">
+                    <h3 id="inventoryHistoryTitle">Recent stock activity</h3>
+                    <span>Demo history</span>
+                </div>
+                <div id="inventoryHistoryList" class="inventory-history-list"></div>
+            </section>
+        </div>
+
+        <footer class="inventory-modal-footer">
+            <button type="button" class="secondary-button"
+                    data-close-modal="inventoryDetailsModal">Close</button>
+            <button type="button" class="primary-button" id="adjustFromDetailsButton">
+                Adjust stock
+            </button>
+        </footer>
+    </section>
+</div>
+
+<script id="initial-inventory-products" type="application/json">{{ products | tojson }}</script>
+<script id="initial-inventory-variants" type="application/json">{{ variants | tojson }}</script>
+<script id="initial-inventory-units" type="application/json">{{ units | tojson }}</script>
+<script id="initial-inventory-settings" type="application/json">{{ inventory_settings | tojson }}</script>
+<script>
+    window.STOCK_HISTORY={{ demo.stock_history|selectattr('store','equalto',store)|list|tojson }};
+    window.INITIAL_PRODUCTS = JSON.parse(
+        document.getElementById('initial-inventory-products').textContent
+    );
+    window.INITIAL_VARIANTS = JSON.parse(
+        document.getElementById('initial-inventory-variants').textContent
+    );
+    window.INITIAL_UNITS = JSON.parse(
+        document.getElementById('initial-inventory-units').textContent
+    );
+    window.INVENTORY_SETTINGS = JSON.parse(
+        document.getElementById('initial-inventory-settings').textContent
+    );
+</script>
+
+{% include 'components/sidebar_scripts.html' %}
+<script src="{{ url_for('static', filename='js/core/utils.js') }}"></script>
+<script src="{{ url_for('static', filename='js/items/inventory.js') }}"></script>
+{% include 'components/field_scripts.html' %}
+</body>
+</html>

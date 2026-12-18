@@ -1,0 +1,62 @@
+/* ==========================================
+   MACOS-STYLE ROUND BUTTONS (Boza, 17 Dec)
+   Every round icon button gets a flat fill and a thin darker ring like the
+   macOS window buttons: no gloss, no glass, no shadow. Symbols stay visible.
+   Loaded right after sidebar_theme.css. !important is used because the
+   page themes that load later style the same buttons.
+   ========================================== */
+
+/* Red: back button, search close, dialog close buttons */
+.back-button,
+.search-dialog-close,
+.modal-close,
+.modal-close-button,
+.inventory-modal-close,
+.discount-modal-close,
+.price-modal-close,
+.channel-listing-modal-close,
+.image-modal-close,
+.transaction-dialog-close,
+.device-dialog-close,
+.integration-dialog-close {
+    border: 1px solid #e2463f !important;
+    background: #ff5f57 !important;
+    box-shadow: none !important;
+}
+
+.back-button:active,
+.search-dialog-close:active,
+.modal-close:active,
+.modal-close-button:active,
+.inventory-modal-close:active,
+.discount-modal-close:active,
+.price-modal-close:active,
+.channel-listing-modal-close:active,
+.image-modal-close:active,
+.transaction-dialog-close:active,
+.device-dialog-close:active,
+.integration-dialog-close:active {
+    background: #e0443e !important;
+}
+
+/* Gray: business card collapse, week arrows, map zoom, dropdown chevrons */
+.business-collapse,
+.schedule-week-button,
+.store-map-control,
+.glass-select-chevron {
+    border: 1px solid #c4c4c7 !important;
+    background: #dcdcde !important;
+    box-shadow: none !important;
+}
+
+.business-collapse:active,
+.schedule-week-button:active,
+.store-map-control:active {
+    background: #c6c6c9 !important;
+}
+
+/* Sidebar sub-menu chevrons: flat translucent white on the blue sidebar */
+.navigation-section summary::before {
+    background: rgb(255 255 255 / 14%) !important;
+    box-shadow: none !important;
+}

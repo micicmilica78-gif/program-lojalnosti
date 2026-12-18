@@ -1,0 +1,98 @@
+{% extends "modules/settings/device_management/base.html" %}
+
+{% block device_management_content %}
+<section class="device-management-kpis" aria-label="Device summary">
+    <article class="device-management-kpi">
+        <span>Total devices</span>
+        <strong id="devicesKpiTotal">{{ devices|length }}</strong>
+        <small>Registered in this prototype</small>
+    </article>
+    <article class="device-management-kpi">
+        <span>Connected</span>
+        <strong id="devicesKpiConnected">0</strong>
+        <small>No live hardware connection</small>
+    </article>
+    <article class="device-management-kpi">
+        <span>Needs setup</span>
+        <strong id="devicesKpiSetup">0</strong>
+        <small>No device records yet</small>
+    </article>
+    <article class="device-management-kpi">
+        <span>Locations</span>
+        <strong>{{ device_locations|length }}</strong>
+        <small>Available for assignment</small>
+    </article>
+</section>
+
+<aside class="account-settings-notice" aria-label="Device management prototype notice">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div>
+        <strong>Device records are local prototype previews.</strong>
+        <p>Adding a record does not connect hardware. The page starts without invented devices, models, or connection states; changes reset when the page is reloaded.</p>
+    </div>
+</aside>
+
+<section class="account-settings-panel device-table-panel" aria-labelledby="devicesTableTitle">
+    <header class="account-settings-panel-header device-panel-header">
+        <div>
+            <span class="account-settings-eyebrow">Hardware inventory</span>
+            <h2 id="devicesTableTitle">Devices</h2>
+            <p>Keep hardware records and their branch assignments in one place.</p>
+        </div>
+        <button type="button" class="primary-button device-add-button" data-open-dialog="addDeviceDialog"><span aria-hidden="true">+</span> Add device</button>
+    </header>
+
+    <div class="device-table-toolbar">
+        <label class="device-search" for="deviceSearch">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+            <input id="deviceSearch" type="search" placeholder="Search devices" autocomplete="off">
+        </label>
+        <div class="device-table-filters">
+            <label class="visually-hidden" for="deviceTypeFilter">Filter by device type</label>
+            <select id="deviceTypeFilter"><option value="">All types</option><option>POS terminal</option><option>Barcode scanner</option><option>Receipt printer</option><option>Cash drawer</option><option>Kiosk display</option><option>Other</option></select>
+            <label class="visually-hidden" for="deviceStatusFilter">Filter by status</label>
+            <select id="deviceStatusFilter"><option value="">All statuses</option><option>Needs setup</option><option>Configured</option></select>
+        </div>
+    </div>
+
+    <div class="device-table-wrapper">
+        <table class="device-management-table">
+            <thead><tr><th>Device</th><th>Type</th><th>Store location</th><th>Status</th><th>Last activity</th></tr></thead>
+            <tbody id="deviceTableBody">
+                {% for device in devices %}
+                <tr data-device-type="{{ device.type }}" data-device-status="{{ device.status }}">
+                    <td><strong class="device-row-name">{{ device.name }}</strong><small class="device-row-id">{{ device.id }}</small></td>
+                    <td>{{ device.type }}</td><td>{{ device.location_name }}</td>
+                    <td><span class="device-status-pill">{{ device.status }}</span></td><td>{{ device.last_activity or 'Not available' }}</td>
+                </tr>
+                {% else %}
+                <tr class="device-empty-row"><td colspan="5">
+                    <div class="device-empty-state">
+                        <span class="device-empty-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M8 9h8M8 12h5"/></svg></span>
+                        <strong id="deviceEmptyTitle">No devices added</strong>
+                        <span id="deviceEmptyDescription">Add a device record to preview the hardware inventory.</span>
+                    </div>
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="device-page-footnote">Device connectivity and health monitoring are not active in this prototype.</p>
+</section>
+
+<dialog class="device-management-dialog" id="addDeviceDialog" aria-labelledby="addDeviceTitle">
+    <form id="addDeviceForm" class="device-dialog-form">
+        <header class="device-dialog-header">
+            <div><span class="account-settings-eyebrow">Prototype record</span><h2 id="addDeviceTitle">Add device</h2><p>Create an in-memory device preview for this page.</p></div>
+            <button type="button" class="device-dialog-close" data-close-dialog aria-label="Close dialog">×</button>
+        </header>
+        <div class="device-dialog-fields">
+            <div class="device-dialog-field device-field-wide"><label for="newDeviceName">Device name</label><input id="newDeviceName" name="deviceName" type="text" maxlength="60" placeholder="Enter a device name" required></div>
+            <div class="device-dialog-field"><label for="newDeviceType">Device type</label><select id="newDeviceType" name="deviceType" required><option value="">Select a type</option><option>POS terminal</option><option>Barcode scanner</option><option>Receipt printer</option><option>Cash drawer</option><option>Kiosk display</option><option>Other</option></select></div>
+            <div class="device-dialog-field"><label for="newDeviceLocation">Store location</label><select id="newDeviceLocation" name="deviceLocation" required>{% for location in device_locations %}<option value="{{ location.key }}">{{ location.name }}</option>{% else %}<option value="">No location available</option>{% endfor %}</select></div>
+        </div>
+        <p class="device-dialog-feedback" id="addDeviceFeedback" role="status" aria-live="polite"></p>
+        <footer class="device-dialog-footer"><button type="button" class="secondary-button" data-close-dialog>Cancel</button><button type="submit" class="primary-button">Add preview</button></footer>
+    </form>
+</dialog>
+{% endblock %}

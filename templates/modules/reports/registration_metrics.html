@@ -1,0 +1,44 @@
+{% set growth=report_page=='membership_growth' %}
+{% set rows=demo.membership_months(request.args.get('comparison','none')) %}
+{% set last=rows[-1].total if rows else 0 %}
+{% set net=rows|sum(attribute='net') %}
+{% set initial=last-net %}
+<section class="transaction-statistics sales-summary-statistics">
+{% for label,value,note in [
+('Members at close',last,'Excludes closed accounts'),
+('Net membership growth' if growth else 'Customer base growth',net if growth else (((100*net/initial)|round(1)|string)+'%' if initial else '—'),'Registrations less closures' if growth else 'Relative to opening membership'),
+('New registrations',rows|sum(attribute='added'),'All registration channels'),
+('Closures' if growth else 'Acquisition cost',rows|sum(attribute='closed') if growth else '—','Ended in period' if growth else 'Acquisition spend unavailable')] %}
+<article class="transaction-stat-card"><span class="transaction-stat-label">{{ label }}</span><strong class="transaction-stat-value">{{ value }}</strong><span class="transaction-stat-caption">{{ note }}</span></article>
+{% endfor %}
+</section>
+<section class="transactions-section sales-summary-section">
+<header class="transactions-section-heading sales-summary-heading"><div><h2>{{ 'Cumulative membership' if growth else 'Registrations by channel' }}</h2>
+<p>{{ 'Month-end accounts, including temporary members' if growth else 'Online store · Mobile · Retail store' }}</p></div></header>
+{% if rows %}
+{% set maximum=[1,rows|map(attribute='total' if growth else 'added')|max]|max %}
+{% set width=[640,rows|length*88]|max %}
+<div class="registration-chart">
+<svg viewBox="0 0 {{ width }} 240" style="min-width:{{ width }}px;width:100%;max-height:320px" role="img" aria-label="{{ page_title }} by month. Values follow in the table.">
+<defs><linearGradient id="growthFill" x2="0" y2="1"><stop stop-color="#185ca6" stop-opacity=".36"/><stop offset="1" stop-color="#185ca6" stop-opacity=".04"/></linearGradient></defs>
+{% set xs=[] %}
+{% for row in rows %}
+{% set x=(loop.index0+0.5)*width/(rows|length) %}
+{% set _=xs.append((x|string)+','+((200-165*row.total/maximum)|string)) %}
+<text text-anchor="middle" x="{{ x }}" y="224" font-size="12" fill="#536171">{{ row.month }}</text>
+{% if not growth %}{% for n,color in [(row.online,'#103e75'),(row.mobile,'#286eb4'),(row.store,'#74a7da')] %}
+<rect rx="6" x="{{ x-26+18*loop.index0 }}" y="{{ 200-165*n/maximum }}" width="15" height="{{ 165*n/maximum }}" fill="{{ color }}"/>
+{% endfor %}{% endif %}
+{% endfor %}
+{% if growth %}
+<polygon points="{{ width/(2*rows|length) }},200 {{ xs|join(' ') }} {{ width-width/(2*rows|length) }},200" fill="url(#growthFill)"/>
+<polyline fill="none" stroke="#144e90" stroke-width="3" points="{{ xs|join(' ') }}"/>
+{% for pt in xs %}<circle cx="{{ pt.split(',')[0] }}" cy="{{ pt.split(',')[1] }}" r="5" fill="#144e90"/>{% endfor %}
+{% endif %}
+</svg></div>
+<div class="customer-analytics-table-wrap"><table class="sales-summary-table">
+<thead><tr><th>Month</th><th>Online store</th><th>Mobile</th><th>Retail store</th><th>Closed</th><th>Net growth</th><th>Total</th></tr></thead>
+<tbody>{% for row in rows %}<tr>{% for key in ['month','online','mobile','store','closed','net','total'] %}<td>{{ row[key] }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p>No registration history available for this period.</p>{% endif %}
+</section>

@@ -1,0 +1,29 @@
+{% extends "modules/reports/financial_base.html" %}
+
+{% block financial_report_content %}
+<section class="transaction-statistics sales-summary-statistics" aria-label="Refund metrics">
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Refunded amount</span><strong class="transaction-stat-value currency-value" id="financialRefundedAmount">RSD 0</strong><span class="transaction-stat-caption">Recorded refund amounts</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Refund rate</span><strong class="transaction-stat-value" id="financialRefundRate">Not available</strong><span class="transaction-stat-caption">Refunded value ÷ completed and refunded sales value</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Refund records</span><strong class="transaction-stat-value" id="financialRefundCount">0</strong><span class="transaction-stat-caption">Accepted unit returns</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Most common reason</span><strong class="transaction-stat-value financial-report-placeholder" id="financialRefundReason">Not available</strong><span class="transaction-stat-caption">Most frequent recorded reason</span></article>
+</section>
+
+<aside class="transaction-loyalty-note sales-summary-note financial-report-note" aria-label="Refund analysis note">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div><strong>Each accepted return is counted once.</strong><p>Refund rate compares cash returned with realized merchandise payments in the selected period.</p></div>
+</aside>
+
+<section class="transactions-section sales-summary-section financial-timeline-section" aria-labelledby="financialRefundTimelineTitle">
+    <header class="transactions-section-heading sales-summary-heading"><div><h2 id="financialRefundTimelineTitle">Refunds through time</h2><p>Accepted returns by month. Gift cards and reward points are shown separately in Orders.</p></div></header>
+    <div class="financial-timeline-placeholder" id="financialRefundTimeline" role="img" aria-label="Refund trend unavailable because refund event dates are not recorded"><svg viewBox="0 0 720 220" aria-hidden="true"><line x1="76" y1="22" x2="76" y2="170"/><line x1="76" y1="170" x2="700" y2="170"/><line x1="76" y1="59" x2="700" y2="59"/><line x1="76" y1="96" x2="700" y2="96"/><line x1="76" y1="133" x2="700" y2="133"/><text x="27" y="103" transform="rotate(-90 27 103)">Refund amount</text><text x="388" y="204">Refund date</text></svg><strong>Refund dates not recorded</strong><span>The line chart will populate when refund event dates are added to the records.</span></div>
+</section>
+
+<section class="transactions-section sales-summary-section financial-refund-records" aria-labelledby="financialRefundRecordsTitle">
+    <header class="transactions-section-heading sales-summary-heading"><div><h2 id="financialRefundRecordsTitle">Refund records</h2><p>Refund amount and source transaction detail</p></div></header>
+    <div class="transaction-table-wrapper">
+        <table class="transactions-table financial-record-table"><caption class="visually-hidden">Recorded refund records</caption><thead><tr><th scope="col">Transaction</th><th scope="col">Original sale date</th><th scope="col">Refund date</th><th scope="col">Refund amount</th><th scope="col">Reason</th></tr></thead><tbody id="financialRefundTableBody"></tbody></table>
+        <div class="transactions-empty-state" id="financialRefundEmptyState" hidden><h3>No refund records</h3><p>Refund records with an amount will appear here.</p></div>
+    </div>
+</section>
+<p class="transactions-footnote">Refund records are derived from the in-memory demo transactions. No refund or loyalty balance change is performed.</p>
+{% endblock %}

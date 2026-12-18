@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} | {{ business_name }}</title>
+
+    {% include 'components/layout_styles.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/payments/payments.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/reports/reports_sales.css') }}">
+    {% block extra_styles %}{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/reports/reports_timeframes.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/shared_theme.css') }}">
+</head>
+<body data-demo-day="{{ demo.stamp }}">
+<div class="app-layout">
+    {% include 'components/sidebar.html' %}
+
+    <main {% block main_attributes %}{% endblock %}>
+        <header class="page-header payments-page-header reports-page-header">
+            <div>
+                <div class="breadcrumb">Reports <span>/</span> {% block section_title %}{% endblock %}</div>
+                <h1>{{ page_title }}</h1>
+                <p class="page-description">{{ page_description }}</p>
+            </div>
+            <span class="demo-data-badge">Demo data</span>
+        </header>
+
+        <div class="reports-content">
+            {% block page_content %}{% endblock %}
+        </div>
+    </main>
+</div>
+{% block page_data %}{% endblock %}
+{% include 'components/sidebar_scripts.html' %}
+<script src="{{ url_for('static', filename='js/core/utils.js') }}"></script>
+<script src="{{ url_for('static', filename='js/payments/payments_shared.js') }}"></script>
+<script src="{{ url_for('static', filename='js/reports/reports_timeframes.js') }}"></script>
+{% block report_scripts %}{% endblock %}
+{% include 'components/field_scripts.html' %}
+<script src="{{ url_for('static', filename='js/core/chart_theme.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{% extends "modules/reports/customer_analytics_base.html" %}
+
+{% block customer_analytics_content %}
+<section class="transaction-statistics sales-summary-statistics" aria-label="Membership distribution metrics">
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Identified demo members</span><strong class="transaction-stat-value" id="membershipDistributionMembers">0</strong><span class="transaction-stat-caption">Current active accounts</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Membership levels</span><strong class="transaction-stat-value" id="membershipDistributionLevels">0</strong><span class="transaction-stat-caption">Tier 1, Tier 2 and Special Tier</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Members with a recorded level</span><strong class="transaction-stat-value" id="membershipAssignedMembers">0</strong><span class="transaction-stat-caption">Assigned by eligible spend</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Members without a recorded level</span><strong class="transaction-stat-value" id="membershipUnassignedMembers">0</strong><span class="transaction-stat-caption">Level counts are not inferred</span></article>
+</section>
+
+<aside class="transaction-loyalty-note sales-summary-note" aria-label="Membership level data note">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div><strong>Eligible spending over 24 months determines each level.</strong><p>Returns and purchases leaving the rolling window can change the distribution.</p></div>
+</aside>
+
+<section class="transactions-section sales-summary-section customer-analytics-section" aria-labelledby="membershipDistributionChartTitle">
+    <header class="transactions-section-heading sales-summary-heading"><div><h2 id="membershipDistributionChartTitle">Member distribution by level</h2><p>Current recorded membership assignments</p></div></header>
+    <div class="customer-repeat-split-layout customer-membership-distribution-layout"><div class="customer-analytics-donut customer-analytics-donut--unavailable" id="membershipDistributionDonut" role="img" aria-label="Membership level distribution unavailable"><div class="customer-analytics-donut-center"><strong id="membershipUnassignedDonutTotal">0</strong><span>active</span></div></div><ul class="customer-analytics-donut-legend" id="membershipDistributionLegend" aria-label="Members assigned to each membership level"></ul></div>
+    <div class="customer-analytics-table-wrap"><table class="sales-summary-table"><caption class="visually-hidden">Members by membership level</caption><thead><tr><th scope="col">Membership level</th><th scope="col">Members</th><th scope="col">Share</th><th scope="col">Assignment status</th></tr></thead><tbody id="membershipDistributionTableBody"></tbody></table></div>
+</section>
+<p class="sales-summary-footnote">Regular points remain valid across level changes. Birthday awards expire after 30 days.</p>
+{% endblock %}

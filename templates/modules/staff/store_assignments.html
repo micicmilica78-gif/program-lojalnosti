@@ -1,0 +1,83 @@
+{% extends "modules/staff/base.html" %}
+
+{% block staff_content %}
+<section class="staff-statistics" aria-label="Store assignment summary">
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Team members</span>
+        <strong class="staff-stat-value" id="assignmentMemberCount">0</strong>
+        <span class="staff-stat-caption">Listed in the demo team</span>
+    </article>
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Assigned to a store</span>
+        <strong class="staff-stat-value" id="assignedMemberCount">0</strong>
+        <span class="staff-stat-caption">Current branch assignment</span>
+    </article>
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Unassigned</span>
+        <strong class="staff-stat-value" id="unassignedMemberCount">0</strong>
+        <span class="staff-stat-caption">No store recorded in demo data</span>
+    </article>
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Store locations</span>
+        <strong class="staff-stat-value">{{ demo.stores|length }}</strong>
+        <span class="staff-stat-caption">Demo locations</span>
+    </article>
+</section>
+
+<aside class="staff-notice" aria-label="Store assignment prototype notice">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div>
+        <strong>Store assignments are read-only demo records.</strong>
+        <p>POS Checkout checks the simulated store assignment of the selected cashier.</p>
+    </div>
+</aside>
+
+<section class="staff-panel" aria-labelledby="storeAssignmentsTitle">
+    <header class="staff-panel-header">
+        <div>
+            <h2 id="storeAssignmentsTitle">Store Assignments</h2>
+            <p>Team members across all locations.</p>
+        </div>
+        <span class="transaction-result-count" id="assignmentResultCount" aria-live="polite">0 members</span>
+    </header>
+
+    <div class="staff-toolbar">
+        <label class="transaction-search staff-search">
+            <span class="visually-hidden">Search assignments</span>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input type="search" id="assignmentSearch" placeholder="Search by name, role, or ID..." autocomplete="off">
+        </label>
+        <div class="staff-filter-group">
+            <label class="visually-hidden" for="assignmentStatusFilter">Filter assignments</label>
+            <select id="assignmentStatusFilter">
+                <option value="">All assignments</option>
+                <option value="assigned">Assigned</option>
+                <option value="unassigned">Unassigned</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="staff-table-wrapper">
+        <table class="staff-table" id="storeAssignmentsTable">
+            <caption class="visually-hidden">Demo team member assignments to the current business branch</caption>
+            <thead><tr>
+                <th scope="col">Team member</th>
+                <th scope="col">Role</th>
+                <th scope="col">Store</th>
+                <th scope="col">Assignment</th>
+                <th scope="col">Member status</th>
+            </tr></thead>
+            <tbody id="storeAssignmentsTableBody"></tbody>
+        </table>
+        <div class="staff-empty-state" id="storeAssignmentsEmptyState" hidden>
+            <h3>No assignments found</h3>
+            <p>Try changing your search or assignment filter.</p>
+            <button type="button" class="secondary-button" id="clearAssignmentFilters">Clear filters</button>
+        </div>
+    </div>
+</section>
+
+<p class="staff-footnote">The branch name comes from the existing business settings placeholder. Team and assignment records are illustrative and reset on reload.</p>
+{% endblock %}

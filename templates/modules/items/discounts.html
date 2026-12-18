@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discounts | {{ business_name }}</title>
+
+    {% include 'components/layout_styles.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/items/discounts.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/items_standard.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/core/shared_theme.css') }}">
+</head>
+<body>
+<div class="app-layout">
+    {% include 'components/sidebar.html' %}
+
+    <main class="main-content discounts-page">
+        <header class="page-header discounts-page-header">
+            <div>
+                <div class="breadcrumb">Items <span>/</span> Pricing &amp; Channels</div>
+                <h1>Discounts</h1>
+                <p class="page-description">Create and manage promotional discounts for your products and sales channels.</p>
+            </div>
+            <div class="discounts-header-actions">
+                <span class="demo-data-badge">Sales system · Simulated</span>
+                <button type="button" class="primary-button" id="createDiscountButton">
+                    <span>＋</span>
+                    Create discount
+                </button>
+            </div>
+        </header>
+
+        <section class="discount-statistics" aria-label="Discount summary">
+            <article class="discount-stat-card">
+                <span class="discount-stat-label">Total discounts</span>
+                <strong class="discount-stat-value" id="totalDiscounts">0</strong>
+                <span class="discount-stat-caption">Promotional rules in this demo</span>
+            </article>
+            <article class="discount-stat-card">
+                <span class="discount-stat-label">Active</span>
+                <strong class="discount-stat-value" id="activeDiscounts">0</strong>
+                <span class="discount-stat-caption">Within their scheduled dates</span>
+            </article>
+            <article class="discount-stat-card">
+                <span class="discount-stat-label">Scheduled</span>
+                <strong class="discount-stat-value" id="scheduledDiscounts">0</strong>
+                <span class="discount-stat-caption">Starting at a later date</span>
+            </article>
+            <article class="discount-stat-card">
+                <span class="discount-stat-label">Drafts</span>
+                <strong class="discount-stat-value" id="draftDiscounts">0</strong>
+                <span class="discount-stat-caption">Not currently active</span>
+            </article>
+        </section>
+
+        <aside class="discounts-separation-note" aria-label="Discount and loyalty distinction">
+            <span class="note-icon" aria-hidden="true">i</span>
+            <div>
+                <strong>Promotional discounts are separate from loyalty points.</strong>
+                <p>One point reduces eligible purchases by RSD 1. Offers determine compatibility. <a href="{{ url_for('promotions_page') }}">Promotions</a> · <a href="{{ url_for('pos_page') }}">POS checkout</a> · <a href="{{ url_for('all_orders_page') }}">Orders and returns</a></p>
+            </div>
+        </aside>
+
+        <section class="discounts-section" aria-labelledby="discountsHeading">
+            <header class="discounts-section-heading">
+                <div>
+                    <h2 id="discountsHeading">All discounts</h2>
+                    <p>Review promotional rules by type, channel, and status.</p>
+                </div>
+                <span class="discount-result-count" id="discountResultCount" aria-live="polite">0 discounts</span>
+            </header>
+
+            <div class="discounts-toolbar">
+                <label class="discount-search">
+                    <span class="visually-hidden">Search discounts</span>
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+                    <input type="search" id="discountSearch" placeholder="Search discounts...">
+                </label>
+
+                <div class="discount-filters">
+                    <label>
+                        <span class="visually-hidden">Filter by status</span>
+                        <select id="discountStatusFilter">
+                            <option value="all">All statuses</option>
+                            <option value="Active">Active</option>
+                            <option value="Scheduled">Scheduled</option>
+                            <option value="Draft">Draft</option>
+                            <option value="Ended">Ended</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span class="visually-hidden">Filter by type</span>
+                        <select id="discountTypeFilter">
+                            <option value="all">All types</option>
+                            <option value="Percentage">Percentage</option>
+                            <option value="Fixed amount">Fixed amount</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span class="visually-hidden">Filter by channel</span>
+                        <select id="discountChannelFilter">
+                            <option value="all">All channels</option>
+                            <option value="Retail Store">Retail Store</option>
+                            <option value="Online Store">Online Store</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+
+            <div class="discount-table-wrapper">
+                <table class="discounts-table" id="discountsTable">
+                    <thead>
+                        <tr>
+                            <th scope="col">Discount</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Value</th>
+                            <th scope="col">Applies to</th>
+                            <th scope="col">Channels</th>
+                            <th scope="col">Schedule</th>
+                            <th scope="col">Status</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="discountsTableBody"></tbody>
+                </table>
+
+                <div class="discounts-empty-state" id="discountsEmptyState" hidden>
+                    <h3>No discounts found</h3>
+                    <p>Try changing your search or filters, or create a new discount.</p>
+                    <button type="button" class="secondary-button" id="clearDiscountFilters">Clear filters</button>
+                </div>
+            </div>
+        </section>
+
+        <p class="discounts-footnote">Save drafts for independent approval in Promotions. Approved prices apply at checkout in this demo.</p>
+    </main>
+</div>
+
+<div class="discount-modal-overlay" id="discountModalOverlay" hidden>
+    <section class="discount-modal" role="dialog" aria-modal="true" aria-labelledby="discountModalTitle">
+        <header class="discount-modal-header">
+            <div>
+                <span class="discount-modal-eyebrow">Promotional discount</span>
+                <h2 id="discountModalTitle">Create discount</h2>
+                <p>Set the promotion details, products, channels, and dates.</p>
+            </div>
+            <button type="button" class="discount-modal-close" data-close-discount-modal aria-label="Close discount form">&times;</button>
+        </header>
+
+        <form id="discountForm" action="{{ url_for('promotions_page') }}" method="post" novalidate>
+            <input type="hidden" name="action" value="discount">
+            <input type="hidden" name="event_id" value="{{ token(16) }}">
+            <div class="discount-modal-content">
+                <input type="hidden" id="discountId">
+
+                <div class="discount-form-grid">
+                    <div class="discount-form-field full-width">
+                        <label for="discountName">Discount name <span>*</span></label>
+                        <input type="text" id="discountName" maxlength="60" required placeholder="e.g. Weekend promotion">
+                    </div>
+
+                    <div class="discount-form-field">
+                        <label for="discountType">Discount type <span>*</span></label>
+                        <select id="discountType" required>
+                            <option value="Percentage">Percentage</option>
+                            <option value="Fixed amount">Fixed amount</option>
+                        </select>
+                    </div>
+                    <div class="discount-form-field">
+                        <label for="discountValue">Discount value <span>*</span></label>
+                        <div class="discount-value-input">
+                            <input type="number" id="discountValue" min="0.01" step="0.01" required>
+                            <span id="discountValueUnit">%</span>
+                        </div>
+                        <small id="discountValueHint">Enter a value from 0.01 to 100.</small>
+                    </div>
+
+                    <div class="discount-form-field">
+                        <label for="discountScope">Applies to <span>*</span></label>
+                        <select id="discountScope" required>
+                            <option value="all">All products</option>
+                            <option value="categories">Selected categories</option>
+                            <option value="products">Selected products</option>
+                        </select>
+                    </div>
+
+                    <div class="discount-form-field target-field" id="categoryTargetField" hidden>
+                        <label for="discountCategoryTargets">Categories <span>*</span></label>
+                        <select id="discountCategoryTargets" multiple size="4" aria-describedby="categoryTargetHint">
+                            {% for category in product_categories %}
+                            <option value="{{ category.id }}">{{ category.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <small id="categoryTargetHint">Select one or more categories.</small>
+                    </div>
+
+                    <div class="discount-form-field target-field" id="productTargetField" hidden>
+                        <label for="discountProductTargets">Products <span>*</span></label>
+                        <select id="discountProductTargets" multiple size="4" aria-describedby="productTargetHint">
+                            {% for product in products %}
+                            <option value="{{ product.id }}">{{ product.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <small id="productTargetHint">Select one or more products.</small>
+                    </div>
+
+                    <fieldset class="discount-channel-field full-width">
+                        <legend>Sales channels <span>*</span></legend>
+                        <label class="discount-checkbox-label">
+                            <input type="checkbox" name="discountChannels" value="Retail Store">
+                            <span>Retail Store</span>
+                        </label>
+                        <label class="discount-checkbox-label">
+                            <input type="checkbox" name="discountChannels" value="Online Store">
+                            <span>Online Store</span>
+                        </label><label class="discount-checkbox-label"><input type="checkbox" name="discountChannels" value="Mobile"><span>Mobile</span></label>
+                    </fieldset>
+
+                    <div class="discount-form-field">
+                        <label for="discountStartDate">Start date</label>
+                        <input type="date" id="discountStartDate">
+                    </div>
+                    <div class="discount-form-field">
+                        <label for="discountEndDate">End date</label>
+                        <input type="date" id="discountEndDate">
+                    </div>
+
+                    <div class="discount-form-field full-width">
+                        <label for="discountStatus">Status</label>
+                        <select id="discountStatus">
+                            <option value="Draft">Draft</option>
+                            </select>
+                        <small>Future start dates display as Scheduled. Past end dates display as Ended.</small>
+                    </div>
+                </div>
+
+                <aside class="discount-stacking-note">
+                    <strong>Offer compatibility</strong>
+                    <p>A saved change requires approval. The best eligible retail or member price applies before points.</p>
+                </aside>
+
+                <p class="discount-form-error" id="discountFormError" role="alert" hidden></p>
+            </div>
+
+            <footer class="discount-modal-footer">
+                <button type="button" class="secondary-button" data-close-discount-modal>Cancel</button>
+                <button type="submit" class="primary-button">Save discount</button>
+            </footer>
+        </form>
+    </section>
+</div>
+
+<script id="initial-discounts" type="application/json">{{ discounts | tojson }}</script>
+<script id="discount-categories" type="application/json">{{ product_categories | tojson }}</script>
+<script id="discount-products" type="application/json">{{ products | tojson }}</script>
+<script>
+    window.DEMO_DAY = {{ demo.stamp|tojson }};
+    window.INITIAL_DISCOUNTS = JSON.parse(document.getElementById('initial-discounts').textContent);
+    window.DISCOUNT_CATEGORIES = JSON.parse(document.getElementById('discount-categories').textContent);
+    window.DISCOUNT_PRODUCTS = JSON.parse(document.getElementById('discount-products').textContent);
+</script>
+{% include 'components/sidebar_scripts.html' %}
+<script src="{{ url_for('static', filename='js/core/utils.js') }}"></script>
+<script src="{{ url_for('static', filename='js/items/discounts.js') }}"></script>
+{% include 'components/field_scripts.html' %}
+</body>
+</html>

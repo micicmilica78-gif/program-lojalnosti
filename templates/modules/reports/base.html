@@ -1,0 +1,23 @@
+{% extends 'modules/reports/layout.html' %}
+
+{% block main_attributes %}class="main-content payments-page reports-page" data-report-page="{{ report_page }}"{% endblock %}
+
+{% block section_title %}Sales Analytics{% endblock %}
+
+{% block page_content %}
+    {% block report_content %}{% endblock %}
+{% endblock %}
+
+{% block page_data %}
+<script>
+    window.SALES_REPORT_DATA = {
+        transactions: {{ transactions | tojson }},
+        products: {{ products | tojson }},
+        categories: {{ product_categories | tojson }}
+    };
+</script>
+{% endblock %}
+
+{% block report_scripts %}
+<script src="{{ url_for('static', filename='js/reports/reports_sales.js') }}"></script>
+{% endblock %}

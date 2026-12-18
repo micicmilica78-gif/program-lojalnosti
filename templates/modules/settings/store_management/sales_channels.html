@@ -1,0 +1,101 @@
+{% extends "modules/settings/store_management/base.html" %}
+
+{% block store_management_content %}
+<section class="store-management-statistics" aria-label="Sales channels summary">
+    <article class="store-management-stat-card">
+        <span>Channel labels in demo data</span>
+        <strong>2</strong>
+        <small>Retail Store and Online Store</small>
+    </article>
+    <article class="store-management-stat-card">
+        <span>External connections</span>
+        <strong>Not configured</strong>
+        <small>No publishing integrations connected</small>
+    </article>
+    <article class="store-management-stat-card">
+        <span>Product availability</span>
+        <strong>Separate setting</strong>
+        <small>Managed per product listing</small>
+    </article>
+    <article class="store-management-stat-card">
+        <span>Channel pricing</span>
+        <strong>Separate setting</strong>
+        <small>Managed through Price Lists</small>
+    </article>
+</section>
+
+<aside class="account-settings-notice" aria-label="Sales channels prototype notice">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div>
+        <strong>Retail Store and Online Store are labels present in demo sales records.</strong>
+        <p>This page summarizes channel setup. It does not create or publish a storefront, connect a POS provider, or manage product listings.</p>
+    </div>
+</aside>
+
+<section class="store-channel-grid" aria-label="Sales channels">
+    <article class="account-settings-panel store-channel-card">
+        <header class="store-channel-card-header">
+            <span class="store-channel-icon retail-channel-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 10h18l-2-6H5l-2 6ZM5 10v10h14V10M9 20v-6h6v6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>
+                </svg>
+            </span>
+            <span class="store-channel-demo-badge">Demo label</span>
+        </header>
+        <span class="account-settings-eyebrow">In-person sales</span>
+        <h2>Retail Store</h2>
+        <p>Present in demo transaction history and product listing records.</p>
+        <div class="store-channel-details">
+            <div><span>Primary location</span><strong>{{ branch_name }}</strong></div>
+            <div><span>POS connection</span><strong>Not configured</strong></div>
+        </div>
+    </article>
+
+    <article class="account-settings-panel store-channel-card">
+        <header class="store-channel-card-header">
+            <span class="store-channel-icon online-channel-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+                </svg>
+            </span>
+            <span class="store-channel-demo-badge">Demo label</span>
+        </header>
+        <span class="account-settings-eyebrow">Online sales</span>
+        <h2>Online Store</h2>
+        <p>Present in demo transaction history and product listing records.</p>
+        <div class="store-channel-details">
+            <div><span>Storefront URL</span><strong>Not configured</strong></div>
+            <div><span>Online connection</span><strong>Not configured</strong></div>
+        </div>
+    </article>
+</section>
+
+<section class="account-settings-panel store-channel-responsibilities" aria-labelledby="channelResponsibilitiesTitle">
+    <header class="account-settings-panel-header">
+        <div>
+            <span class="account-settings-eyebrow">Related configuration</span>
+            <h2 id="channelResponsibilitiesTitle">Where channel behavior is managed</h2>
+            <p>Keep channel setup separate from product availability, pricing, and loyalty rules.</p>
+        </div>
+    </header>
+    <div class="store-channel-link-grid">
+        <a href="{{ url_for('channel_listings_page') }}">
+            <span>Sales simulation · Channel Listings</span>
+            <strong>Product visibility by channel</strong>
+            <small>Listing status and product/channel combinations</small>
+        </a>
+        <a href="{{ url_for('price_lists_page') }}">
+            <span>Sales simulation · Price Lists</span>
+            <strong>Channel prices</strong>
+            <small>Store-specific and online price list setup</small>
+        </a>
+        <a href="{{ url_for('points_rules_page') }}">
+            <span>Loyalty Program Settings</span>
+            <strong>Point earning rules</strong>
+            <small>Loyalty points are governed separately from channel listing</small>
+        </a>
+    </div>
+</section>
+
+<p class="account-settings-footnote">Channel names are read from the existing prototype context only. No POS or online storefront integration is active.</p>
+{% endblock %}

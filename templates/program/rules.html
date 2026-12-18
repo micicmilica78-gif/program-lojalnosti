@@ -1,0 +1,90 @@
+{% if view=='levels' %}
+    {% set tier_cards=[] %}
+    {% for l in d.levels %}
+        {% set _=tier_cards.append([l.name,(l.rate_bps/100)|num+'%','From '+(l.spend_threshold_rsd|num)+' RSD']) %}
+    {% endfor %}
+    {{ cards(tier_cards) }}
+    {% call panel('Level progression') %}
+        <p>Eligible net purchases in the last 24 calendar months, after recognized returns. Today is included. The lower boundary is excluded. Upgrades apply to the next purchase. Returns and daily reviews can lower a level. Predictable drops trigger a 30-day reminder.</p>
+        {% set tiers=[] %}
+        {% for level in d.levels %}
+            {% set _=tiers.append([level.name,level.spend_threshold_rsd,level.birthday,'Standard and express' if loop.index0 else 'Standard','Early releases, anniversaries and Black Friday 12 hours early' if loop.last else 'Public']) %}
+        {% endfor %}
+        {{ table('Level|From RSD|Birthday points|Shipping from RSD '+(d.rules.shipping|num)+'|Access',tiers) }}
+        <p>Current terms · {{ d.rules.version }}</p>
+        {% if d.rate_history %}
+            <details>
+                <summary>Earlier versions</summary>
+                {% for time,rules,levels in d.rate_history %}
+                    <p>{{ rules.version }} · replaced {{ time[:16]|display }} · shipping from {{ rules.shipping|display }} RSD</p>
+                    {% for level in levels %}
+                        <p>{{ level.name }} · {{ level.spend_threshold_rsd|num }} RSD · {{ (level.rate_bps/100)|num }}% · {{ level.birthday|display }} birthday points</p>
+                    {% endfor %}
+                {% endfor %}
+            </details>
+        {% endif %}
+        <p>Confirmed benefits are protected. A change of level never clears the wallet.</p>
+        {{ link('customer_directory','View members') }}
+    {% endcall %}
+    {% set rows=[] %}
+    {% for p in d.members.values() %}
+        {% for h in p.history %}
+            {% set _=rows.append([p.id]+h) %}
+        {% endfor %}
+    {% endfor %}
+    {% call panel('Level changes',true) %}
+        {{ table('Member|Date|Previous|New|Reason|Version',rows) }}
+    {% endcall %}
+{% elif view=='registration' %}
+    {% call panel('Free individual membership') %}
+        <p>Adults only. Personal purchases qualify. A verified email creates a temporary account. To activate, confirm a unique phone by SMS, name, date of birth, account access and the current terms. Marketing is optional.</p>
+        {{ table('Status|Member rights',[['Temporary','Record Tier 1 purchases for 12 months. Only realized earnings activate at registration.'],['Active','Eligible purchases, benefits and rewards'],['Suspended','Support and account review only'],['Deactivated','Resolve outstanding obligations'],['Anonymized','Closed permanently']]) }}
+        <p>One-time digital card on the phone before fiscalization, valid for 60 seconds. Online purchases require sign-in for loyalty. Guest purchases cannot be linked later.</p>
+        {{ link('register','Open registration') }}
+    {% endcall %}
+{% elif view=='fulfillment' %}
+    {% call panel('Delivery by level') %}
+        {{ table('Service|Below RSD '+(d.rules.shipping|num)+'|Tier 1 from threshold|Higher levels from threshold',[['Standard','RSD 350','Free','Free'],['Express where available','RSD 600','RSD 600','Free'],['Store pickup','Free','Free','Free']]) }}
+        <p>Delivery uses cash after discounts and points. Paid extended warranty is {{ "included" if d.rules.warranty_for_shipping else "excluded" }} for shipping only. Gift payments, delivery and rewards are excluded. Joint reward shipments have no extra fee. A customer cancellation before dispatch may change delivery with renewed consent. A merchant cancellation preserves approved delivery.</p>
+        {{ link('cart','Preview an online order') }}
+    {% endcall %}
+{% else %}
+    {% if view=='rules' %}
+        {{ cards([('Point value','RSD 1','Regular purchase discount'),('Redemption limit','50%','Per eligible unit'),('Spend window','24 months','Level calculation'),('Return correction','30 days','Day 30 included')]) }}
+        {% call panel('Earning rates') %}
+            {% set rows=[] %}
+            {% for l in d.levels %}
+                {% set _=rows.append([l.name,l.spend_threshold_rsd,(l.rate_bps/100)|num+'%',l.rate_bps//10,l.rate_bps,l.birthday]) %}
+            {% endfor %}
+            {{ table('Level|From RSD|Rate|Points on RSD 1.000|Points on RSD 10.000|Birthday points',rows) }}
+            <p>Earn on eligible VAT-inclusive prices after discounts and points. Gift card payments count toward regular earnings and levels. Delivery, installation, extended warranties, fees, interest, gift issuance and rewards are excluded.</p>
+            <p>Round down the order once. Assign remaining points by largest remainder in unit order. Two RSD 1.049 units at the original 2% rate earn 21 and 20 points. The online rate locks at confirmation and each delivery activates after payment and fiscalization.</p>
+        {% endcall %}
+        {% call panel('Award types') %}
+            {{ table('Source|Eligibility|Validity',[['Regular','Paid and fiscalized, delivered online','No expiry'],['Birthday','RSD 5.000 eligible cash in prior 12 months · midnight Belgrade','30 days'],['Student','2.000 on first verification and double laptop points in September','No expiry unless specified'],['Review','1% of net cash per unit, maximum 100','No expiry'],['Partner','Campaign terms','No expiry unless specified'],['Correction','Approved request','Original or approved expiry']]) }}
+        {% endcall %}
+    {% else %}
+        {% call panel('Reservation and consent') %}
+            {{ table('Channel|Hold|Final debit',[['Store','10 min','Payment and fiscal receipt'],['Online card','15 min','Captured payment and order confirmation'],['Cash on delivery','Until delivery or cancellation','Realization'],['Store reward only','10 min','Pickup and document']]) }}
+            <p>One point gives RSD 1 off up to 50% of each eligible unit. Apply rewards first, then the maximum permitted discount. Allocate by unit limits. Use the earliest expiry first, then the oldest unlimited grant. Unknown payments stay blocked. Unused expired points never reactivate.</p>
+            <p>Record oral consent at checkout or an unchecked online choice. Reconfirm any changed amount. No minimum or extra SMS. No cash conversion or transfer.</p>
+        {% endcall %}
+    {% endif %}
+    {% if view=='rules' %}
+    {% call panel('Purchase preview') %}
+        <form class="fields" data-preview>
+            <label>Unit price · RSD<input type="number" min="0" name="price" value="10000"></label>
+            <label>Quantity<input type="number" min="1" name="qty" value="1"></label>
+            <label>Available points<input type="number" min="0" name="points" value="3000"></label>
+            {{ select('rate','Level',[(d.levels[0].rate_bps,'Tier 1'),(d.levels[1].rate_bps,'Tier 2'),(d.levels[2].rate_bps,'Special Tier')]) }}
+            <output class="notice"></output>
+        </form>
+        <div class="links">
+            {{ link('cart','Try mixed items') }}
+            {{ link('budgets','Simulate a rule change') }}
+        </div>
+    {% endcall %}
+    {% else %}
+        <div class="links">{{ link('points_rules','Open purchase calculator') }}{{ link('cart','Test a redemption') }}</div>
+    {% endif %}
+{% endif %}

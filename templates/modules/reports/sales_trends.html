@@ -1,0 +1,65 @@
+{% extends "modules/reports/base.html" %}
+
+{% block report_content %}
+<section class="transaction-statistics sales-summary-statistics" aria-label="Sales trend metrics">
+    <article class="transaction-stat-card">
+        <span class="transaction-stat-label">This month revenue</span>
+        <strong class="transaction-stat-value currency-value" id="trendCurrentRevenue">RSD 0</strong>
+        <span class="transaction-stat-caption" id="trendCurrentMonthCaption">Current recorded month</span>
+    </article>
+    <article class="transaction-stat-card">
+        <span class="transaction-stat-label">Previous month revenue</span>
+        <strong class="transaction-stat-value sales-metric-placeholder" id="trendPreviousRevenue">Not available</strong>
+        <span class="transaction-stat-caption" id="trendPreviousMonthCaption">No previous-month demo records</span>
+    </article>
+    <article class="transaction-stat-card">
+        <span class="transaction-stat-label">Growth rate</span>
+        <strong class="transaction-stat-value sales-metric-placeholder" id="trendGrowthRate">Not available</strong>
+        <span class="transaction-stat-caption" id="trendGrowthCaption">Requires previous-month revenue</span>
+    </article>
+    <article class="transaction-stat-card">
+        <span class="transaction-stat-label">This month orders</span>
+        <strong class="transaction-stat-value" id="trendCurrentOrders">0</strong>
+        <span class="transaction-stat-caption">Completed demo orders</span>
+    </article>
+</section>
+
+<aside class="transaction-loyalty-note sales-summary-note" aria-label="Trend calculation note">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div>
+        <strong>Month comparison uses completed order revenue.</strong>
+        <p>The current month is compared with the previous calendar month. Dates with no recorded transactions are not treated as zero sales. Growth remains unavailable until previous-month data exists.</p>
+    </div>
+</aside>
+
+<section class="transactions-section sales-summary-section" aria-labelledby="salesTrendsTitle">
+    <header class="transactions-section-heading sales-summary-heading">
+        <div>
+            <h2 id="salesTrendsTitle">This month vs previous month</h2>
+            <p id="salesTrendsCaption">Daily completed order revenue</p>
+        </div>
+        <div class="sales-summary-filters">
+            <label><span class="visually-hidden">Filter by sales channel</span>
+                <select id="reportChannelFilter" aria-label="Filter by sales channel">
+                    <option value="all">All channels</option><option value="Retail Store">Retail Store</option><option value="Online Store">Online Store</option><option value="Mobile">Mobile</option>
+                </select>
+            </label>
+        </div>
+    </header>
+
+    <div class="sales-period-legend" id="salesTrendsLegend" aria-label="Chart legend"></div>
+    <div class="sales-line-chart-wrap"><div class="sales-line-chart" id="salesTrendsLineChart"></div></div>
+
+    <div class="sales-summary-table-wrap">
+        <table class="sales-summary-table" id="salesTrendsTable">
+            <caption class="visually-hidden">Daily revenue comparison for this month and the previous month</caption>
+            <thead><tr><th scope="col">Day of month</th><th scope="col">This month</th><th scope="col">Previous month</th></tr></thead>
+            <tbody id="salesTrendsTableBody"></tbody>
+        </table>
+        <div class="sales-summary-empty" id="salesTrendsEmpty" hidden>
+            <h3>No transaction dates in this view</h3><p>Try another date or sales channel.</p>
+        </div>
+    </div>
+</section>
+<p class="sales-summary-footnote">Illustrative in-memory demo data. This chart compares recorded monthly periods and does not forecast sales.</p>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'modules/settings/layout.html' %}
+
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/settings/device_management.css') }}">
+{% endblock %}
+
+{% block main_attributes %}class="main-content payments-page account-settings-page device-management-page"
+          data-device-management-page="{{ page_key }}"{% endblock %}
+
+{% block section_title %}Device Management{% endblock %}
+
+{% block badge %}Prototype configuration{% endblock %}
+
+{% block content_class %}device-management-content{% endblock %}
+
+{% block page_content %}
+    {% block device_management_content %}{% endblock %}
+{% endblock %}
+
+{% block page_data %}
+<script>
+    window.DEVICE_MANAGEMENT_DATA = {
+        devices: {{ devices|tojson }},
+        deviceCodes: {{ device_codes|tojson }},
+        printerProfiles: {{ printer_profiles|tojson }},
+        kiosks: {{ kiosks|tojson }},
+        locations: {{ device_locations|tojson }}
+    };
+</script>
+{% endblock %}
+
+{% block settings_script %}
+<script src="{{ url_for('static', filename='js/core/utils.js') }}"></script>
+<script src="{{ url_for('static', filename='js/settings/device_management.js') }}"></script>
+{% endblock %}

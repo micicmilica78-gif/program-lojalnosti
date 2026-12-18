@@ -1,0 +1,11 @@
+﻿<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loyalty database</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/core/components.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/program/program.css') }}">
+</head><body><main class="main-content program">
+<header class="page-header"><h1>Loyalty database</h1>
+<a href="{{ url_for('account_home') }}">Member directory</a> · <a href="{{ url_for('logout') }}">Sign out</a></header>
+<section class="panel"><h2>Tables</h2>
+{% for table in tables %}<p><a href="{{ url_for('database_table', table=table) }}">{{ table.replace('_', ' ') }}</a></p>{% endfor %}
+</section></main></body></html>

@@ -1,0 +1,62 @@
+{% extends "modules/reports/financial_base.html" %}
+
+{% block financial_report_content %}
+<section class="transaction-statistics sales-summary-statistics" aria-label="Financial transaction metrics">
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Total turnover</span><strong class="transaction-stat-value currency-value" id="financialTransactionTurnover">RSD 0</strong><span class="transaction-stat-caption">Completed transactions in the current view</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Average transaction value</span><strong class="transaction-stat-value currency-value" id="financialAverageTransaction">Not available</strong><span class="transaction-stat-caption">Turnover divided by completed transactions</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Completed transactions</span><strong class="transaction-stat-value" id="financialCompletedCount">0</strong><span class="transaction-stat-caption">Included in turnover calculations</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Transactions in view</span><strong class="transaction-stat-value" id="financialFilteredCount">0</strong><span class="transaction-stat-caption">All statuses after current filters</span></article>
+</section>
+
+<aside class="transaction-loyalty-note sales-summary-note financial-report-note" aria-label="Turnover calculation note">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div><strong>Turnover and the channel chart use completed transactions only.</strong><p>The status chart includes every status. Pending, refunded, and voided records remain in the status overview, but are excluded from sales turnover. Values use the recorded transaction amount after discounts and loyalty credit.</p></div>
+</aside>
+
+<div class="financial-chart-grid" aria-label="Transaction analytics">
+    <section class="transactions-section sales-summary-section financial-chart-card" aria-labelledby="financialChannelChartTitle">
+        <header class="transactions-section-heading sales-summary-heading"><div><h2 id="financialChannelChartTitle">Completed turnover by channel and payment method</h2><p>Recorded transaction amounts · completed only</p></div></header>
+        <div class="financial-channel-legend" id="financialChannelLegend" aria-label="Payment method chart legend"></div>
+        <div class="financial-channel-chart" id="financialChannelChart" role="img" aria-label="Completed turnover by sales channel and payment method"></div>
+    </section>
+
+    <section class="transactions-section sales-summary-section financial-chart-card" aria-labelledby="financialStatusChartTitle">
+        <header class="transactions-section-heading sales-summary-heading"><div><h2 id="financialStatusChartTitle">Transaction status mix</h2><p>Record count across the current filtered view</p></div></header>
+        <div class="financial-status-chart-layout">
+            <div class="financial-status-donut" id="financialStatusDonut" role="img" aria-label="Transaction count by status"><div class="financial-status-donut-center"><strong id="financialStatusDonutTotal">0</strong><span>records</span></div></div>
+            <ul class="financial-status-legend" id="financialStatusLegend" aria-label="Transaction counts by status"></ul>
+        </div>
+    </section>
+</div>
+
+<section class="transactions-section sales-summary-section" aria-labelledby="financialTransactionsHeading">
+    <header class="transactions-section-heading sales-summary-heading">
+        <div><h2 id="financialTransactionsHeading">Report filters</h2><p>Filter the charts, then open the matching records in Payments.</p></div>
+        <span class="transaction-result-count" id="financialTransactionResultCount" aria-live="polite">0 transactions</span>
+    </header>
+
+    <div class="transactions-toolbar">
+        <label class="transaction-search">
+            <span class="visually-hidden">Search transactions</span>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="search" id="financialTransactionSearch" placeholder="Search transaction, order, or customer..." autocomplete="off">
+        </label>
+
+        <div class="transaction-filters">
+            <label class="visually-hidden" for="financialDateFilter">Transaction date</label>
+            <select id="financialDateFilter"><option value="all">All dates</option></select>
+            <label class="visually-hidden" for="financialStatusFilter">Transaction status</label>
+            <select id="financialStatusFilter"><option value="all">All statuses</option></select>
+            <label class="visually-hidden" for="financialMethodFilter">Payment method</label>
+            <select id="financialMethodFilter"><option value="all">All payment methods</option></select>
+            <label class="visually-hidden" for="financialChannelFilter">Sales channel</label>
+            <select id="financialChannelFilter"><option value="all">All channels</option></select>
+            <button type="button" class="secondary-button financial-reset-button" id="resetFinancialTransactionFilters">Reset filters</button>
+        </div>
+    </div>
+
+    <a class="secondary-button" id="openFilteredTransactions" href="{{ url_for('all_transactions_page') }}">View matching transactions</a>
+</section>
+
+<p class="transactions-footnote">Read-only demo report. Open the matching records for full details.</p>
+{% endblock %}

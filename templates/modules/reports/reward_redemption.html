@@ -1,0 +1,29 @@
+{% extends "modules/reports/loyalty_base.html" %}
+
+{% block loyalty_content %}
+<section class="transaction-statistics sales-summary-statistics" aria-label="Reward redemption metrics">
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Most requested reward</span><strong class="transaction-stat-value loyalty-placeholder" id="topRedeemedReward">Not available</strong><span class="transaction-stat-caption">Most units delivered</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Rewards in catalog</span><strong class="transaction-stat-value" id="rewardCatalogTotal">0</strong><span class="transaction-stat-caption">Current offers</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Catalog redemptions</span><strong class="transaction-stat-value" id="catalogRedemptionCount">0</strong><span class="transaction-stat-caption">Purchase credits are excluded</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Points spent on rewards</span><strong class="transaction-stat-value" id="rewardPointsSpent">0</strong><span class="transaction-stat-caption">Delivered catalog items</span></article>
+</section>
+
+<aside class="transaction-loyalty-note sales-summary-note" aria-label="Reward redemption note">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div><strong>Only catalog reward redemptions appear here.</strong><p>Points used as RSD purchase credit are tracked separately. Returned and cancelled units are excluded.</p></div>
+</aside>
+
+<section class="transactions-section sales-summary-section" aria-labelledby="rewardRankingTitle">
+    <header class="transactions-section-heading sales-summary-heading"><div><h2 id="rewardRankingTitle">Most popular rewards</h2><p>Ranked by catalog redemption count</p></div></header>
+    <div class="loyalty-ranking-chart" id="rewardRedemptionChart" role="img" aria-label="Most popular catalog rewards"></div>
+    <div class="sales-summary-table-wrap">
+        <table class="sales-summary-table" id="rewardRedemptionTable">
+            <caption class="visually-hidden">Catalog reward redemption counts and points spent</caption>
+            <thead><tr><th scope="col">Reward</th><th scope="col">Redemptions</th><th scope="col">Points spent</th></tr></thead>
+            <tbody id="rewardRedemptionTableBody"></tbody>
+        </table>
+        <div class="sales-summary-empty" id="rewardRedemptionEmpty"><h3>No realized rewards in this period</h3><p>Reward popularity will appear after the catalog and redemption events are recorded.</p></div>
+    </div>
+</section>
+<p class="sales-summary-footnote">A reward needs a fixed point price and availability before it can be offered to members.</p>
+{% endblock %}

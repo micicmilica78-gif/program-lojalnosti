@@ -1,0 +1,628 @@
+/* ==========================================
+   SIDEBAR THEME (blue glass, red back button)
+   Visual overrides only. Structure and behaviour are unchanged.
+   ========================================== */
+
+.sidebar {
+    padding: 22px 12px 18px;
+    background: linear-gradient(180deg, #2457d0 0%, #2a5cc8 35%, #1f4db3 70%, #17459e 100%);
+    border-right: 1px solid #163f93;
+    border-radius: 0 16px 16px 0;
+    box-shadow: 2px 0 10px rgb(16 45 110 / 18%);
+    color: #fff;
+}
+
+.sidebar-header {
+    gap: 14px;
+    padding: 0 6px;
+    margin-bottom: 26px;
+}
+
+.sidebar-header h2 {
+    font-size: 21px;
+    font-weight: 700;
+    color: #fff;
+}
+
+/* Red glossy back button */
+.back-button {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border: 1.5px solid #b32a30;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f2787c 0%, #e5585d 50%, #d6464c 100%);
+    color: #fff;
+    box-shadow:
+        0 1px 3px rgb(60 10 15 / 28%),
+        inset 0 1px 1px rgb(255 255 255 / 40%);
+}
+
+.back-button:hover {
+    border-color: #9e2228;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #ec6a6f 0%, #dc4d53 50%, #c93d43 100%);
+    color: #fff;
+}
+
+.back-button:focus-visible {
+    outline: 2px solid rgb(255 255 255 / 60%);
+}
+
+/* Business card */
+.business-container {
+    margin: 0 6px 24px;
+    width: auto;
+    background: linear-gradient(180deg, #dcf0ff 0%, #c9e4fb 100%);
+    border: 1px solid rgb(255 255 255 / 70%);
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgb(10 35 100 / 20%);
+}
+
+.business-summary,
+.business-summary:hover {
+    padding: 15px 15px;
+    background: transparent;
+}
+
+.business-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #13213a;
+}
+
+.business-summary:hover .business-name {
+    color: #0b1730;
+}
+
+.business-container.is-open .business-information {
+    border-top-color: rgb(23 69 158 / 14%);
+}
+
+.branch-information {
+    background-color: rgb(255 255 255 / 60%);
+}
+
+/* Search */
+.sidebar-search {
+    width: auto;
+    height: 37px;
+    margin: 0 6px 18px;
+    padding: 0 14px;
+    background: #fff;
+    border: 1px solid #c9dcf5;
+    color: #4b5563;
+    font-size: 13px;
+    box-shadow: inset 0 1px 2px rgb(20 50 110 / 10%);
+}
+
+.sidebar-search:hover {
+    background: #f7faff;
+    color: #1f2937;
+}
+
+.sidebar-search:focus-visible {
+    outline: 2px solid rgb(255 255 255 / 55%);
+}
+
+/* Navigation */
+.sidebar-navigation {
+    gap: 0;
+    scrollbar-color: rgb(255 255 255 / 30%) transparent;
+}
+
+.sidebar-navigation::-webkit-scrollbar-thumb {
+    background-color: rgb(255 255 255 / 30%);
+}
+
+.navigation-section {
+    position: relative;
+}
+
+/* Divider: thin light line that fades out toward both ends */
+.navigation-section + .navigation-section::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 4px;
+    right: 30px;
+    height: 1px;
+    background: linear-gradient(90deg, rgb(130 180 255 / 0%) 0%, rgb(130 180 255 / 85%) 18%, rgb(130 180 255 / 85%) 70%, rgb(130 180 255 / 0%) 100%);
+    box-shadow:
+        0 -1px 0 rgb(15 55 140 / 45%),
+        0 0 4px 0.5px rgb(120 170 255 / 45%);
+    pointer-events: none;
+    transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.navigation-section:has(details[open]:not(.is-closing))::before,
+.navigation-section:has(details[open]:not(.is-closing)) + .navigation-section::before {
+    opacity: 0;
+}
+
+/* The open-section box fades in and out together with the sub-menu */
+.navigation-section {
+    margin: 0;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background-color: rgb(60 110 215 / 0%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0%);
+    transition:
+        margin 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        padding 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.navigation-section:has(details[open]:not(.is-closing)) {
+    margin: 2px 0 6px;
+    padding: 2px 0 6px;
+    border-color: rgb(140 185 255 / 45%);
+    background-color: rgb(60 110 215 / 26%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%);
+}
+
+.navigation-section summary {
+    padding: 13px 38px 13px 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.navigation-section summary:hover {
+    color: #fff;
+}
+
+/* Flat blue chevron button */
+.navigation-section summary::before {
+    right: 8px;
+    width: 20px;
+    height: 20px;
+    border: 1px solid rgb(120 165 240 / 55%);
+    background: #2c63c0;
+    box-shadow: none;
+}
+
+.navigation-section summary::after {
+    right: 15px;
+    top: calc(50% - 4px);
+    width: 5px;
+    height: 5px;
+    border-right: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+}
+
+.navigation-section details[open] summary::after {
+    top: calc(50% - 1px);
+}
+
+.navigation-section summary:hover::before {
+    border-color: rgb(150 190 255 / 75%);
+    background: #336cca;
+    box-shadow: none;
+}
+
+.navigation-section summary:hover::after {
+    border-color: #fff;
+}
+
+.sub-navigation {
+    gap: 2px;
+    margin-top: 0;
+    padding: 0 8px;
+}
+
+.nav-link {
+    padding: 10px 13px;
+    border-radius: 5px;
+    font-size: 13px;
+    color: rgb(255 255 255 / 88%);
+}
+
+.nav-link:hover {
+    background-color: rgb(255 255 255 / 10%);
+    color: #fff;
+}
+
+.nav-link.active,
+.nav-link.active:hover {
+    padding-left: 11px;
+    border-left: 3px solid #fff;
+    background: rgb(120 160 235 / 45%);
+    color: #fff;
+    font-weight: 600;
+}
+
+@media (max-width: 850px) {
+    .app-layout > .sidebar {
+        padding: 12px 16px;
+        border-right: none;
+        border-bottom: 1px solid #163f93;
+        border-radius: 0 0 14px 14px;
+    }
+
+    .sidebar-header {
+        margin-bottom: 0;
+        padding: 0;
+    }
+
+    .sidebar-header h2 {
+        font-size: 17px;
+    }
+
+    .mobile-menu-toggle {
+        border-color: #c9dcf5;
+        background: #fff;
+        color: #1f4db3;
+    }
+
+    .sidebar.menu-expanded .sidebar-header {
+        margin-bottom: 18px;
+    }
+}
+
+/* Open section title grows slightly, shrinks back on close */
+.navigation-section summary {
+    transition: font-size 0.34s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+}
+
+.navigation-section details[open]:not(.is-closing) > summary {
+    font-size: 15.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .navigation-section summary {
+        transition: none;
+    }
+}
+
+/* Search close button: same look as the red back button, with an X */
+.search-dialog-close {
+    border: 1.5px solid #b32a30;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f2787c 0%, #e5585d 50%, #d6464c 100%);
+    color: #fff;
+    box-shadow:
+        0 1px 3px rgb(60 10 15 / 28%),
+        inset 0 1px 1px rgb(255 255 255 / 40%);
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.search-dialog-close:hover {
+    border-color: #9e2228;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #ec6a6f 0%, #dc4d53 50%, #c93d43 100%);
+    color: #fff;
+}
+
+.search-dialog-close svg {
+    stroke-width: 2.4;
+}
+
+/* Chevron turns back as soon as closing starts */
+.navigation-section summary::after {
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), top 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.navigation-section details.is-closing summary::after {
+    top: calc(50% - 4px);
+    transform: rotate(45deg);
+}
+
+/* Search dialog: dividers and text styled like the sidebar, current colors */
+.search-dialog-divider {
+    height: 1px;
+    margin: 12px 0 22px;
+    background: linear-gradient(90deg, rgb(200 204 210 / 0%) 0%, #d3d7dc 15%, #d3d7dc 80%, rgb(200 204 210 / 0%) 100%);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 90%), 0 0 4px 0.5px rgb(180 186 194 / 45%);
+}
+.search-category-chip {
+    font-size: 13px;
+    font-weight: 700;
+    color: #333;
+}
+.search-dialog-results:not(:empty) {
+    position: relative;
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 0;
+}
+.search-dialog-results:not(:empty)::before,
+.search-result-group + .search-result-group::before,
+.search-result-action + .search-result-action::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 4px;
+    right: 30px;
+    height: 1px;
+    background: linear-gradient(90deg, rgb(200 204 210 / 0%) 0%, #d3d7dc 15%, #d3d7dc 80%, rgb(200 204 210 / 0%) 100%);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 90%), 0 0 4px 0.5px rgb(180 186 194 / 45%);
+    pointer-events: none;
+}
+.search-result-group { position: relative; }
+.search-result-group + .search-result-group { margin-top: 0; padding-top: 6px; }
+.search-result-heading {
+    margin: 0 0 4px;
+    padding: 8px 8px 6px;
+    color: #222;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+}
+.search-result-action {
+    position: relative;
+    min-height: 40px;
+    padding: 10px 13px 10px 20px;
+    border-radius: 6px;
+    color: #555;
+    font-size: 13px;
+    font-weight: 400;
+}
+.search-result-action + .search-result-action::before { left: 16px; }
+.search-result-action:hover {
+    background: #eaf1fa;
+    color: #315d91;
+}
+.search-result-category::after { font-size: 12px; }
+
+/* ==========================================
+   SIDEBAR LIQUID GLASS (look only)
+   Frosted, translucent elements with a light top edge on the blue sidebar.
+   ========================================== */
+
+/* Business card: frosted light glass */
+.business-container {
+    position: relative;
+    background: linear-gradient(160deg, rgb(255 255 255 / 86%) 0%, rgb(220 236 255 / 72%) 100%);
+    border: 1px solid rgb(255 255 255 / 75%);
+    border-radius: 12px;
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    backdrop-filter: blur(18px) saturate(180%);
+    box-shadow:
+        0 8px 22px rgb(8 30 90 / 26%),
+        inset 0 1px 0 rgb(255 255 255 / 95%),
+        inset 0 -1px 0 rgb(255 255 255 / 30%);
+}
+
+.business-container::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 45%;
+    border-radius: 12px 12px 0 0;
+    background: linear-gradient(180deg, rgb(255 255 255 / 45%) 0%, rgb(255 255 255 / 0%) 100%);
+    pointer-events: none;
+}
+
+.branch-information {
+    background-color: rgb(255 255 255 / 55%);
+}
+
+/* Search field: clear glass pill */
+.sidebar-search {
+    border: 1px solid rgb(255 255 255 / 38%);
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 12%) 100%);
+    color: rgb(255 255 255 / 88%);
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
+    backdrop-filter: blur(14px) saturate(120%);
+    box-shadow:
+        0 4px 14px rgb(8 30 90 / 22%),
+        inset 0 1px 0 rgb(255 255 255 / 45%),
+        inset 0 -1px 0 rgb(255 255 255 / 10%);
+    transition: background 160ms ease, border-color 160ms ease;
+}
+
+.sidebar-search:hover {
+    border-color: rgb(255 255 255 / 55%);
+    background: linear-gradient(180deg, rgb(255 255 255 / 32%) 0%, rgb(255 255 255 / 18%) 100%);
+    color: #fff;
+}
+
+/* Open section box: glass panel */
+.navigation-section:has(details[open]:not(.is-closing)) {
+    border-color: rgb(255 255 255 / 30%);
+    border-radius: 12px;
+    background-color: rgb(255 255 255 / 12%);
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
+    backdrop-filter: blur(14px) saturate(120%);
+    box-shadow:
+        0 6px 18px rgb(8 30 90 / 18%),
+        inset 0 1px 0 rgb(255 255 255 / 35%);
+}
+
+/* Chevron: small glass bubble */
+.navigation-section summary::before {
+    border: 1px solid rgb(255 255 255 / 45%);
+    background: linear-gradient(180deg, rgb(255 255 255 / 30%) 0%, rgb(255 255 255 / 10%) 100%);
+    box-shadow:
+        0 2px 5px rgb(8 30 90 / 22%),
+        inset 0 1px 0 rgb(255 255 255 / 55%);
+}
+
+/* Active link: glass highlight */
+.nav-link.active,
+.nav-link.active:hover {
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 28%) 0%, rgb(255 255 255 / 14%) 100%);
+    box-shadow:
+        0 3px 10px rgb(8 30 90 / 18%),
+        inset 0 1px 0 rgb(255 255 255 / 45%);
+}
+
+/* ==========================================
+   SIDEBAR GLASS: softer, readable (Boza, 17:27)
+   ========================================== */
+
+/* Search: back to the plain white field, no glass */
+.sidebar-search {
+    border: 1px solid #c9dcf5;
+    border-radius: 25px;
+    background: #fff;
+    color: #4b5563;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: inset 0 1px 2px rgb(20 50 110 / 10%);
+}
+
+.sidebar-search:hover {
+    border-color: #c9dcf5;
+    background: #f7faff;
+    color: #1f2937;
+}
+
+/* Business card: nearly opaque white glass so the text reads clearly */
+.business-container {
+    background: linear-gradient(160deg, #ffffff 0%, #f1f7ff 100%);
+    border-color: rgb(255 255 255 / 90%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow:
+        0 6px 18px rgb(8 30 90 / 22%),
+        inset 0 1px 0 #fff;
+}
+
+.business-container::before {
+    height: 34px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 70%) 0%, rgb(255 255 255 / 0%) 100%);
+}
+
+.business-name,
+.business-summary:hover .business-name {
+    color: #13213a;
+}
+
+.business-container.is-open .business-name {
+    color: #17459e;
+}
+
+.business-container.is-open .business-information {
+    border-top-color: #e3eaf3;
+}
+
+.business-info-group span {
+    color: #6b7280;
+}
+
+.business-info-group p {
+    color: #111827;
+    font-weight: 500;
+}
+
+.branch-information {
+    background-color: #f3f7fd;
+}
+
+/* Collapse button: gray glossy, same as the close button on Submit a request */
+.business-collapse {
+    border: 1.5px solid #b3bac4;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 15%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f4f6f8 0%, #e4e8ed 50%, #d5dae1 100%);
+    color: #4b5563;
+    box-shadow:
+        0 1px 3px rgb(30 40 55 / 20%),
+        inset 0 1px 1px rgb(255 255 255 / 70%);
+}
+
+.business-collapse:hover {
+    border-color: #9ea6b1;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 15%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #eceff3 0%, #dadfe5 50%, #cbd1d9 100%);
+    color: #1f2937;
+    box-shadow:
+        0 1px 3px rgb(30 40 55 / 24%),
+        inset 0 1px 1px rgb(255 255 255 / 70%);
+}
+
+/* Milder glass on the open section, chevrons and active link */
+.navigation-section:has(details[open]:not(.is-closing)) {
+    border-color: rgb(255 255 255 / 20%);
+    background-color: rgb(255 255 255 / 7%);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow:
+        0 3px 10px rgb(8 30 90 / 12%),
+        inset 0 1px 0 rgb(255 255 255 / 20%);
+}
+
+.navigation-section summary::before {
+    border-color: rgb(255 255 255 / 32%);
+    background: linear-gradient(180deg, rgb(255 255 255 / 20%) 0%, rgb(255 255 255 / 7%) 100%);
+    box-shadow:
+        0 1px 3px rgb(8 30 90 / 16%),
+        inset 0 1px 0 rgb(255 255 255 / 35%);
+}
+
+.nav-link.active,
+.nav-link.active:hover {
+    background: linear-gradient(180deg, rgb(255 255 255 / 20%) 0%, rgb(255 255 255 / 11%) 100%);
+    box-shadow:
+        0 2px 6px rgb(8 30 90 / 12%),
+        inset 0 1px 0 rgb(255 255 255 / 30%);
+}
+
+/* Business card: light liquid glass, readable text, gray location block (Boza, 17:31) */
+.business-container {
+    background: linear-gradient(160deg, rgb(255 255 255 / 84%) 0%, rgb(232 242 255 / 72%) 100%);
+    border-color: rgb(255 255 255 / 80%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    box-shadow:
+        0 8px 20px rgb(8 30 90 / 24%),
+        inset 0 1px 0 rgb(255 255 255 / 95%),
+        inset 0 -1px 0 rgb(255 255 255 / 30%);
+}
+
+.business-container::before {
+    height: 40px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 0%) 100%);
+}
+
+.business-container.is-open .business-information {
+    border-top-color: rgb(23 69 158 / 12%);
+}
+
+.branch-information {
+    border: 1px solid #e2e5ea;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #f6f7f9 0%, #eceff3 100%);
+    box-shadow: inset 0 1px 0 #fff;
+}
+
+
+/* ===== SIDEBAR SECTION ICONS (retail-macOS, top-level sections only) ===== */
+.sidebar .navigation-section summary .nav-section-icon {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 auto;
+    margin-right: 9px;
+    border-radius: 6px;
+    vertical-align: middle;
+}
+
+
+/* ===== SEARCH SUGGESTION ICONS (section icon before each suggestion) ===== */
+.search-result-action.has-icon {
+    justify-content: flex-start;
+    gap: 10px;
+}
+.search-result-action.has-icon .search-result-label {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.search-result-icon {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    border-radius: 5px;
+}

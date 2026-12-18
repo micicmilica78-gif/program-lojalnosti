@@ -1,0 +1,84 @@
+{% extends "modules/settings/account_settings/base.html" %}
+
+{% block account_settings_content %}
+<aside class="account-settings-notice" aria-label="Business settings prototype notice">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div>
+        <strong>Business details are existing demo placeholders.</strong>
+        <p>Saving here updates only this page preview. Other pages continue to use the app’s configured demo values, and changes reset on reload.</p>
+    </div>
+</aside>
+
+<form class="account-settings-form account-settings-panel" id="myBusinessForm">
+    <header class="account-settings-panel-header">
+        <div>
+            <span class="account-settings-eyebrow">Business profile</span>
+            <h2>My Business</h2>
+            <p>Review the business identity currently represented in the prototype.</p>
+        </div>
+        <span class="account-settings-status">Demo profile</span>
+    </header>
+
+    <div class="account-settings-form-section">
+        <h3>Business details</h3>
+        <div class="account-settings-form-grid">
+            <div class="account-settings-field">
+                <label for="businessName">Business name</label>
+                <input id="businessName" name="businessName" type="text" value="{{ business_name }}" required>
+            </div>
+            <div class="account-settings-field">
+                <label for="businessId">Business ID</label>
+                <input id="businessId" name="businessId" type="text" value="{{ business_id }}" readonly>
+                <span>Identifier is read-only in this prototype.</span>
+            </div>
+            <div class="account-settings-field">
+                <label for="businessType">Business type</label>
+                <input id="businessType" name="businessType" type="text" value="{{ business_type }}">
+            </div>
+            <div class="account-settings-field">
+                <label for="businessCountry">Country</label>
+                <input id="businessCountry" name="businessCountry" type="text" value="{{ country }}">
+            </div>
+            <div class="account-settings-field">
+                <label for="businessCurrency">Default currency</label>
+                <input id="businessCurrency" name="businessCurrency" type="text" value="{{ currency }}">
+                <span>Currency conversion is not configured.</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="account-settings-form-section account-branch-section">
+        <div class="account-settings-section-heading">
+            <div>
+                <h3>Primary branch</h3>
+                <p>Location values currently passed to the shared business card.</p>
+            </div>
+            <span class="account-settings-status">Current branch</span>
+        </div>
+        <div class="account-settings-form-grid">
+            <div class="account-settings-field">
+                <label for="branchName">Branch name</label>
+                <input id="branchName" name="branchName" type="text" value="{{ branch_name }}">
+            </div>
+            <div class="account-settings-field">
+                <label for="branchCity">City</label>
+                <input id="branchCity" name="branchCity" type="text" value="{{ branch_city }}">
+            </div>
+            <div class="account-settings-field account-settings-field-wide">
+                <label for="branchAddress">Address</label>
+                <input id="branchAddress" name="branchAddress" type="text" value="{{ branch_address }}">
+            </div>
+        </div>
+    </div>
+
+    <footer class="account-settings-form-footer">
+        <p class="account-settings-feedback" id="myBusinessFeedback" role="status" aria-live="polite" hidden></p>
+        <button type="submit" class="primary-button">Save preview</button>
+    </footer>
+</form>
+
+<section class="account-settings-panel account-settings-note-panel" aria-label="Business settings details">
+    <span class="account-settings-note-mark" aria-hidden="true">i</span>
+    <p>Branch management and additional locations can be configured separately under Store Management.</p>
+</section>
+{% endblock %}

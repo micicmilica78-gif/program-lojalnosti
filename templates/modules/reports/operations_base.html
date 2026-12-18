@@ -1,0 +1,28 @@
+{% extends 'modules/reports/layout.html' %}
+
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reports/reports_operations.css') }}">
+{% endblock %}
+
+{% block main_attributes %}class="main-content payments-page reports-page operations-report-page" data-operations-report="{{ report_page }}"{% endblock %}
+
+{% block section_title %}Operations{% endblock %}
+
+{% block page_content %}
+    {% block operations_report_content %}{% endblock %}
+{% endblock %}
+
+{% block page_data %}
+<script>
+    window.OPERATIONS_REPORT_DATA = {
+        transactions: {{ transactions | tojson }},
+        pointEvents: {{ point_events | tojson }},
+        members: {{ customers | tojson }},
+        products: {{ products | tojson }}
+    };
+</script>
+{% endblock %}
+
+{% block report_scripts %}
+<script src="{{ url_for('static', filename='js/reports/reports_operations.js') }}"></script>
+{% endblock %}

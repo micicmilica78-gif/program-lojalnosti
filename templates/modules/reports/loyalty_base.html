@@ -1,0 +1,30 @@
+{% extends 'modules/reports/layout.html' %}
+
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reports/reports_loyalty.css') }}">
+{% endblock %}
+
+{% block main_attributes %}class="main-content payments-page reports-page loyalty-report-page" data-loyalty-report="{{ report_page }}"{% endblock %}
+
+{% block section_title %}Loyalty Analytics{% endblock %}
+
+{% block page_content %}
+    {% block loyalty_content %}{% endblock %}
+{% endblock %}
+
+{% block page_data %}
+<script>
+    window.LOYALTY_REPORT_DATA = {
+        members: {{ customers | tojson }},
+        pointEvents: {{ point_events | tojson }},
+        realized: {{ demo.orders|map(attribute='units')|sum(start=[])|selectattr('state','equalto','Delivered')|map(attribute='id')|list|tojson }},
+        rewardCatalog: {{ reward_catalog | tojson }},
+        membershipLevels: {{ membership_levels | tojson }},
+        pointValueRsd: {{ loyalty_rules.point_value_rsd | tojson }}
+    };
+</script>
+{% endblock %}
+
+{% block report_scripts %}
+<script src="{{ url_for('static', filename='js/reports/reports_loyalty.js') }}"></script>
+{% endblock %}

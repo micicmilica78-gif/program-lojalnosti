@@ -1,0 +1,89 @@
+{% extends "modules/staff/base.html" %}
+
+{% block staff_content %}
+<section class="staff-statistics" aria-label="Team member summary">
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Team members</span>
+        <strong class="staff-stat-value" id="staffMemberCount">0</strong>
+        <span class="staff-stat-caption">Illustrative demo profiles</span>
+    </article>
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Active</span>
+        <strong class="staff-stat-value" id="staffActiveCount">0</strong>
+        <span class="staff-stat-caption">Current demo status</span>
+    </article>
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Invited</span>
+        <strong class="staff-stat-value" id="staffInvitedCount">0</strong>
+        <span class="staff-stat-caption">Invitation status only</span>
+    </article>
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Roles in use</span>
+        <strong class="staff-stat-value" id="staffRoleCount">0</strong>
+        <span class="staff-stat-caption">Assigned across the demo team</span>
+    </article>
+</section>
+
+<aside class="staff-notice" aria-label="Prototype notice">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div>
+        <strong>Team profiles are illustrative prototype records.</strong>
+        <p>Invitations are not sent, account access is not provisioned, and edits are not saved. Replace these examples with approved staff data when the connected workflow is defined.</p>
+    </div>
+</aside>
+
+<section class="staff-panel" aria-labelledby="teamMembersTitle">
+    <header class="staff-panel-header">
+        <div>
+            <h2 id="teamMembersTitle">Team Members</h2>
+            <p>Review team status, role, and current store assignment.</p>
+        </div>
+        <span class="transaction-result-count" id="staffMemberResultCount" aria-live="polite">0 members</span>
+    </header>
+
+    <div class="staff-toolbar">
+        <label class="transaction-search staff-search">
+            <span class="visually-hidden">Search team members</span>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input type="search" id="staffMemberSearch" placeholder="Search by name, email, or ID..." autocomplete="off">
+        </label>
+        <div class="staff-filter-group">
+            <label class="visually-hidden" for="staffRoleFilter">Filter by role</label>
+            <select id="staffRoleFilter">
+                <option value="">All roles</option>
+                {% for role in staff_roles %}<option value="{{ role.name }}">{{ role.name }}</option>{% endfor %}
+            </select>
+            <label class="visually-hidden" for="staffStatusFilter">Filter by status</label>
+            <select id="staffStatusFilter">
+                <option value="">All statuses</option>
+                <option>Active</option>
+                <option>Invited</option>
+                <option>Inactive</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="staff-table-wrapper">
+        <table class="staff-table" id="staffMembersTable">
+            <caption class="visually-hidden">Illustrative team member profiles and assignments</caption>
+            <thead><tr>
+                <th scope="col">Team member</th>
+                <th scope="col">Role</th>
+                <th scope="col">Store</th>
+                <th scope="col">Status</th>
+                <th scope="col">Member ID</th>
+            </tr></thead>
+            <tbody id="staffMembersTableBody"></tbody>
+        </table>
+        <div class="staff-empty-state" id="staffMembersEmptyState" hidden>
+            <h3>No team members found</h3>
+            <p>Try changing your search or filters.</p>
+            <button type="button" class="secondary-button" id="clearStaffFilters">Clear filters</button>
+        </div>
+    </div>
+</section>
+
+<p class="staff-footnote">All listed identities and statuses are demo data held in page memory.</p>
+{% endblock %}

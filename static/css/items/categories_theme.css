@@ -1,0 +1,632 @@
+/* ==========================================
+   CATEGORIES THEME: identical to the Item Library page
+   Visual overrides only. Layout, elements and behaviour are unchanged.
+   ========================================== */
+
+main.categories-page {
+    background:
+        radial-gradient(38% 30% at 12% 18%, rgb(120 175 255 / 28%) 0%, rgb(120 175 255 / 0%) 100%),
+        radial-gradient(34% 28% at 88% 30%, rgb(170 150 255 / 18%) 0%, rgb(170 150 255 / 0%) 100%),
+        radial-gradient(40% 32% at 55% 78%, rgb(110 200 255 / 22%) 0%, rgb(110 200 255 / 0%) 100%),
+        radial-gradient(60% 40% at 95% 0%, rgb(255 255 255 / 80%) 0%, rgb(255 255 255 / 0%) 70%),
+        linear-gradient(160deg, #f3f9fe 0%, #ebf2fa 45%, #e2eef8 100%);
+    background-attachment: fixed;
+    color: #14181f;
+}
+
+/* Header */
+main.categories-page .page-header h1 {
+    color: #0b1220;
+    font-weight: 700;
+}
+
+main.categories-page .page-description {
+    color: #2d3236;
+}
+
+main.categories-page .breadcrumb,
+main.categories-page .breadcrumb a {
+    color: #4b5563;
+}
+
+/* Liquid glass: statistic cards and the categories section */
+main.categories-page .category-stat-card,
+main.categories-page .categories-section {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid rgb(255 255 255 / 70%);
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgb(255 255 255 / 58%) 0%, rgb(255 255 255 / 34%) 100%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+    box-shadow:
+        0 10px 30px rgb(30 70 140 / 10%),
+        0 1px 2px rgb(30 70 140 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 85%),
+        inset 0 -1px 0 rgb(255 255 255 / 30%),
+        inset 1px 0 0 rgb(255 255 255 / 35%);
+}
+
+main.categories-page .category-stat-card {
+    overflow: hidden;
+}
+
+main.categories-page .categories-section {
+    box-sizing: border-box;
+    padding: 24px 22px 22px;
+    overflow: visible;
+}
+
+main.categories-page .category-stat-card::before,
+main.categories-page .categories-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 0%) 38%),
+        radial-gradient(120% 60% at 0% 0%, rgb(255 255 255 / 45%) 0%, rgb(255 255 255 / 0%) 55%);
+    pointer-events: none;
+}
+
+main.categories-page .category-stat-card:hover {
+    border-color: rgb(255 255 255 / 90%);
+    box-shadow:
+        0 14px 34px rgb(30 70 140 / 14%),
+        0 1px 2px rgb(30 70 140 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 95%),
+        inset 0 -1px 0 rgb(255 255 255 / 35%),
+        inset 1px 0 0 rgb(255 255 255 / 40%);
+}
+
+main.categories-page .category-stat-card .stat-label {
+    color: #111827;
+    font-size: 13px;
+}
+
+main.categories-page .category-stat-card .stat-value {
+    color: #050c12;
+    font-weight: 700;
+}
+
+/* Section heading */
+main.categories-page .categories-section-heading h2 {
+    color: #0b1220;
+    font-weight: 700;
+}
+
+main.categories-page .categories-section-heading p,
+main.categories-page .categories-section-heading .table-count {
+    color: #4b5563;
+}
+
+/* Search: glass field like the product search */
+main.categories-page .categories-search {
+    border: 1px solid rgb(255 255 255 / 90%);
+    border-radius: 10px;
+    background: rgb(255 255 255 / 75%);
+    box-shadow:
+        0 2px 8px rgb(30 70 140 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 90%);
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+main.categories-page .categories-search:focus-within {
+    border-color: #2f7fe0;
+    box-shadow: 0 0 0 3px rgb(47 127 224 / 16%);
+}
+
+main.categories-page .categories-search svg {
+    color: #6b7280;
+}
+
+main.categories-page .categories-search input {
+    color: #111827;
+}
+
+/* Filter dropdowns (glass_select.js) keep the toolbar spacing */
+main.categories-page .toolbar-controls .glass-select {
+    min-width: 150px;
+}
+
+/* View toggle: glass track with glossy buttons */
+main.categories-page .view-toggle {
+    border: 1px solid rgb(255 255 255 / 90%);
+    border-radius: 10px;
+    background: rgb(255 255 255 / 75%);
+    box-shadow:
+        0 2px 8px rgb(30 70 140 / 8%),
+        inset 0 1px 0 rgb(255 255 255 / 90%);
+}
+
+main.categories-page .view-toggle-button {
+    border: 1.5px solid transparent;
+    border-radius: 7px;
+    color: #6b7280;
+}
+
+main.categories-page .view-toggle-button:hover {
+    color: #111827;
+}
+
+main.categories-page .view-toggle-button.active {
+    border-color: #b3bac4;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 15%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f4f6f8 0%, #e4e8ed 50%, #d5dae1 100%);
+    color: #111827;
+    box-shadow:
+        0 1px 3px rgb(30 40 55 / 18%),
+        inset 0 1px 1px rgb(255 255 255 / 70%);
+}
+
+/* Category cards: white panels inside the glass, like the product table */
+main.categories-page .category-card {
+    border: 1px solid rgb(255 255 255 / 85%);
+    border-radius: 12px;
+    background: rgb(255 255 255 / 78%);
+    box-shadow: 0 1px 3px rgb(30 70 140 / 6%);
+}
+
+main.categories-page .category-card:hover {
+    border-color: #fff;
+    background: rgb(255 255 255 / 92%);
+    box-shadow: 0 10px 26px rgb(30 70 140 / 12%);
+}
+
+main.categories-page .category-card-icon {
+    background: #f3f7fc;
+    box-shadow: inset 0 0 0 1px #e3eaf3;
+}
+
+main.categories-page .category-card h3 {
+    color: #0b1220;
+}
+
+main.categories-page .category-card-description {
+    color: #4b5563;
+}
+
+main.categories-page .category-card-bottom {
+    border-top-color: #edf2f8;
+}
+
+main.categories-page .category-product-count {
+    color: #4b5563;
+}
+
+main.categories-page .category-product-count strong {
+    color: #111827;
+}
+
+main.categories-page .category-menu-button {
+    border: 1.5px solid transparent;
+    border-radius: 50%;
+    color: #4b5563;
+}
+
+main.categories-page .category-menu-button:hover {
+    border-color: #b3bac4;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 15%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f4f6f8 0%, #e4e8ed 50%, #d5dae1 100%);
+    color: #111827;
+    box-shadow:
+        0 1px 3px rgb(30 40 55 / 18%),
+        inset 0 1px 1px rgb(255 255 255 / 70%);
+}
+
+main.categories-page .category-action-menu {
+    border: 1px solid #e3eaf3;
+    border-radius: 10px;
+    box-shadow: 0 12px 28px rgb(30 70 140 / 14%);
+}
+
+main.categories-page .categories-grid.list-view {
+    border-color: rgb(255 255 255 / 85%);
+    border-radius: 12px;
+}
+
+main.categories-page .categories-grid.list-view .category-card {
+    border-radius: 0;
+    border-color: transparent transparent #edf2f8;
+}
+
+main.categories-page .categories-grid.list-view .category-card:hover {
+    background: #f5f9ff;
+}
+
+main.categories-page .empty-icon {
+    background: #f3f7fc;
+    color: #4b5563;
+}
+
+main.categories-page .categories-empty-state h3 {
+    color: #0b1220;
+}
+
+main.categories-page .categories-empty-state p {
+    color: #4b5563;
+}
+
+/* Glossy green create buttons (same as Add Item) */
+main.categories-page .primary-button {
+    border: 1.5px solid #1d6a08;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #4fb526 0%, #2e8f12 50%, #3a9f1a 100%);
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-shadow: 0 1px 1px rgb(10 50 0 / 45%);
+    box-shadow:
+        0 1px 3px rgb(10 60 5 / 30%),
+        inset 0 1px 1px rgb(255 255 255 / 40%);
+}
+
+main.categories-page .primary-button:hover {
+    border-color: #175a06;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #46a821 0%, #27820e 50%, #339216 100%);
+}
+
+/* ==========================================
+   CATEGORY DIALOGS = sidebar search window (look + open/close animation)
+   ========================================== */
+
+:is(#categoryModal, #categoryDetailsModal).category-modal-overlay {
+    background: rgb(25 29 35 / 42%);
+    -webkit-backdrop-filter: blur(1.5px);
+    backdrop-filter: blur(1.5px);
+    opacity: 0;
+    transition:
+        opacity 0.2s ease,
+        display 0.24s allow-discrete;
+}
+
+:is(#categoryModal, #categoryDetailsModal).category-modal-overlay.open {
+    opacity: 1;
+}
+
+@starting-style {
+    :is(#categoryModal, #categoryDetailsModal).category-modal-overlay.open {
+        opacity: 0;
+    }
+}
+
+:is(#categoryModal, #categoryDetailsModal) .category-modal {
+    max-width: 760px;
+    padding: 32px 36px;
+    border: 1px solid #e6e8eb;
+    border-radius: 20px;
+    background: #fff;
+    color: #222;
+    box-shadow: 0 20px 60px rgb(22 29 38 / 24%);
+    animation: none;
+    opacity: 0;
+    transform: translateY(-10px) scale(0.99);
+    transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:is(#categoryModal, #categoryDetailsModal).open .category-modal {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+@starting-style {
+    :is(#categoryModal, #categoryDetailsModal).open .category-modal {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.99);
+    }
+}
+
+:is(#categoryModal, #categoryDetailsModal) .category-modal-header {
+    align-items: center;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+    background-image: linear-gradient(90deg, rgb(200 204 210 / 0%) 0%, #d3d7dc 15%, #d3d7dc 80%, rgb(200 204 210 / 0%) 100%);
+    background-size: 100% 1px;
+    background-position: bottom;
+    background-repeat: no-repeat;
+}
+
+#categoryDetailsModal .category-modal-header {
+    align-items: flex-start;
+}
+
+:is(#categoryModal, #categoryDetailsModal) .category-modal-header h2 {
+    color: #111;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+:is(#categoryModal, #categoryDetailsModal) .category-modal-header p {
+    color: #555;
+    font-size: 13.5px;
+}
+
+:is(#categoryModal, #categoryDetailsModal) .category-modal-footer {
+    margin-top: 30px;
+    padding-top: 22px;
+    border-top: 0;
+    background-image: linear-gradient(90deg, rgb(200 204 210 / 0%) 0%, #d3d7dc 15%, #d3d7dc 80%, rgb(200 204 210 / 0%) 100%);
+    background-size: 100% 1px;
+    background-repeat: no-repeat;
+}
+
+:is(#categoryModal, #categoryDetailsModal) .category-modal-footer button {
+    font-size: 14px;
+}
+
+/* Red glossy close button with a centered X */
+:is(#categoryModal, #categoryDetailsModal) .modal-close-button {
+    position: relative;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1.5px solid #b32a30;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f2787c 0%, #e5585d 50%, #d6464c 100%);
+    color: #fff;
+    font-size: 0;
+    line-height: 0;
+    box-shadow:
+        0 1px 3px rgb(60 10 15 / 28%),
+        inset 0 1px 1px rgb(255 255 255 / 40%);
+}
+
+:is(#categoryModal, #categoryDetailsModal) .modal-close-button:hover {
+    border-color: #9e2228;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #ec6a6f 0%, #dc4d53 50%, #c93d43 100%);
+}
+
+:is(#categoryModal, #categoryDetailsModal) .modal-close-button::before,
+:is(#categoryModal, #categoryDetailsModal) .modal-close-button::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 13px;
+    height: 2px;
+    margin: -1px 0 0 -6.5px;
+    border-radius: 1px;
+    background: #fff;
+    transform: rotate(45deg);
+}
+
+:is(#categoryModal, #categoryDetailsModal) .modal-close-button::after {
+    transform: rotate(-45deg);
+}
+
+/* Dialog buttons: glossy black primary, gray secondary (as in Add Item) */
+:is(#categoryModal, #categoryDetailsModal) .primary-button {
+    border: 1.5px solid #1c66c4;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #4ea0f6 0%, #3190ef 50%, #267ddf 100%);
+    color: #fff;
+    box-shadow:
+        0 1px 3px rgb(15 50 110 / 28%),
+        inset 0 1px 1px rgb(255 255 255 / 40%);
+}
+
+:is(#categoryModal, #categoryDetailsModal) .primary-button:hover {
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 24%) 0%, rgb(255 255 255 / 6%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #4196f0 0%, #2685e6 50%, #1d72d3 100%);
+}
+
+:is(#categoryModal, #categoryDetailsModal) .secondary-button {
+    border: 1.5px solid #b3bac4;
+    background:
+        linear-gradient(180deg, rgb(255 255 255 / 55%) 0%, rgb(255 255 255 / 15%) 48%, rgb(255 255 255 / 0%) 52%),
+        linear-gradient(180deg, #f4f6f8 0%, #e4e8ed 50%, #d5dae1 100%);
+    color: #374151;
+    box-shadow:
+        0 1px 3px rgb(30 40 55 / 18%),
+        inset 0 1px 1px rgb(255 255 255 / 70%);
+}
+
+:is(#categoryModal, #categoryDetailsModal) .secondary-button:hover {
+    border-color: #9ea6b1;
+    color: #111827;
+}
+
+/* Form fields */
+#categoryModal .form-field label {
+    color: #222;
+    font-size: 13px;
+}
+
+#categoryModal .form-field input,
+#categoryModal .form-field textarea,
+#categoryModal .glass-select-button {
+    border: 1px solid #e1e4e8;
+    border-radius: 10px;
+    background: #fff;
+    color: #111827;
+    font-size: 14px;
+    box-shadow: none;
+}
+
+#categoryModal .form-field input,
+#categoryModal .glass-select-button {
+    height: 44px;
+    padding-left: 14px;
+}
+
+#categoryModal .form-field textarea {
+    padding: 12px 14px;
+}
+
+#categoryModal .form-field input::placeholder,
+#categoryModal .form-field textarea::placeholder {
+    color: #9ca3af;
+}
+
+#categoryModal .form-field input:focus,
+#categoryModal .form-field textarea:focus,
+#categoryModal .glass-select-button:focus-visible,
+#categoryModal .glass-select.is-open .glass-select-button {
+    border-color: #2f7fe0;
+    box-shadow: 0 0 0 3px rgb(47 127 224 / 16%);
+}
+
+#categoryModal .glass-select {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+}
+
+#categoryModal .glass-select-button {
+    font-weight: 400;
+}
+
+#categoryModal .glass-select-option {
+    font-size: 14px;
+}
+
+#categoryModal .glass-select-list {
+    max-height: 220px;
+    background: linear-gradient(135deg, rgb(255 255 255 / 97%) 0%, rgb(248 251 255 / 94%) 100%);
+}
+
+#categoryModal .glass-select.open-up .glass-select-list {
+    top: auto;
+    bottom: calc(100% + 6px);
+    transform: translateY(6px) scale(0.98);
+    transform-origin: bottom center;
+}
+
+#categoryModal .glass-select.open-up.is-open .glass-select-list {
+    transform: translateY(0) scale(1);
+}
+
+/* Empty required name: red border that fades, short shake, no browser bubble */
+#categoryModal .field-flash {
+    animation: category-field-flash 1.8s ease-out;
+}
+
+#categoryModal .field-shake {
+    animation: category-field-shake 0.4s ease;
+}
+
+@keyframes category-field-flash {
+    0%, 25% {
+        border-color: #e5484d;
+        box-shadow: 0 0 0 3px rgb(229 72 77 / 14%);
+    }
+}
+
+@keyframes category-field-shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+}
+
+/* Details dialog */
+#categoryDetailsModal .details-category-icon {
+    background: #f3f7fc;
+    box-shadow: inset 0 0 0 1px #e3eaf3;
+}
+
+#categoryDetailsModal .details-meta > div {
+    border: 1px solid #e2e5ea;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #f6f7f9 0%, #eceff3 100%);
+    box-shadow: inset 0 1px 0 #fff;
+}
+
+#categoryDetailsModal .details-meta span {
+    color: #6b7280;
+    font-size: 12px;
+}
+
+#categoryDetailsModal .details-meta strong {
+    color: #111;
+    font-size: 15px;
+}
+
+#categoryDetailsModal .details-products-heading h3 {
+    color: #111;
+    font-size: 15px;
+}
+
+#categoryDetailsModal .details-product-row {
+    border: 1px solid #e1e4e8;
+    border-radius: 10px;
+    background: #fff;
+}
+
+#categoryDetailsModal .details-product-row:hover {
+    background: #f5f9ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(#categoryModal, #categoryDetailsModal).category-modal-overlay,
+    :is(#categoryModal, #categoryDetailsModal) .category-modal {
+        transition: none;
+    }
+
+    #categoryModal .field-shake {
+        animation: none;
+    }
+}
+
+@media (max-width: 640px) {
+    :is(#categoryModal, #categoryDetailsModal) .category-modal {
+        padding: 24px 20px;
+    }
+}
+
+/* Grid <-> list switch animation (static/js/items/category_view_switch.js) */
+::view-transition-group(*) {
+    animation-duration: 0.42s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+}
+
+main.categories-page .categories-grid.view-swap .category-card {
+    animation: category-view-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+main.categories-page .categories-grid.view-swap .category-card:nth-child(2) { animation-delay: 0.03s; }
+main.categories-page .categories-grid.view-swap .category-card:nth-child(3) { animation-delay: 0.06s; }
+main.categories-page .categories-grid.view-swap .category-card:nth-child(4) { animation-delay: 0.09s; }
+main.categories-page .categories-grid.view-swap .category-card:nth-child(5) { animation-delay: 0.12s; }
+main.categories-page .categories-grid.view-swap .category-card:nth-child(n+6) { animation-delay: 0.15s; }
+
+@keyframes category-view-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+}
+
+
+/* ===== CATEGORY ICON IMAGES (electronics-minimal) ===== */
+main.categories-page .category-card-icon:has(.category-icon-image),
+#categoryDetailsModal .details-category-icon:has(.category-icon-image) {
+    padding: 4px;
+    overflow: hidden;
+}
+
+.category-icon-image {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+}

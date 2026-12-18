@@ -1,0 +1,34 @@
+{% extends 'modules/settings/layout.html' %}
+
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/settings/integrations.css') }}">
+{% endblock %}
+
+{% block main_attributes %}class="main-content payments-page account-settings-page integration-settings-page"
+          data-integration-page="{{ page_key }}"{% endblock %}
+
+{% block section_title %}Integrations{% endblock %}
+
+{% block badge %}Prototype configuration{% endblock %}
+
+{% block content_class %}integration-settings-content{% endblock %}
+
+{% block page_content %}
+    {% block integration_content %}{% endblock %}
+{% endblock %}
+
+{% block page_data %}
+<script>
+    window.INTEGRATION_DATA = {
+        pos: {{ pos_integrations|tojson }},
+        ecommerce: {{ ecommerce_integrations|tojson }},
+        apiConnections: {{ api_connections|tojson }},
+        locations: {{ integration_locations|tojson }}
+    };
+</script>
+{% endblock %}
+
+{% block settings_script %}
+<script src="{{ url_for('static', filename='js/core/utils.js') }}"></script>
+<script src="{{ url_for('static', filename='js/settings/integrations.js') }}"></script>
+{% endblock %}

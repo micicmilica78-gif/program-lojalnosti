@@ -1,706 +1,1144 @@
+"""Flask entry point, module navigation and page-specific views."""
 
-from flask import Flask, render_template, request, redirect, url_for, session
+from functools import wraps
+import os
+import secrets
+
+from account_auth import install_auth, login_view
+
+from flask import Flask, redirect, render_template, request, session, url_for
+
+from demo_fixtures import (
+    BUSINESS_DATA,
+    DEMO_API_CONNECTIONS,
+    DEMO_BRANDS,
+    DEMO_CATEGORIES,
+    DEMO_CHANNEL_LISTINGS,
+    DEMO_CUSTOM_ATTRIBUTES,
+    DEMO_DEVICE_CODES,
+    DEMO_DEVICES,
+    DEMO_ECOMMERCE_INTEGRATIONS,
+    DEMO_IMAGE_LIBRARY,
+    DEMO_INVENTORY_SETTINGS,
+    DEMO_KIOSKS,
+    DEMO_MODIFIERS,
+    DEMO_POS_INTEGRATIONS,
+    DEMO_PRICE_LISTS,
+    DEMO_PRINTER_PROFILES,
+    DEMO_PRODUCTS,
+    DEMO_STAFF_ACTIVITY,
+    DEMO_STAFF_AVAILABILITY,
+    DEMO_STAFF_MEMBERS,
+    DEMO_STAFF_PERMISSION_MATRIX,
+    DEMO_STAFF_ROLES,
+    DEMO_STAFF_SCHEDULE,
+    DEMO_STAFF_TIME_OFF,
+    DEMO_STAFF_TIMECARDS,
+    DEMO_STORE_LOCATIONS,
+    DEMO_UNITS,
+    DEMO_VARIANTS,
+    create_demo,
+)
+from demo_fixtures import DEMO_DISCOUNTS as DEMO_DISCOUNTS
+from demo_fixtures import DEMO_TRANSACTIONS as DEMO_TRANSACTIONS
+from workspace import current, discard_workspace, install
+from workspace import spaces as spaces
 
 app = Flask(__name__)
-app.secret_key = 'my_secret_key'
+app.add_url_rule(
+    "/favicon.ico", endpoint="static", defaults={"filename": "favicon.ico"}
+)
+app.secret_key = os.environ.get("LOYALTY_SESSION_SECRET") or secrets.token_hex(32)
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
 
 
-# ==========================================
-# MODULES
-# ==========================================
+def login_required(view):
+    """Send visitors who are not signed in back to the login page."""
+
+    @wraps(view)
+    def wrapper(*args, **kwargs):
+        if "username" not in session:
+            return redirect(url_for("login"))
+        return view(*args, **kwargs)
+
+    return wrapper
+
+
+# Modules
 
 MODULES = {
-    'items': {
-        'name': 'Items',
-        'categories': {
-            'Product Catalog': [
-                'Item Library', 'Categories', 'Brands',
-                'Product Variants', 'Units'
-            ],
-            'Product Customization': ['Modifiers', 'Custom Attributes'],
-            'Inventory Management': ['Inventory'],
-            'Pricing & Channels': [
-                'Price Lists', 'Discounts', 'Channel Listings', 'Image Library'
-            ]
-        }
+    "items": {
+        "name": "Items",
+        "categories": {
+            "Product Catalog": ["Item Library", "Categories"],
+            "Inventory Management": ["Inventory", "Stock Reservations"],
+            "Pricing & Promotions": ["Discounts", "Promotions", "Early Access"],
+        },
     },
-    'reports': {
-        'name': 'Reports',
-        'categories': {
-            'Sales Analytics': [
-                'Sales Summary', 'Sales Trends', 'Item Sales',
-                'Category Sales', 'Discount Performance'
+    "reports": {
+        "name": "Reports",
+        "categories": {
+            "Sales Analytics": [
+                "Sales Summary",
+                "Sales Trends",
+                "Item Sales",
+                "Category Sales",
+                "Discount Performance",
             ],
-            'Loyalty Analytics': [
-                'Loyalty Overview', 'Points Issued', 'Points Redeemed',
-                'Outstanding Points', 'Reward Redemption'
+            "Program Overview": [
+                "Dashboard",
+                "Budgets & Profitability",
+                "Campaigns & Reviews",
             ],
-            'Customer Analytics': [
-                'Customer Acquisition', 'Customer Activity',
-                'Customer Retention', 'Repeat Purchase Rate',
-                'Membership Growth', 'Membership Distribution'
+            "Loyalty Analytics": [
+                "Loyalty Overview",
+                "Points Issued",
+                "Points Redeemed",
+                "Outstanding Points",
+                "Reward Redemption",
             ],
-            'Financial Reports': ['Transactions', 'Refunds', 'Reconciliation'],
-            'Operations & Custom Reports': [
-                'Activity Log', 'Custom Reports', 'Reporting Timeframes'
-            ]
-        }
+            "Customer Analytics": [
+                "Customer Acquisition",
+                "Customer Activity",
+                "Customer Retention",
+                "Repeat Purchase Rate",
+                "Membership Growth",
+                "Membership Distribution",
+            ],
+            "Financial Reports": ["Transactions", "Refunds", "Reconciliation"],
+            "Operations": ["Audit Log", "Custom Reports", "Reporting Timeframes"],
+        },
     },
-    'payments': {
-        'name': 'Payment and Invoices',
-        'categories': {
-            'Transactions': ['All Transactions', 'Transaction Details', 'Refunds', 'Voids'],
-            'Orders': [
-                'Overview', 'All Orders', 'Shipments',
-                'Order Partners', 'Fulfillment Settings'
+    "payments": {
+        "name": "Payments",
+        "categories": {
+            "Transactions": [
+                "All Transactions",
+                "Transaction Details",
+                "Refunds",
+                "Voids",
             ],
-            'Payments & Invoices': ['Invoices', 'Payment Methods', 'Disputes']
-        }
-    },
-    'staff': {
-        'name': 'Staff',
-        'categories': {
-            'Team Management': ['Team Members', 'Roles & Permissions', 'Store Assignments'],
-            'Scheduling': ['Schedule', 'Availability', 'Time Off'],
-            'Time Tracking': ['Workday', 'Timecards', 'Staff Activity']
-        }
-    },
-    'customers': {
-        'name': 'Customers',
-        'categories': {
-            'Customer Directory': ['Customer Directory', 'Customer Profiles', 'Customer Groups'],
-            'Memberships': ['Memberships', 'Membership Levels'],
-            'Points & Rewards': ['Points & Rewards'],
-            'Customer Activity': ['Customer Activity', 'Feedback', 'QR Codes']
-        }
-    },
-    'settings': {
-        'name': 'Settings',
-        'categories': {
-            'Account Settings': [
-                'Personal Information', 'My Business', 'Notifications', 'Security'
+            "Checkout": ["POS Checkout", "Online Cart", "Payment Incidents"],
+            "Orders": [
+                "All Orders",
+                "Shipments",
+                "Order Partners",
+                "Fulfillment Settings",
             ],
-            'Loyalty Program Settings': [
-                'Points Rules', 'Redemption Rules', 'Membership Levels',
-                'Points Expiration', 'Membership Registration'
+        },
+    },
+    "staff": {
+        "name": "Staff",
+        "categories": {
+            "Team Management": [
+                "Team Members",
+                "Roles & Permissions",
+                "Store Assignments",
             ],
-            'Store Management': ['Store Locations', 'Store Information', 'Sales Channels'],
-            'Device Management': ['Devices', 'Device Codes', 'Printer Profiles', 'Kiosk'],
-            'Integrations': ['POS Integration', 'E-commerce Integration', 'API & Connections']
-        }
-    }
+            "Activity": ["Staff Activity"],
+        },
+    },
+    "customers": {
+        "name": "Customers",
+        "categories": {
+            "Members": [
+                "Customer Directory",
+                "Customer Profiles",
+                "Customer Groups",
+                "Member Registration",
+                "Member Requests",
+                "Student Verification",
+            ],
+            "Points & Rewards": ["Points Management", "Reward Catalog"],
+            "Engagement": ["Customer Activity", "Reviews", "Notifications & Consents"],
+            "Member view": ["Member Portal"],
+        },
+    },
+    "settings": {
+        "name": "Settings",
+        "categories": {
+            "Account Settings": [
+                "Personal Information",
+                "My Business",
+                "Notifications",
+                "Security",
+            ],
+            "Loyalty Program Settings": [
+                "Points Rules",
+                "Redemption Rules",
+                "Membership Levels",
+                "Membership Registration",
+            ],
+            "Store Management": [
+                "Store Locations",
+                "Store Information",
+                "Sales Channels",
+            ],
+            "Integrations": [
+                "POS Integration",
+                "E-commerce Integration",
+                "API & Connections",
+            ],
+        },
+    },
 }
 
-
-# ==========================================
-# BUSINESS INFORMATION
-# ==========================================
-
-BUSINESS_DATA = {
-    'business_name': 'Business name',
-    'business_id': 'BUS-001',
-    'business_type': 'Electronics Retail',
-    'country': 'Serbia',
-    'currency': 'RSD',
-    'branch_name': 'Main Branch',
-    'branch_city': 'Belgrade',
-    'branch_address': 'Branch address'
+# Page-specific routes. Shared program views are registered by workspace.install.
+PAGE_LINKS = {
+    ("items", "Item Library"): "item_library",
+    ("items", "Categories"): "categories_page",
+    ("items", "Inventory"): "inventory_page",
+    ("items", "Discounts"): "discounts_page",
+    ("staff", "Team Members"): "team_members_page",
+    ("staff", "Roles & Permissions"): "roles_permissions_page",
+    ("staff", "Store Assignments"): "store_assignments_page",
+    ("staff", "Staff Activity"): "staff_activity_page",
+    ("settings", "Personal Information"): "personal_information_page",
+    ("settings", "My Business"): "my_business_page",
+    ("settings", "Notifications"): "notifications_settings_page",
+    ("settings", "Security"): "security_settings_page",
+    ("settings", "Store Locations"): "store_locations_settings_page",
+    ("settings", "Store Information"): "store_information_page",
+    ("settings", "Sales Channels"): "sales_channels_settings_page",
+    ("settings", "POS Integration"): "pos_integration_settings_page",
+    ("settings", "E-commerce Integration"): "ecommerce_integration_settings_page",
+    ("settings", "API & Connections"): "api_connections_settings_page",
+    ("payments", "All Transactions"): "all_transactions_page",
+    ("reports", "Sales Summary"): "sales_summary_page",
+    ("reports", "Sales Trends"): "sales_trends_page",
+    ("reports", "Item Sales"): "item_sales_page",
+    ("reports", "Category Sales"): "category_sales_page",
+    ("reports", "Discount Performance"): "discount_performance_page",
+    ("reports", "Loyalty Overview"): "loyalty_overview_page",
+    ("reports", "Points Issued"): "points_issued_page",
+    ("reports", "Points Redeemed"): "points_redeemed_page",
+    ("reports", "Outstanding Points"): "outstanding_points_page",
+    ("reports", "Reward Redemption"): "reward_redemption_page",
+    ("reports", "Customer Acquisition"): "customer_acquisition_report_page",
+    ("reports", "Customer Activity"): "customer_activity_report_page",
+    ("reports", "Customer Retention"): "customer_retention_report_page",
+    ("reports", "Repeat Purchase Rate"): "repeat_purchase_rate_report_page",
+    ("reports", "Membership Growth"): "membership_growth_report_page",
+    ("reports", "Membership Distribution"): "membership_distribution_report_page",
+    ("reports", "Transactions"): "financial_transactions_report_page",
+    ("reports", "Refunds"): "financial_refunds_report_page",
+    ("reports", "Reconciliation"): "financial_reconciliation_report_page",
+    ("reports", "Custom Reports"): "custom_reports_page",
+    ("reports", "Reporting Timeframes"): "reporting_timeframes_page",
+    ("payments", "Transaction Details"): "transaction_details_page",
 }
 
-
-# ==========================================
-# DEMO PRODUCTS
-# ==========================================
-
-DEMO_PRODUCTS = [
-    {'id': 1, 'name': 'iPhone 16 Pro', 'sku': 'APP-IP16P-256', 'brand': 'Apple',
-     'category': 'Smartphones', 'price': 145000, 'stock': 12,
-     'status': 'Active', 'unit_id': 'UNIT-001'},
-    {'id': 2, 'name': 'Galaxy S25 Ultra', 'sku': 'SAM-S25U-256', 'brand': 'Samsung',
-     'category': 'Smartphones', 'price': 159000, 'stock': 8,
-     'status': 'Active', 'unit_id': 'UNIT-001'},
-    {'id': 3, 'name': 'MacBook Air M4', 'sku': 'APP-MBA-M4', 'brand': 'Apple',
-     'category': 'Laptops & Computers', 'price': 145000, 'stock': 5,
-     'status': 'Active', 'unit_id': 'UNIT-001'},
-    {'id': 4, 'name': 'Sony WH-1000XM5', 'sku': 'SON-WH1000XM5', 'brand': 'Sony',
-     'category': 'Audio & Headphones', 'price': 42000, 'stock': 0,
-     'status': 'Active', 'unit_id': 'UNIT-001'},
-    {'id': 5, 'name': 'ASUS ROG Strix G16', 'sku': 'ASU-ROG-G16', 'brand': 'ASUS',
-     'category': 'Laptops & Computers', 'price': 189000, 'stock': 3,
-     'status': 'Active', 'unit_id': 'UNIT-001'},
-    {'id': 6, 'name': 'Samsung 55 OLED S90D', 'sku': 'SAM-TV-S90D', 'brand': 'Samsung',
-     'category': 'TVs & Monitors', 'price': 135000, 'stock': 7,
-     'status': 'Active', 'unit_id': 'UNIT-001'},
-    {'id': 7, 'name': 'Apple Watch Series 10', 'sku': 'APP-AW-S10', 'brand': 'Apple',
-     'category': 'Smartwatches', 'price': 52000, 'stock': 0,
-     'status': 'Inactive', 'unit_id': 'UNIT-001'},
-    {'id': 8, 'name': 'Logitech MX Master 3S', 'sku': 'LOG-MX-M3S', 'brand': 'Logitech',
-     'category': 'Accessories', 'price': 14500, 'stock': 18,
-     'status': 'Active', 'unit_id': 'UNIT-001'},
-    {'id': 9, 'name': 'PlayStation 5 Slim', 'sku': 'SON-PS5-SLIM', 'brand': 'Sony',
-     'category': 'Gaming', 'price': 65000, 'stock': 4,
-     'status': 'Active', 'unit_id': 'UNIT-001'},
-    {'id': 10, 'name': 'iPad Air M3', 'sku': 'APP-IPAD-AIR-M3', 'brand': 'Apple',
-     'category': 'Tablets', 'price': 89000, 'stock': 9,
-     'status': 'Active', 'unit_id': 'UNIT-001'}
-]
+install(app, MODULES, BUSINESS_DATA, create_demo, PAGE_LINKS)
 
 
-# ==========================================
-# DEMO CATEGORIES
-# ==========================================
-
-DEMO_CATEGORIES = [
-    {'id': 'CAT-001', 'name': 'Smartphones', 'description': 'Mobile phones and smartphones.', 'icon': '📱', 'status': 'Active'},
-    {'id': 'CAT-002', 'name': 'Laptops & Computers', 'description': 'Laptops, desktop computers and accessories.', 'icon': '💻', 'status': 'Active'},
-    {'id': 'CAT-003', 'name': 'Audio & Headphones', 'description': 'Headphones, speakers and audio equipment.', 'icon': '🎧', 'status': 'Active'},
-    {'id': 'CAT-004', 'name': 'TVs & Monitors', 'description': 'Televisions, monitors and display equipment.', 'icon': '📺', 'status': 'Active'},
-    {'id': 'CAT-005', 'name': 'Smartwatches', 'description': 'Smartwatches and wearable technology.', 'icon': '⌚', 'status': 'Active'},
-    {'id': 'CAT-006', 'name': 'Accessories', 'description': 'Computer and electronic accessories.', 'icon': '🖱️', 'status': 'Active'},
-    {'id': 'CAT-007', 'name': 'Gaming', 'description': 'Gaming consoles and gaming equipment.', 'icon': '🎮', 'status': 'Active'},
-    {'id': 'CAT-008', 'name': 'Tablets', 'description': 'Tablets and tablet accessories.', 'icon': '📲', 'status': 'Active'}
-]
-
-
-# ==========================================
-# DEMO BRANDS
-# ==========================================
-
-DEMO_BRANDS = [
-    {'id': 'BR-001', 'name': 'Apple', 'description': 'Consumer electronics, computers and mobile devices.', 'country': 'United States', 'status': 'Active'},
-    {'id': 'BR-002', 'name': 'Samsung', 'description': 'Smartphones, televisions and consumer electronics.', 'country': 'South Korea', 'status': 'Active'},
-    {'id': 'BR-003', 'name': 'Sony', 'description': 'Audio equipment, gaming and entertainment technology.', 'country': 'Japan', 'status': 'Active'},
-    {'id': 'BR-004', 'name': 'ASUS', 'description': 'Computers, laptops and gaming hardware.', 'country': 'Taiwan', 'status': 'Active'},
-    {'id': 'BR-005', 'name': 'Logitech', 'description': 'Computer peripherals and accessories.', 'country': 'Switzerland', 'status': 'Active'},
-    {'id': 'BR-006', 'name': 'Xiaomi', 'description': 'Smart devices and consumer electronics.', 'country': 'China', 'status': 'Inactive'}
-]
-
-
-# ==========================================
-# DEMO PRODUCT VARIANTS
-# ==========================================
-
-DEMO_VARIANTS = [
-    {
-        'id': 'VAR-001', 'product_id': 1, 'product_name': 'iPhone 16 Pro',
-        'sku': 'APP-IP16P-256-NAT', 'variant_name': 'Natural Titanium / 256 GB',
-        'attributes': {'Color': 'Natural Titanium', 'Storage': '256 GB'},
-        'price': 145000, 'stock': 5, 'status': 'Active'
-    },
-    {
-        'id': 'VAR-002', 'product_id': 1, 'product_name': 'iPhone 16 Pro',
-        'sku': 'APP-IP16P-512-NAT', 'variant_name': 'Natural Titanium / 512 GB',
-        'attributes': {'Color': 'Natural Titanium', 'Storage': '512 GB'},
-        'price': 165000, 'stock': 3, 'status': 'Active'
-    },
-    {
-        'id': 'VAR-003', 'product_id': 1, 'product_name': 'iPhone 16 Pro',
-        'sku': 'APP-IP16P-256-BLK', 'variant_name': 'Black Titanium / 256 GB',
-        'attributes': {'Color': 'Black Titanium', 'Storage': '256 GB'},
-        'price': 145000, 'stock': 4, 'status': 'Active'
-    },
-    {
-        'id': 'VAR-004', 'product_id': 1, 'product_name': 'iPhone 16 Pro',
-        'sku': 'APP-IP16P-1TB-DES', 'variant_name': 'Desert Titanium / 1 TB',
-        'attributes': {'Color': 'Desert Titanium', 'Storage': '1 TB'},
-        'price': 195000, 'stock': 0, 'status': 'Active'
-    },
-    {
-        'id': 'VAR-005', 'product_id': 2, 'product_name': 'Galaxy S25 Ultra',
-        'sku': 'SAM-S25U-256-TIT', 'variant_name': 'Titanium Gray / 256 GB',
-        'attributes': {'Color': 'Titanium Gray', 'Storage': '256 GB'},
-        'price': 159000, 'stock': 4, 'status': 'Active'
-    },
-    {
-        'id': 'VAR-006', 'product_id': 2, 'product_name': 'Galaxy S25 Ultra',
-        'sku': 'SAM-S25U-512-BLK', 'variant_name': 'Titanium Black / 512 GB',
-        'attributes': {'Color': 'Titanium Black', 'Storage': '512 GB'},
-        'price': 175000, 'stock': 2, 'status': 'Active'
-    },
-    {
-        'id': 'VAR-007', 'product_id': 3, 'product_name': 'MacBook Air M4',
-        'sku': 'APP-MBA-M4-16-256', 'variant_name': 'Sky Blue / 16 GB / 256 GB',
-        'attributes': {'Color': 'Sky Blue', 'RAM': '16 GB', 'Storage': '256 GB'},
-        'price': 145000, 'stock': 3, 'status': 'Active'
-    },
-    {
-        'id': 'VAR-008', 'product_id': 3, 'product_name': 'MacBook Air M4',
-        'sku': 'APP-MBA-M4-16-512', 'variant_name': 'Midnight / 16 GB / 512 GB',
-        'attributes': {'Color': 'Midnight', 'RAM': '16 GB', 'Storage': '512 GB'},
-        'price': 165000, 'stock': 2, 'status': 'Active'
-    },
-    {
-        'id': 'VAR-009', 'product_id': 5, 'product_name': 'ASUS ROG Strix G16',
-        'sku': 'ASU-ROG-G16-16-1TB', 'variant_name': 'Eclipse Gray / 16 GB / 1 TB',
-        'attributes': {'Color': 'Eclipse Gray', 'RAM': '16 GB', 'Storage': '1 TB'},
-        'price': 189000, 'stock': 3, 'status': 'Active'
-    },
-    {
-        'id': 'VAR-010', 'product_id': 10, 'product_name': 'iPad Air M3',
-        'sku': 'APP-IPAD-AIR-M3-128-BLU', 'variant_name': 'Blue / 128 GB',
-        'attributes': {'Color': 'Blue', 'Storage': '128 GB'},
-        'price': 89000, 'stock': 5, 'status': 'Active'
-    },
-    {
-        'id': 'VAR-011', 'product_id': 10, 'product_name': 'iPad Air M3',
-        'sku': 'APP-IPAD-AIR-M3-256-PUR', 'variant_name': 'Purple / 256 GB',
-        'attributes': {'Color': 'Purple', 'Storage': '256 GB'},
-        'price': 105000, 'stock': 4, 'status': 'Active'
-    }
-]
-
-
-# ==========================================
-# DEMO UNITS
-# ==========================================
-
-DEMO_UNITS = [
-    {'id': 'UNIT-001', 'name': 'Piece', 'symbol': 'pcs', 'type': 'Count',
-     'description': 'Individual products and items.', 'status': 'Active'},
-    {'id': 'UNIT-002', 'name': 'Pair', 'symbol': 'pr', 'type': 'Count',
-     'description': 'Products sold as a set of two.', 'status': 'Active'},
-    {'id': 'UNIT-003', 'name': 'Pack', 'symbol': 'pack', 'type': 'Count',
-     'description': 'Products grouped and sold in packs.', 'status': 'Active'},
-    {'id': 'UNIT-004', 'name': 'Kilogram', 'symbol': 'kg', 'type': 'Weight',
-     'description': 'Unit for measuring product weight.', 'status': 'Active'},
-    {'id': 'UNIT-005', 'name': 'Liter', 'symbol': 'L', 'type': 'Volume',
-     'description': 'Unit for measuring liquid volume.', 'status': 'Active'},
-    {'id': 'UNIT-006', 'name': 'Meter', 'symbol': 'm', 'type': 'Length',
-     'description': 'Unit for measuring length.', 'status': 'Inactive'}
-]
-
-
-# ==========================================
-# DEMO MODIFIERS
-# ==========================================
-
-DEMO_MODIFIERS = [
-    {
-        'id': 'MOD-001',
-        'name': 'Extended Warranty',
-        'code': 'EXT-WARRANTY',
-        'description': 'Additional warranty coverage for selected products.',
-        'selection_type': 'Single',
-        'required': False,
-        'status': 'Active',
-        'product_ids': [1, 2, 3, 5, 6, 10],
-        'options': [
-            {'name': '1 Year', 'price': 5000},
-            {'name': '2 Years', 'price': 9000},
-            {'name': '3 Years', 'price': 12500}
-        ]
-    },
-    {
-        'id': 'MOD-002',
-        'name': 'Device Setup',
-        'code': 'DEVICE-SETUP',
-        'description': 'Initial device setup and configuration service.',
-        'selection_type': 'Single',
-        'required': False,
-        'status': 'Active',
-        'product_ids': [1, 2, 3, 5, 7, 10],
-        'options': [
-            {'name': 'Basic Setup', 'price': 1500},
-            {'name': 'Advanced Setup', 'price': 3000}
-        ]
-    },
-    {
-        'id': 'MOD-003',
-        'name': 'Data Transfer',
-        'code': 'DATA-TRANSFER',
-        'description': 'Transfer contacts, photos and files from an old device.',
-        'selection_type': 'Single',
-        'required': False,
-        'status': 'Active',
-        'product_ids': [1, 2, 7, 10],
-        'options': [
-            {'name': 'Standard Transfer', 'price': 2000},
-            {'name': 'Full Data Transfer', 'price': 4000}
-        ]
-    },
-    {
-        'id': 'MOD-004',
-        'name': 'Gift Wrapping',
-        'code': 'GIFT-WRAPPING',
-        'description': 'Gift packaging service for eligible products.',
-        'selection_type': 'Single',
-        'required': False,
-        'status': 'Active',
-        'product_ids': [1, 2, 4, 7, 8, 10],
-        'options': [
-            {'name': 'Standard Gift Wrap', 'price': 500},
-            {'name': 'Premium Gift Wrap', 'price': 1000}
-        ]
-    },
-    {
-        'id': 'MOD-005',
-        'name': 'Screen Protection',
-        'code': 'SCREEN-PROTECTION',
-        'description': 'Optional screen protector installation.',
-        'selection_type': 'Multiple',
-        'required': False,
-        'status': 'Inactive',
-        'product_ids': [1, 2, 7, 10],
-        'options': [
-            {'name': 'Standard Film', 'price': 1000},
-            {'name': 'Tempered Glass', 'price': 1800},
-            {'name': 'Premium Glass', 'price': 2800}
-        ]
-    }
-]
-
-
-# ==========================================
-# DEMO CUSTOM ATTRIBUTES
-# ==========================================
-
-DEMO_CUSTOM_ATTRIBUTES = [
-    {
-        'id': 'ATTR-001',
-        'name': 'Processor',
-        'code': 'PROCESSOR',
-        'description': 'Processor model installed in the device.',
-        'input_type': 'Dropdown',
-        'required': False,
-        'status': 'Active',
-        'product_ids': [3, 5],
-        'options': [
-            'Apple M4',
-            'Intel Core i5',
-            'Intel Core i7',
-            'Intel Core i9',
-            'AMD Ryzen 7',
-            'AMD Ryzen 9'
-        ]
-    },
-    {
-        'id': 'ATTR-002',
-        'name': 'Operating System',
-        'code': 'OPERATING-SYSTEM',
-        'description': 'Operating system supported by the product.',
-        'input_type': 'Dropdown',
-        'required': False,
-        'status': 'Active',
-        'product_ids': [1, 2, 3, 5, 7, 9, 10],
-        'options': [
-            'iOS',
-            'Android',
-            'macOS',
-            'Windows 11',
-            'PlayStation OS'
-        ]
-    },
-    {
-        'id': 'ATTR-003',
-        'name': 'Connectivity',
-        'code': 'CONNECTIVITY',
-        'description': 'Available wireless and wired connectivity options.',
-        'input_type': 'Multi-select',
-        'required': False,
-        'status': 'Active',
-        'product_ids': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-        'options': [
-            'Wi-Fi',
-            'Bluetooth',
-            '5G',
-            'NFC',
-            'USB-C',
-            'HDMI'
-        ]
-    },
-    {
-        'id': 'ATTR-004',
-        'name': 'Screen Type',
-        'code': 'SCREEN-TYPE',
-        'description': 'Display technology used by the product.',
-        'input_type': 'Dropdown',
-        'required': False,
-        'status': 'Active',
-        'product_ids': [1, 2, 3, 5, 6, 7, 10],
-        'options': [
-            'OLED',
-            'AMOLED',
-            'IPS',
-            'Liquid Retina',
-            'Super Retina XDR'
-        ]
-    },
-    {
-        'id': 'ATTR-005',
-        'name': 'Weight',
-        'code': 'WEIGHT',
-        'description': 'Product weight in grams.',
-        'input_type': 'Number',
-        'required': False,
-        'status': 'Active',
-        'product_ids': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-        'options': []
-    },
-    {
-        'id': 'ATTR-006',
-        'name': 'Water Resistant',
-        'code': 'WATER-RESISTANT',
-        'description': 'Indicates whether the product is water resistant.',
-        'input_type': 'Boolean',
-        'required': False,
-        'status': 'Active',
-        'product_ids': [1, 2, 7],
-        'options': []
-    },
-    {
-        'id': 'ATTR-007',
-        'name': 'Warranty Information',
-        'code': 'WARRANTY-INFO',
-        'description': 'Additional warranty information for the product.',
-        'input_type': 'Text',
-        'required': False,
-        'status': 'Inactive',
-        'product_ids': [1, 2, 3, 5],
-        'options': []
-    }
-]
-
-
-# ==========================================
-# LOGIN
-# ==========================================
-
-@app.route('/', methods=['GET', 'POST'])
+@app.route("/", methods=["GET", "POST"])
 def login():
-    if request.method == 'POST':
-        username = request.form.get('username')
-        session['username'] = username
-        return redirect(url_for('welcome_page'))
-
-    return render_template('login.html')
+    return login_view()
 
 
-# ==========================================
-# FORGOT PASSWORD
-# ==========================================
-
-@app.route('/forgot-password')
+@app.route("/forgot-password")
 def forgot_password():
-    return render_template('forgot_password.html')
+    return render_template("auth/forgot_password.html")
 
 
-# ==========================================
-# WELCOME PAGE
-# ==========================================
-
-@app.route('/welcome-page')
+@app.route("/welcome-page")
+@login_required
 def welcome_page():
-    if 'username' not in session:
-        return redirect(url_for('login'))
-
-    return render_template(
-        'welcome_page.html',
-        username=session['username']
-    )
+    return render_template("auth/welcome_page.html", username=session["username"])
 
 
-# ==========================================
-# MODULE PAGE
-# ==========================================
+# Module entry points
 
-@app.route('/module/<module>')
+MODULE_HOME = {
+    "items": "item_library",
+    "payments": "all_transactions_page",
+    "customers": "customer_directory_page",
+    "reports": "sales_summary_page",
+    "staff": "team_members_page",
+    "settings": "personal_information_page",
+}
+
+
+@app.route("/module/<module>")
+@login_required
 def module_page(module):
-    if 'username' not in session:
-        return redirect(url_for('login'))
+    return redirect(url_for(MODULE_HOME.get(module, "welcome_page")))
 
-    if module not in MODULES:
-        return redirect(url_for('welcome_page'))
 
-    if module == 'items':
-        return redirect(url_for('item_library'))
-
-    module_data = MODULES[module]
-
+def _render_module(template, module, active_item, **context):
+    """Add the same navigation and business context to each module page."""
+    info = MODULES[module]
     return render_template(
-        'modules/module_page.html',
-        username=session['username'],
+        template,
+        username=session["username"],
         module=module,
-        module_name=module_data['name'],
-        categories=module_data['categories'],
-        **BUSINESS_DATA
+        module_name=info["name"],
+        categories=info["categories"],
+        active_item=active_item,
+        **context,
+        **BUSINESS_DATA,
     )
 
 
-# ==========================================
-# ITEM LIBRARY
-# ==========================================
-
-@app.route('/module/items/item-library')
-def item_library():
-    if 'username' not in session:
-        return redirect(url_for('login'))
-
-    return render_template(
-        'modules/item_library.html',
-        username=session['username'],
-        module='items',
-        module_name='Items',
-        categories=MODULES['items']['categories'],
-        active_item='Item Library',
-        products=DEMO_PRODUCTS,
-        **BUSINESS_DATA
+def _render_report(report_page, page_title, page_description, **data):
+    return _render_module(
+        f"modules/reports/{report_page}.html",
+        "reports",
+        page_title,
+        report_page=report_page,
+        page_title=page_title,
+        page_description=page_description,
+        **data,
     )
 
 
-# ==========================================
-# CATEGORIES
-# ==========================================
+# Reports
 
-@app.route('/module/items/categories')
-def categories_page():
-    if 'username' not in session:
-        return redirect(url_for('login'))
 
-    return render_template(
-        'modules/categories.html',
-        username=session['username'],
-        module='items',
-        module_name='Items',
-        categories=MODULES['items']['categories'],
+@login_required
+def _render_sales_report(report_page, page_title, page_description):
+    return _render_report(
+        report_page,
+        page_title,
+        page_description,
+        transactions=current().sales(),
+        products=current().catalog(DEMO_PRODUCTS),
         product_categories=DEMO_CATEGORIES,
-        active_item='Categories',
-        products=DEMO_PRODUCTS,
-        **BUSINESS_DATA
     )
 
 
-# ==========================================
-# BRANDS
-# ==========================================
+@app.route("/module/reports/sales-summary")
+def sales_summary_page():
+    return _render_sales_report(
+        "sales_summary",
+        "Sales Summary",
+        "Review recorded sales totals across retail and online channels.",
+    )
 
-@app.route('/module/items/brands')
+
+@app.route("/module/reports/sales-trends")
+def sales_trends_page():
+    return _render_sales_report(
+        "sales_trends",
+        "Sales Trends",
+        "Explore daily completed sales across the available demo records.",
+    )
+
+
+@app.route("/module/reports/item-sales")
+def item_sales_page():
+    return _render_sales_report(
+        "item_sales",
+        "Item Sales",
+        "Compare product quantities and recorded line values from completed sales.",
+    )
+
+
+@app.route("/module/reports/category-sales")
+def category_sales_page():
+    return _render_sales_report(
+        "category_sales",
+        "Category Sales",
+        "Review completed item sales grouped by their catalog categories.",
+    )
+
+
+@app.route("/module/reports/discount-performance")
+def discount_performance_page():
+    return _render_sales_report(
+        "discount_performance",
+        "Discount Performance",
+        "Review promotional discounts recorded on completed transactions.",
+    )
+
+
+@login_required
+def _render_loyalty_report(report_page, page_title, page_description):
+    return _render_report(
+        report_page,
+        page_title,
+        page_description,
+        customers=current().public_members(),
+        point_events=current().events,
+        reward_catalog=[dict(r, id=sku) for sku, r in current().rewards.items()],
+        loyalty_rules=current().rules,
+        membership_levels=current().levels,
+    )
+
+
+@app.route("/module/reports/loyalty-overview")
+def loyalty_overview_page():
+    return _render_loyalty_report(
+        "loyalty_overview",
+        "Loyalty Overview",
+        "Review recorded loyalty participation, issued points, and redemptions.",
+    )
+
+
+@app.route("/module/reports/points-issued")
+def points_issued_page():
+    return _render_loyalty_report(
+        "points_issued",
+        "Points Issued",
+        "Review point awards recorded in the loyalty ledger.",
+    )
+
+
+@app.route("/module/reports/points-redeemed")
+def points_redeemed_page():
+    return _render_loyalty_report(
+        "points_redeemed",
+        "Points Redeemed",
+        "Review points used as purchase credit or for catalog rewards.",
+    )
+
+
+@app.route("/module/reports/outstanding-points")
+def outstanding_points_page():
+    return _render_loyalty_report(
+        "outstanding_points",
+        "Outstanding Points",
+        "Review member balances and the nominal RSD value of unused points.",
+    )
+
+
+@app.route("/module/reports/reward-redemption")
+def reward_redemption_page():
+    return _render_loyalty_report(
+        "reward_redemption",
+        "Reward Redemption",
+        "Review catalog rewards redeemed by loyalty members.",
+    )
+
+
+@login_required
+def _render_customer_analytics_report(report_page, page_title, page_description):
+    return _render_report(
+        report_page,
+        page_title,
+        page_description,
+        customers=current().public_members(),
+        transactions=current().sales(),
+        membership_levels=current().levels,
+    )
+
+
+@login_required
+def _render_financial_report(report_page, page_title, page_description):
+    return _render_report(
+        report_page,
+        page_title,
+        page_description,
+        transactions=current().transactions(),
+    )
+
+
+@app.route("/module/reports/financial-transactions")
+def financial_transactions_report_page():
+    return _render_financial_report(
+        "financial_transactions",
+        "Transactions",
+        "Analyze recorded payment volume and average transaction value.",
+    )
+
+
+@app.route("/module/reports/refunds")
+def financial_refunds_report_page():
+    return _render_financial_report(
+        "financial_refunds",
+        "Refunds",
+        "Analyze recorded refund amounts and rates across demo transactions.",
+    )
+
+
+@app.route("/module/reports/reconciliation")
+def financial_reconciliation_report_page():
+    return _render_financial_report(
+        "financial_reconciliation",
+        "Reconciliation",
+        "Compare expected payment settlements with recorded account amounts.",
+    )
+
+
+@login_required
+def _render_operations_report(report_page, page_title, page_description):
+    return _render_report(
+        report_page,
+        page_title,
+        page_description,
+        transactions=current().transactions(),
+        point_events=current().events,
+        customers=current().public_members(),
+        products=current().catalog(DEMO_PRODUCTS),
+    )
+
+
+@app.route("/module/reports/custom-reports")
+def custom_reports_page():
+    return _render_operations_report(
+        "custom_reports",
+        "Custom Reports",
+        "Build a read-only report from the available demo data.",
+    )
+
+
+@app.route("/module/reports/reporting-timeframes")
+def reporting_timeframes_page():
+    return _render_operations_report(
+        "reporting_timeframes",
+        "Reporting Timeframes",
+        "Choose a comparison period to carry across the Reports workspace.",
+    )
+
+
+@app.route("/module/reports/customer-acquisition")
+def customer_acquisition_report_page():
+    return _render_customer_analytics_report(
+        "customer_acquisition",
+        "Customer Acquisition",
+        "Review customer growth by recorded acquisition source and period.",
+    )
+
+
+@app.route("/module/reports/customer-activity")
+def customer_activity_report_page():
+    return _render_customer_analytics_report(
+        "customer_activity_analytics",
+        "Customer Activity",
+        "Review purchase activity by weekday and hour in completed demo transactions.",
+    )
+
+
+@app.route("/module/reports/customer-retention")
+def customer_retention_report_page():
+    return _render_customer_analytics_report(
+        "customer_retention",
+        "Customer Retention",
+        "Review first-observed purchase cohorts and their recorded return activity.",
+    )
+
+
+@app.route("/module/reports/repeat-purchase-rate")
+def repeat_purchase_rate_report_page():
+    return _render_customer_analytics_report(
+        "repeat_purchase_rate",
+        "Repeat Purchase Rate",
+        "Review repeated purchases among identified members in available demo history.",
+    )
+
+
+@app.route("/module/reports/membership-growth")
+def membership_growth_report_page():
+    return _render_customer_analytics_report(
+        "membership_growth",
+        "Membership Growth",
+        "Review member totals and registration growth represented in demo data.",
+    )
+
+
+@app.route("/module/reports/membership-distribution")
+def membership_distribution_report_page():
+    return _render_customer_analytics_report(
+        "membership_distribution",
+        "Membership Distribution",
+        "Review member assignment across the three membership levels.",
+    )
+
+
+# Items
+
+
+@app.route("/module/items/item-library")
+@login_required
+def item_library():
+    return _render_module(
+        "modules/items/item_library.html",
+        "items",
+        "Item Library",
+        products=current().catalog(DEMO_PRODUCTS),
+    )
+
+
+@app.route("/module/items/categories")
+@login_required
+def categories_page():
+    return _render_module(
+        "modules/items/categories.html",
+        "items",
+        "Categories",
+        product_categories=DEMO_CATEGORIES,
+        products=current().catalog(DEMO_PRODUCTS),
+    )
+
+
+@app.route("/module/items/brands")
+@login_required
 def brands_page():
-    if 'username' not in session:
-        return redirect(url_for('login'))
-
-    return render_template(
-        'modules/brands.html',
-        username=session['username'],
-        module='items',
-        module_name='Items',
-        categories=MODULES['items']['categories'],
+    return _render_module(
+        "modules/items/brands.html",
+        "items",
+        "Brands",
         brands=DEMO_BRANDS,
-        products=DEMO_PRODUCTS,
-        active_item='Brands',
-        **BUSINESS_DATA
+        products=current().catalog(DEMO_PRODUCTS),
     )
 
 
-# ==========================================
-# PRODUCT VARIANTS
-# ==========================================
-
-@app.route('/module/items/product-variants')
+@app.route("/module/items/product-variants")
+@login_required
 def product_variants_page():
-    if 'username' not in session:
-        return redirect(url_for('login'))
-
-    return render_template(
-        'modules/product_variants.html',
-        username=session['username'],
-        module='items',
-        module_name='Items',
-        categories=MODULES['items']['categories'],
-        variants=DEMO_VARIANTS,
-        products=DEMO_PRODUCTS,
-        active_item='Product Variants',
-        **BUSINESS_DATA
+    return _render_module(
+        "modules/items/product_variants.html",
+        "items",
+        "Product Variants",
+        variants=current().catalog(DEMO_VARIANTS),
+        products=current().catalog(DEMO_PRODUCTS),
     )
 
 
-# ==========================================
-# UNITS
-# ==========================================
-
-@app.route('/module/items/units')
+@app.route("/module/items/units")
+@login_required
 def units_page():
-    if 'username' not in session:
-        return redirect(url_for('login'))
-
-    return render_template(
-        'modules/units.html',
-        username=session['username'],
-        module='items',
-        module_name='Items',
-        categories=MODULES['items']['categories'],
+    return _render_module(
+        "modules/items/units.html",
+        "items",
+        "Units",
         units=DEMO_UNITS,
-        products=DEMO_PRODUCTS,
-        active_item='Units',
-        **BUSINESS_DATA
+        products=current().catalog(DEMO_PRODUCTS),
     )
 
 
-# ==========================================
-# MODIFIERS
-# ==========================================
-
-@app.route('/module/items/modifiers')
+@app.route("/module/items/modifiers")
+@login_required
 def modifiers_page():
-    if 'username' not in session:
-        return redirect(url_for('login'))
-
-    return render_template(
-        'modules/modifiers.html',
-        username=session['username'],
-        module='items',
-        module_name='Items',
-        categories=MODULES['items']['categories'],
+    return _render_module(
+        "modules/items/modifiers.html",
+        "items",
+        "Modifiers",
         modifiers=DEMO_MODIFIERS,
-        products=DEMO_PRODUCTS,
-        active_item='Modifiers',
-        **BUSINESS_DATA
+        products=current().catalog(DEMO_PRODUCTS),
     )
 
 
-# ==========================================
-# CUSTOM ATTRIBUTES
-# ==========================================
-
-@app.route('/module/items/custom-attributes')
+@app.route("/module/items/custom-attributes")
+@login_required
 def custom_attributes_page():
-    if 'username' not in session:
-        return redirect(url_for('login'))
-
-    return render_template(
-        'modules/custom_attributes.html',
-        username=session['username'],
-        module='items',
-        module_name='Items',
-        categories=MODULES['items']['categories'],
+    return _render_module(
+        "modules/items/custom_attributes.html",
+        "items",
+        "Custom Attributes",
         custom_attributes=DEMO_CUSTOM_ATTRIBUTES,
-        products=DEMO_PRODUCTS,
-        active_item='Custom Attributes',
-        **BUSINESS_DATA
+        products=current().catalog(DEMO_PRODUCTS),
     )
 
 
-# ==========================================
-# SETTINGS URL
-# ==========================================
+@app.route("/module/items/inventory")
+@login_required
+def inventory_page():
+    store = request.args.get("store", "primary")
+    if store not in current().stores:
+        return redirect(url_for("inventory_page"))
+    return _render_module(
+        "modules/items/inventory.html",
+        "items",
+        "Inventory",
+        store=store,
+        products=current().catalog(DEMO_PRODUCTS, store),
+        variants=current().catalog(DEMO_VARIANTS, store),
+        product_categories=DEMO_CATEGORIES,
+        units=DEMO_UNITS,
+        inventory_settings=DEMO_INVENTORY_SETTINGS,
+    )
 
-@app.route('/settings')  
+
+@app.route("/module/items/price-lists")
+@login_required
+def price_lists_page():
+    return _render_module(
+        "modules/items/price_lists.html",
+        "items",
+        "Price Lists",
+        products=current().catalog(DEMO_PRODUCTS),
+        variants=current().catalog(DEMO_VARIANTS),
+        product_categories=DEMO_CATEGORIES,
+        price_lists=DEMO_PRICE_LISTS,
+    )
+
+
+@app.route("/module/items/discounts")
+@login_required
+def discounts_page():
+    return _render_module(
+        "modules/items/discounts.html",
+        "items",
+        "Discounts",
+        discounts=current().discounts,
+        products=current().catalog(DEMO_PRODUCTS),
+        product_categories=DEMO_CATEGORIES,
+    )
+
+
+@app.route("/module/items/channel-listings")
+@login_required
+def channel_listings_page():
+    return _render_module(
+        "modules/items/channel_listings.html",
+        "items",
+        "Channel Listings",
+        products=current().catalog(DEMO_PRODUCTS),
+        variants=current().catalog(DEMO_VARIANTS),
+        product_categories=DEMO_CATEGORIES,
+        price_lists=DEMO_PRICE_LISTS,
+        channel_listings=DEMO_CHANNEL_LISTINGS,
+    )
+
+
+@app.route("/module/items/image-library")
+@login_required
+def image_library_page():
+    return _render_module(
+        "modules/items/image_library.html",
+        "items",
+        "Image Library",
+        products=current().catalog(DEMO_PRODUCTS),
+        product_categories=DEMO_CATEGORIES,
+        images=DEMO_IMAGE_LIBRARY,
+    )
+
+
+# Payments
+
+
+@app.route("/module/payments/transactions")
+@login_required
+def all_transactions_page():
+    return _render_module(
+        "modules/payments/all_transactions.html",
+        "payments",
+        "All Transactions",
+        transactions=current().transactions(),
+        loyalty_rules=current().rules,
+    )
+
+
+@app.route("/module/payments/transaction-details")
+@login_required
+def transaction_details_page():
+    requested_id = request.args.get("transaction_id", "").strip()
+    transactions = current().transactions()
+    transaction = next(
+        (item for item in transactions if item["id"] == requested_id),
+        None if requested_id else transactions[0],
+    )
+
+    if not transaction:
+        return "Transaction not found", 404
+    return _render_module(
+        "modules/payments/transaction_details.html",
+        "payments",
+        "Transaction Details",
+        transaction=transaction,
+        transactions=transactions,
+        loyalty_rules=current().rules,
+    )
+
+
+@login_required
+def _render_payment_finance_page(
+    active_item, template_name, page_key, page_description
+):
+    return _render_module(
+        f"modules/payments/finance/{template_name}.html",
+        "payments",
+        active_item,
+        page_key=page_key,
+        page_title=active_item,
+        page_description=page_description,
+        transactions=current().transactions(),
+        invoices=[],
+        disputes=[],
+        loyalty_rules=current().rules,
+    )
+
+
+@app.route("/module/payments/invoices")
+def invoices_page():
+    return _render_payment_finance_page(
+        "Invoices",
+        "invoices",
+        "invoices",
+        "Review invoice setup and records represented in the prototype.",
+    )
+
+
+@app.route("/module/payments/payment-methods")
+def payment_methods_page():
+    return _render_payment_finance_page(
+        "Payment Methods",
+        "payment_methods",
+        "payment-methods",
+        "Review payment methods observed in demo transaction records.",
+    )
+
+
+@app.route("/module/payments/disputes")
+def disputes_page():
+    return _render_payment_finance_page(
+        "Disputes",
+        "disputes",
+        "disputes",
+        "Review dispute setup and any records represented in the prototype.",
+    )
+
+
+# Staff
+
+
+@login_required
+def _render_staff_page(active_item, template_name, page_key, page_description):
+    return _render_module(
+        f"modules/staff/{template_name}.html",
+        "staff",
+        active_item,
+        page_key=page_key,
+        page_title=active_item,
+        page_description=page_description,
+        staff_members=DEMO_STAFF_MEMBERS,
+        staff_roles=DEMO_STAFF_ROLES,
+        permission_matrix=DEMO_STAFF_PERMISSION_MATRIX,
+        staff_schedule=DEMO_STAFF_SCHEDULE,
+        staff_availability=DEMO_STAFF_AVAILABILITY,
+        staff_time_off=DEMO_STAFF_TIME_OFF,
+        staff_timecards=DEMO_STAFF_TIMECARDS,
+        staff_activity=DEMO_STAFF_ACTIVITY,
+    )
+
+
+@app.route("/module/staff/team-members")
+def team_members_page():
+    return _render_staff_page(
+        "Team Members",
+        "team_members",
+        "team-members",
+        "Review team member profiles, role assignments, and invitation status.",
+    )
+
+
+@app.route("/module/staff/roles-permissions")
+def roles_permissions_page():
+    return _render_staff_page(
+        "Roles & Permissions",
+        "roles_permissions",
+        "roles-permissions",
+        "Review example role presets and access areas for the staff prototype.",
+    )
+
+
+@app.route("/module/staff/store-assignments")
+def store_assignments_page():
+    return _render_staff_page(
+        "Store Assignments",
+        "store_assignments",
+        "store-assignments",
+        "Review which team members are assigned to the current store.",
+    )
+
+
+@app.route("/module/staff/schedule")
+def schedule_page():
+    return _render_staff_page(
+        "Schedule",
+        "schedule",
+        "schedule",
+        "Review the illustrative weekly staff schedule for the current branch.",
+    )
+
+
+@app.route("/module/staff/availability")
+def availability_page():
+    return _render_staff_page(
+        "Availability",
+        "availability",
+        "availability",
+        "Review demo availability windows by team member and day of the week.",
+    )
+
+
+@app.route("/module/staff/time-off")
+def time_off_page():
+    return _render_staff_page(
+        "Time Off",
+        "time_off",
+        "time-off",
+        "Review example time off requests and their placeholder statuses.",
+    )
+
+
+@app.route("/module/staff/workday")
+def workday_page():
+    return _render_staff_page(
+        "Workday",
+        "workday",
+        "workday",
+        "Review the demo time clock and a team member’s current workday.",
+    )
+
+
+@app.route("/module/staff/timecards")
+def timecards_page():
+    return _render_staff_page(
+        "Timecards",
+        "timecards",
+        "timecards",
+        "Review clock-in and clock-out records from the time tracking prototype.",
+    )
+
+
+@app.route("/module/staff/activity")
+def staff_activity_page():
+    return _render_staff_page(
+        "Staff Activity",
+        "staff_activity",
+        "staff-activity",
+        "Review sample events related to staff schedules and time tracking.",
+    )
+
+
+# Account settings
+
+
+@login_required
+def _render_account_settings_page(
+    active_item, template_name, page_key, page_description
+):
+    return _render_module(
+        f"modules/settings/account_settings/{template_name}.html",
+        "settings",
+        active_item,
+        page_key=page_key,
+        page_title=active_item,
+        page_description=page_description,
+    )
+
+
+@app.route("/module/settings/personal-information")
+def personal_information_page():
+    return _render_account_settings_page(
+        "Personal Information",
+        "personal_information",
+        "personal-information",
+        "Review the profile details shown in the current demo account.",
+    )
+
+
+@app.route("/module/settings/my-business")
+def my_business_page():
+    return _render_account_settings_page(
+        "My Business",
+        "my_business",
+        "my-business",
+        "Review the business and primary branch details used in the prototype.",
+    )
+
+
+@app.route("/module/settings/notifications")
+def notifications_settings_page():
+    return _render_account_settings_page(
+        "Notifications",
+        "notifications",
+        "notifications",
+        "Preview notification preference controls for the demo account.",
+    )
+
+
+@app.route("/module/settings/security")
+def security_settings_page():
+    return _render_account_settings_page(
+        "Security",
+        "security",
+        "security",
+        "Review security controls available in the current demo login.",
+    )
+
+
+# Store management settings
+
+
+@login_required
+def _render_store_management_page(
+    active_item, template_name, page_key, page_description
+):
+    return _render_module(
+        f"modules/settings/store_management/{template_name}.html",
+        "settings",
+        active_item,
+        page_key=page_key,
+        page_title=active_item,
+        page_description=page_description,
+        store_locations=DEMO_STORE_LOCATIONS,
+    )
+
+
+@app.route("/module/settings/store-locations")
+def store_locations_settings_page():
+    return _render_store_management_page(
+        "Store Locations",
+        "store_locations",
+        "store-locations",
+        "Review simulated branch locations and fulfillment points.",
+    )
+
+
+@app.route("/module/settings/store-information")
+def store_information_page():
+    return _render_store_management_page(
+        "Store Information",
+        "store_information",
+        "store-information",
+        "Review known branch details and operating information not yet configured.",
+    )
+
+
+@app.route("/module/settings/sales-channels")
+def sales_channels_settings_page():
+    return _render_store_management_page(
+        "Sales Channels",
+        "sales_channels",
+        "sales-channels",
+        "Review demo sales channels and the configuration details still to be defined.",
+    )
+
+
+# Device management settings
+
+
+@login_required
+def _render_device_management_page(
+    active_item, template_name, page_key, page_description
+):
+    return _render_module(
+        f"modules/settings/device_management/{template_name}.html",
+        "settings",
+        active_item,
+        page_key=page_key,
+        page_title=active_item,
+        page_description=page_description,
+        devices=DEMO_DEVICES,
+        device_codes=DEMO_DEVICE_CODES,
+        printer_profiles=DEMO_PRINTER_PROFILES,
+        kiosks=DEMO_KIOSKS,
+        device_locations=DEMO_STORE_LOCATIONS,
+    )
+
+
+@app.route("/module/settings/devices")
+def devices_settings_page():
+    return _render_device_management_page(
+        "Devices",
+        "devices",
+        "devices",
+        "Review hardware registered for the business and its store locations.",
+    )
+
+
+@app.route("/module/settings/device-codes")
+def device_codes_settings_page():
+    return _render_device_management_page(
+        "Device Codes",
+        "device_codes",
+        "device-codes",
+        "Review the prototype device pairing workflow and code policy placeholders.",
+    )
+
+
+@app.route("/module/settings/printer-profiles")
+def printer_profiles_settings_page():
+    return _render_device_management_page(
+        "Printer Profiles",
+        "printer_profiles",
+        "printer-profiles",
+        "Review receipt printer profiles and hardware-dependent settings.",
+    )
+
+
+@app.route("/module/settings/kiosk")
+def kiosk_settings_page():
+    return _render_device_management_page(
+        "Kiosk",
+        "kiosk",
+        "kiosk",
+        "Review the kiosk setup preview and customer-facing loyalty identification rules.",
+    )
+
+
+# Integration settings
+
+
+@login_required
+def _render_integration_settings_page(
+    active_item, template_name, page_key, page_description
+):
+    return _render_module(
+        f"modules/settings/integrations/{template_name}.html",
+        "settings",
+        active_item,
+        page_key=page_key,
+        page_title=active_item,
+        page_description=page_description,
+        pos_integrations=DEMO_POS_INTEGRATIONS,
+        ecommerce_integrations=DEMO_ECOMMERCE_INTEGRATIONS,
+        api_connections=DEMO_API_CONNECTIONS,
+        integration_locations=DEMO_STORE_LOCATIONS,
+    )
+
+
+@app.route("/module/settings/pos-integration")
+def pos_integration_settings_page():
+    return _render_integration_settings_page(
+        "POS Integration",
+        "pos_integration",
+        "pos-integration",
+        "Review point-of-sale provider setup and branch mapping placeholders.",
+    )
+
+
+@app.route("/module/settings/e-commerce-integration")
+def ecommerce_integration_settings_page():
+    return _render_integration_settings_page(
+        "E-commerce Integration",
+        "ecommerce_integration",
+        "e-commerce-integration",
+        "Review external storefront setup and the data synchronization scope still to be decided.",
+    )
+
+
+@app.route("/module/settings/api-connections")
+def api_connections_settings_page():
+    return _render_integration_settings_page(
+        "API & Connections",
+        "api_connections",
+        "api-connections",
+        "Review API access, webhooks, and external connection placeholders.",
+    )
+
+
+# Legacy settings entry and sign-out
+
+
+@app.route("/settings")
 def settings():
-    return redirect(url_for('module_page', module='settings'))
+    return redirect(url_for("module_page", module="settings"))
 
 
-# ==========================================
-# LOGOUT
-# ==========================================
-
-@app.route('/logout')
+@app.route("/logout")
 def logout():
+    discard_workspace()
     session.clear()
-    return redirect(url_for('login'))
+    return redirect(url_for("login"))
 
 
-# ==========================================
-# RUN APPLICATION
-# ==========================================
+install_auth(app)
+from db_management import install_management
+install_management(app)
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     app.run(debug=True)

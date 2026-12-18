@@ -1,0 +1,28 @@
+{% extends 'modules/settings/layout.html' %}
+
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/settings/store_management.css') }}">
+{% endblock %}
+
+{% block main_attributes %}class="main-content payments-page account-settings-page store-management-page"
+          data-store-management-page="{{ page_key }}"{% endblock %}
+
+{% block section_title %}Store Management{% endblock %}
+
+{% block badge %}Demo configuration{% endblock %}
+
+{% block content_class %}store-management-content{% endblock %}
+
+{% block page_content %}
+    {% block store_management_content %}{% endblock %}
+{% endblock %}
+
+{% block page_data %}
+<script>
+    window.STORE_LOCATIONS = {{ store_locations|tojson }};
+</script>
+{% endblock %}
+
+{% block settings_script %}
+<script src="{{ url_for('static', filename='js/settings/store_management.js') }}"></script>
+{% endblock %}

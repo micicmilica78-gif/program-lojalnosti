@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Transactions | {{ business_name }}</title>
+
+    {% include 'components/layout_styles.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/items_standard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/payments/payments.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/core/shared_theme.css') }}">
+</head>
+<body>
+<div class="app-layout">
+    {% include 'components/sidebar.html' %}
+
+    <main class="main-content payments-page module-payments">
+        <header class="page-header payments-page-header">
+            <div>
+                <div class="breadcrumb">
+                    Payments &amp; Invoices <span>/</span> Transactions
+                </div>
+                <h1>All Transactions</h1>
+                <p class="page-description">
+                    Review payment activity across retail and online sales.
+                </p>
+            </div>
+            <span class="demo-data-badge">Demo data</span>
+        </header>
+
+        <section class="transaction-statistics" aria-label="Transaction summary">
+            <article class="transaction-stat-card">
+                <span class="transaction-stat-label">Total transactions</span>
+                <strong class="transaction-stat-value" id="transactionTotalCount">0</strong>
+                <span class="transaction-stat-caption">In the current view</span>
+            </article>
+            <article class="transaction-stat-card">
+                <span class="transaction-stat-label">Completed</span>
+                <strong class="transaction-stat-value" id="transactionCompletedCount">0</strong>
+                <span class="transaction-stat-caption">Successfully paid</span>
+            </article>
+            <article class="transaction-stat-card">
+                <span class="transaction-stat-label">Refunded</span>
+                <strong class="transaction-stat-value" id="transactionRefundedCount">0</strong>
+                <span class="transaction-stat-caption">Recorded in the current view</span>
+            </article>
+            <article class="transaction-stat-card">
+                <span class="transaction-stat-label">Total collected</span>
+                <strong class="transaction-stat-value currency-value" id="transactionCollectedAmount">RSD 0</strong>
+                <span class="transaction-stat-caption">From completed transactions</span>
+            </article>
+        </section>
+
+        <aside class="transaction-loyalty-note" aria-label="Loyalty and promotion information">
+            <span class="transaction-note-icon" aria-hidden="true">i</span>
+            <div>
+                <strong>Loyalty credit and promotional discounts are shown separately.</strong>
+                <p>One point reduces eligible purchases by RSD 1. Offers determine compatibility. <a href="{{ url_for('promotions_page') }}">Promotions</a> · <a href="{{ url_for('pos_page') }}">POS checkout</a> · <a href="{{ url_for('all_orders_page') }}">Orders and returns</a></p>
+            </div>
+        </aside>
+
+        <section class="transactions-section" aria-labelledby="transactionsHeading">
+            <header class="transactions-section-heading">
+                <div>
+                    <h2 id="transactionsHeading">Transactions</h2>
+                    <p>Search and review recorded demo payments.</p>
+                </div>
+                <span class="transaction-result-count" id="transactionResultCount" aria-live="polite">0 transactions</span>
+            </header>
+
+            <div class="transactions-toolbar">
+                <label class="transaction-search">
+                    <span class="visually-hidden">Search transactions</span>
+                    <svg viewBox="0 0 24 24" width="17" height="17"
+                         fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+                    <input type="search" id="transactionSearch"
+                           placeholder="Search transaction, order, or customer..."
+                           autocomplete="off">
+                </label>
+
+                <div class="transaction-filters">
+                    <label class="visually-hidden" for="transactionDateFilter">Date range</label>
+                    <select id="transactionDateFilter">
+                        <option value="all">All dates</option>
+                        <option value="today">Today</option>
+                        <option value="7">Last 7 days</option>
+                        <option value="30">Last 30 days</option>
+                    </select>
+
+                    <label class="visually-hidden" for="transactionStatusFilter">Status</label>
+                    <select id="transactionStatusFilter">
+                        <option value="all">All statuses</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Refunded">Refunded</option>
+                        <option value="Voided">Voided</option>
+                    </select>
+
+                    <label class="visually-hidden" for="transactionMethodFilter">Payment method</label>
+                    <select id="transactionMethodFilter">
+                        <option value="all">All payment methods</option>
+                        <option value="Card">Card</option>
+                        <option value="Cash">Cash</option><option value="COD">Cash on delivery</option><option value="Installments">Installments</option>
+                    </select>
+
+                    <label class="visually-hidden" for="transactionChannelFilter">Sales channel</label>
+                    <select id="transactionChannelFilter">
+                        <option value="all">All channels</option>
+                        <option value="Retail Store">Retail Store</option>
+                        <option value="Online Store">Online Store</option><option value="Mobile">Mobile</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="transaction-table-wrapper">
+                <table class="transactions-table">
+                    <caption class="visually-hidden">Demo payment transaction records</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Transaction</th>
+                            <th scope="col">Date &amp; time</th>
+                            <th scope="col">Customer</th>
+                            <th scope="col">Payment method</th>
+                            <th scope="col">Channel</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Status</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionsTableBody"></tbody>
+                </table>
+
+                <div class="transactions-empty-state" id="transactionsEmptyState" hidden>
+                    <h3>No transactions found</h3>
+                    <p>Try another search or change the selected filters.</p>
+                    <button type="button" class="secondary-button" id="resetTransactionFilters">
+                        Clear filters
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <p class="transactions-footnote">
+            Demo records are held in page memory. No payments, refunds, or voids are processed, and changes reset when the page reloads.
+        </p>
+    </main>
+</div>
+
+<dialog class="transaction-dialog" id="transactionDialog" aria-labelledby="transactionDialogTitle">
+    <section class="transaction-dialog-card">
+        <header class="transaction-dialog-header">
+            <div>
+                <span class="transaction-dialog-eyebrow">Payment record</span>
+                <h2 id="transactionDialogTitle">Transaction details</h2>
+            </div>
+            <button type="button" class="transaction-dialog-close" id="closeTransactionDialog" aria-label="Close transaction details">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="m18 6-12 12M6 6l12 12"/>
+                </svg>
+            </button>
+        </header>
+        <div class="transaction-dialog-content" id="transactionDialogContent"></div>
+        <footer class="transaction-dialog-footer">
+            <a class="transaction-full-details-link" id="transactionFullDetailsLink"
+               href="{{ url_for('transaction_details_page') }}"
+               data-details-url="{{ url_for('transaction_details_page') }}">
+                Open full details
+            </a>
+            <button type="button" class="secondary-button" id="transactionDialogDone">Done</button>
+        </footer>
+    </section>
+</dialog>
+
+<script id="initial-transactions" type="application/json">{{ transactions | tojson }}</script>
+<script>
+    window.DEMO_DAY = {{ demo.stamp|tojson }};
+    window.INITIAL_TRANSACTIONS = JSON.parse(
+        document.getElementById('initial-transactions').textContent
+    );
+</script>
+{% include 'components/sidebar_scripts.html' %}
+<script src="{{ url_for('static', filename='js/core/utils.js') }}"></script>
+<script src="{{ url_for('static', filename='js/payments/payments_shared.js') }}"></script>
+<script src="{{ url_for('static', filename='js/payments/payments.js') }}"></script>
+{% include 'components/field_scripts.html' %}
+</body>
+</html>

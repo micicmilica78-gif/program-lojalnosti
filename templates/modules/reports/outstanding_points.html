@@ -1,0 +1,23 @@
+{% extends "modules/reports/loyalty_base.html" %}
+
+{% block loyalty_content %}
+<section class="transaction-statistics sales-summary-statistics" aria-label="Outstanding point metrics">
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Outstanding points</span><strong class="transaction-stat-value loyalty-placeholder" id="outstandingPointsTotal">Not available</strong><span class="transaction-stat-caption">Free and reserved</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Nominal RSD value</span><strong class="transaction-stat-value loyalty-placeholder" id="outstandingPointsLiability">Not available</strong><span class="transaction-stat-caption">Gross nominal value</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Value per point</span><strong class="transaction-stat-value currency-value" id="outstandingPointValue">RSD 1</strong><span class="transaction-stat-caption">V2.5 credit value</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Member balances recorded</span><strong class="transaction-stat-value" id="outstandingRecordedBalances">0</strong><span class="transaction-stat-caption">Current demo members</span></article>
+</section>
+
+<aside class="transaction-loyalty-note sales-summary-note" aria-label="Outstanding points policy">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div><strong>Debt is shown separately. A valid hold survives the grant expiry.</strong></div>
+</aside>
+
+<section class="transactions-section sales-summary-section">
+<h2>Current balances and grant age</h2>
+<div class="transaction-table-wrapper"><table class="transactions-table">
+<thead><tr><th>Member</th><th>Available</th><th>Reserved</th><th>Debt</th><th>Net</th><th>Source · age · balance · expiry</th></tr></thead>
+<tbody>{% for m in demo.members.values() %}{% set w=wallet(m) %}
+<tr><td>{{ m.id }}</td><td>{{ w.available }}</td><td>{{ w.reserved }}</td><td>{{ w.debt }}</td><td>{{ w.net }}</td><td>
+{% for g in m.grants if g.left+g.held %}<div><progress max="{{ w.total }}" value="{{ g.left+g.held }}"></progress> {{ g.source }} · {{ (demo.today-day_of(g.date)).days }} days · {{ g.left+g.held }} pts · {{ g.expiry or 'No expiry' }}</div>{% else %}—{% endfor %}
+</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}

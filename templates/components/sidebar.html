@@ -17,18 +17,26 @@
         </a>
 
         <h2>{{ module_name }}</h2>
+        <button class="mobile-menu-toggle" type="button" aria-expanded="false"
+                aria-controls="businessCard settingsSearch moduleNavigation">Menu</button>
     </div>
 
 
     <!-- BUSINESS CARD -->
-    <div class="business-container">
-        <details class="business-details">
+    <div class="business-container" id="businessCard">
+        <button type="button"
+                class="business-summary"
+                id="businessToggle"
+                aria-expanded="false"
+                aria-controls="businessInformation">
+            <span class="business-name">{{ business_name }}</span>
+        </button>
 
-            <summary class="business-summary">
-                <span class="business-name">{{ business_name }}</span>
-            </summary>
-
-            <div class="business-information">
+        <div class="business-information"
+             id="businessInformation"
+             aria-hidden="true"
+             inert>
+            <div class="business-information-inner">
 
                 <div class="business-info-group">
                     <span>Business ID</span>
@@ -65,20 +73,21 @@
                             <path d="M9 18v.01"/>
                         </svg>
 
-                        <span>Current Branch</span>
+                        <span>Primary branch</span>
                     </div>
 
                     <p class="branch-name">{{ branch_name }}</p>
                     <p class="branch-location">{{ branch_city }}, {{ country }}</p>
                     <p class="branch-address">{{ branch_address }}</p>
-                    <span class="branch-status">Active branch</span>
+                    <span class="branch-status">Demo location</span>
 
                 </div>
 
                 <button type="button"
                         class="business-collapse"
+                        id="businessCollapse"
                         aria-label="Collapse business information"
-                        onclick="this.closest('details').open = false;">
+                        aria-controls="businessInformation">
 
                     <svg viewBox="0 0 24 24" width="18" height="18"
                          fill="none" stroke="currentColor" stroke-width="2"
@@ -89,13 +98,16 @@
                 </button>
 
             </div>
-        </details>
+        </div>
     </div>
 
 
     <!-- SEARCH -->
-    <div class="sidebar-search">
-
+    <button type="button"
+            class="sidebar-search"
+            id="settingsSearch"
+            aria-haspopup="dialog"
+            aria-controls="sidebarSearchDialog">
         <svg viewBox="0 0 24 24" width="18" height="18"
              fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round">
@@ -103,15 +115,25 @@
             <path d="m21 21-4.35-4.35"/>
         </svg>
 
-        <input type="search"
-               id="settingsSearch"
-               placeholder="Search {{ module_name | lower }}...">
-
-    </div>
+        <span>Search</span>
+    </button>
 
 
     <!-- NAVIGATION -->
-    <nav class="sidebar-navigation">
+    <nav class="sidebar-navigation" id="moduleNavigation">
+
+        {% set section_icons = {
+            'Product Catalog': 'product-catalog', 'Inventory Management': 'inventory-management',
+            'Pricing & Promotions': 'pricing-promotions', 'Sales Analytics': 'sales-analytics',
+            'Program Overview': 'program-overview', 'Loyalty Analytics': 'loyalty-analytics',
+            'Customer Analytics': 'customer-analytics', 'Financial Reports': 'financial-reports',
+            'Operations': 'operations', 'Transactions': 'transactions', 'Checkout': 'checkout',
+            'Orders': 'orders', 'Team Management': 'team-management', 'Activity': 'activity',
+            'Members': 'members', 'Points & Rewards': 'points-rewards', 'Engagement': 'engagement',
+            'Member view': 'member-view', 'Account Settings': 'account-settings',
+            'Loyalty Program Settings': 'loyalty-program-settings',
+            'Store Management': 'store-management', 'Integrations': 'integrations'
+        } %}
 
         {% for category, subitems in categories.items() %}
 
@@ -119,69 +141,15 @@
 
                 <details {% if active_item is defined and active_item in subitems %}open{% endif %}>
 
-                    <summary>{{ category }}</summary>
+                    <summary>{% if category in section_icons %}<img class="nav-section-icon" src="{{ url_for('static', filename='img/sidebar/' ~ section_icons[category] ~ '.png') }}" alt="" aria-hidden="true">{% endif %}{{ category }}</summary>
 
                     <div class="sub-navigation">
 
                         {% for item in subitems %}
 
-                            {% if module == 'items' and item == 'Item Library' %}
-
-                                <a href="{{ url_for('item_library') }}"
-                                   class="nav-link {% if active_item is defined and active_item == item %}active{% endif %}">
-                                    {{ item }}
-                                </a>
-
-                            {% elif module == 'items' and item == 'Categories' %}
-
-                                <a href="{{ url_for('categories_page') }}"
-                                   class="nav-link {% if active_item is defined and active_item == item %}active{% endif %}">
-                                    {{ item }}
-                                </a>
-
-                            {% elif module == 'items' and item == 'Brands' %}
-
-                                <a href="{{ url_for('brands_page') }}"
-                                   class="nav-link {% if active_item is defined and active_item == item %}active{% endif %}">
-                                    {{ item }}
-                                </a>
-
-                            {% elif module == 'items' and item == 'Product Variants' %}
-
-                                <a href="{{ url_for('product_variants_page') }}"
-                                   class="nav-link {% if active_item is defined and active_item == item %}active{% endif %}">
-                                    {{ item }}
-                                </a>
-
-                            {% elif module == 'items' and item == 'Units' %}
-
-                                <a href="{{ url_for('units_page') }}"
-                                   class="nav-link {% if active_item is defined and active_item == item %}active{% endif %}">
-                                    {{ item }}
-                                </a>
-
-                            {% elif module == 'items' and item == 'Modifiers' %}
-
-                                <a href="{{ url_for('modifiers_page') }}"
-                                   class="nav-link {% if active_item is defined and active_item == item %}active{% endif %}">
-                                    {{ item }}
-                                </a>
-
-                            {% elif module == 'items' and item == 'Custom Attributes' %}
-
-                                <a href="{{ url_for('custom_attributes_page') }}"
-                                   class="nav-link {% if active_item is defined and active_item == item %}active{% endif %}">
-                                    {{ item }}
-                                </a>
-
-                            {% else %}
-
-                                <a href="#" class="nav-link">
-                                    {{ item }}
-                                </a>
-
-                            {% endif %}
-
+                            <a href="{{ url_for(program_links[module,item]) }}"
+                               class="nav-link{% if active_item==item %} active{% endif %}"
+                               {% if active_item==item %}aria-current="page"{% endif %}>{{ item }}</a>
                         {% endfor %}
 
                     </div>
@@ -191,5 +159,37 @@
         {% endfor %}
 
     </nav>
+
+    <dialog class="sidebar-search-dialog" id="sidebarSearchDialog" aria-label="Search navigation">
+        <div class="search-dialog-header">
+            <svg class="search-dialog-icon" viewBox="0 0 24 24" width="24" height="24"
+                 fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.35-4.35"/>
+            </svg>
+
+            <div class="search-dialog-input-wrap" id="searchInputWrap">
+                <span class="search-animated-placeholder" id="searchAnimatedPlaceholder" aria-hidden="true"></span>
+                <input type="search"
+                       class="search-dialog-input"
+                       id="sidebarSearchInput"
+                       aria-label="Search this menu"
+                       autocomplete="off">
+            </div>
+
+            <button type="button" class="search-dialog-close" id="closeSidebarSearch" aria-label="Close search">
+                <svg viewBox="0 0 24 24" width="16" height="16"
+                     fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m18 6-12 12M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="search-dialog-divider"></div>
+        <div class="search-category-chips" id="sidebarSearchCategories" role="group" aria-label="Navigation categories"></div>
+        <div class="search-dialog-results" id="sidebarSearchResults" aria-live="polite"></div>
+    </dialog>
 
 </aside>

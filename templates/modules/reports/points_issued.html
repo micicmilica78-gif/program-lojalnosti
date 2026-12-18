@@ -1,0 +1,22 @@
+{% extends "modules/reports/loyalty_base.html" %}
+
+{% block loyalty_content %}
+<section class="transaction-statistics sales-summary-statistics" aria-label="Points issued metrics">
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Points issued</span><strong class="transaction-stat-value loyalty-placeholder" id="issuedPointsTotal">Not available</strong><span class="transaction-stat-caption">Regular and bonus grants</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Average points per purchase</span><strong class="transaction-stat-value loyalty-placeholder" id="issuedPointsAverage">Not available</strong><span class="transaction-stat-caption">Purchase points per earning order</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Earning events recorded</span><strong class="transaction-stat-value" id="issuedEventCount">0</strong><span class="transaction-stat-caption">Current demo ledger</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Point value</span><strong class="transaction-stat-value currency-value" id="issuedPointValue">RSD 1</strong><span class="transaction-stat-caption">Configurable value per point</span></article>
+</section>
+
+<aside class="transaction-loyalty-note sales-summary-note" aria-label="Points issuance note">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div><strong>Purchase awards use the rate locked for the order.</strong></div>
+</aside>
+
+<section class="transactions-section sales-summary-section" aria-labelledby="pointsIssuedChartTitle">
+    <header class="transactions-section-heading sales-summary-heading"><div><h2 id="pointsIssuedChartTitle">Points issued over time</h2><p>Recorded earning events only</p></div></header>
+    <div class="loyalty-chart-scroll"><div class="loyalty-issued-chart" id="pointsIssuedChart" role="img" aria-label="Points issued over time"></div></div>
+    <div class="loyalty-chart-empty" id="pointsIssuedEmpty"><h3>No points issued in demo data</h3><p>The ledger contains no point-earning events. This chart will populate when earned points are recorded.</p></div>
+</section>
+<p class="sales-summary-footnote">Points are rounded down once and allocated to individual units.</p>
+{% endblock %}

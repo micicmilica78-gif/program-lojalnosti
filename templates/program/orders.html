@@ -1,0 +1,215 @@
+{% macro act(o,u=none) %}
+    {{ hidden('order',o.id) }}
+    {% if u %}
+        {{ hidden('unit',u.id) }}
+    {% endif %}
+{% endmacro %}
+{% if view=='refunds' %}
+    {% call panel('Accepted returns',true) %}
+        {% set rows=[] %}
+        {% for r in d.refunds %}
+            {% set _=rows.append([r.id,r.order,r.date[:10],r.unit,r.cash,r.gift,r.reason,'Within 30 days' if r.window else 'Level only']) %}
+        {% endfor %}
+        {{ table('Return|Original|Accepted|Unit|Cash RSD|Gift RSD|Reason|Loyalty',rows) }}
+        <p>Open a delivered unit to accept a return or record an exchange. Statutory rights are independent of the 30-day point window.</p>
+        {{ link('all_orders','Select an order') }}
+    {% endcall %}
+{% elif view=='voids' %}
+    {% call panel('Voided transactions',true) %}
+        {% set rows=[] %}
+        {% for o in d.orders %}
+            {% for u in o.units if u.state=='Cancelled' %}
+                {% set _=rows.append([order_link(o),u.id,u.name,u.paid,u.points,o.reservation,o.payment]) %}
+            {% endfor %}
+        {% endfor %}
+        {{ table('Original|Unit|Name|Value RSD|Points|Reservation|Payment',rows) }}
+    {% endcall %}
+{% elif view=='partners' %}
+    {% call panel('Partner settlement') %}
+        <p>Demo partner bank · RSD 5.000 exclusive threshold on eligible online card payments. One award of 1.000 points per member. Only eligibility confirmation is recorded.</p>
+        {% for o in d.orders if o.bank %}
+            <p>{{ order_link(o) }} · {{ o.member_id }} · {{ o.cash|display }} RSD · {{ o.reservation }}</p>
+        {% endfor %}
+    {% endcall %}
+{% else %}
+    {% set sel=request.args.get('order') %}
+    {% if not sel %}
+        {% if view=='incidents' %}
+            {% call panel('Fiscal receipts awaiting points') %}
+                {% for uid,job in d.pending_sync.items() %}
+                    <form method="post" class="fields">
+                        {{ hidden('order',job.order) }}
+                        {{ hidden('unit',uid) }}
+                        <span>{{ uid }} · {{ job.checks }} checks · {{ 'Synchronized' if job.done else 'Escalated' if job.escalated else 'Waiting for connection' }}</span>
+                        {% if not job.done %}
+                            {{ submit('sync','Restore connection and retry') }}
+                        {% endif %}
+                    </form>
+                {% else %}
+                    <p>All identified receipts are synchronized.</p>
+                {% endfor %}
+            {% endcall %}
+        {% endif %}
+        {% set pending=d.orders|selectattr('reservation','in',['Reserved','Confirmed','Checking'])|list %}
+        {% if view=='incidents' %}
+            {% set checking=pending|selectattr('reservation','equalto','Checking')|list %}
+            {{ cards([('Payment checks',checking|length,'Points remain blocked'),('Oldest check',(((d.clock()-(checking|map(attribute='unknown')|min))/60)|int|string+' min') if checking else '—','Time awaiting confirmation'),('Escalated',checking|selectattr('escalated')|list|length,'Requires IT review'),('Receipts waiting',d.pending_sync.values()|rejectattr('done')|list|length,'Awaiting sync')]) }}
+        {% else %}
+        {{ cards([('Orders',d.orders|length,'All channels'),('In progress',pending|length,'Open units'),('Payment checks',pending|selectattr('reservation','equalto','Checking')|list|length,'Keep points blocked'),('Returns',d.refunds|length,'Accepted units')]) }}
+        <div class="links">
+            {{ link('pos','POS Checkout') }}
+            {{ link('cart','Online Cart') }}
+            {{ link('incidents','Payment checks') }}
+            {{ link('dashboard','Demo clock') }}
+        </div>
+        {% endif %}
+        {% call panel(active_item,true) %}
+            {% if view=='orders' %}
+                <div class="fields">
+                    <label>Store<select data-column="3"><option value="">All stores</option>{% for name in d.stores.values() %}<option>{{ name }}</option>{% endfor %}</select></label>
+                    <label>Channel<select data-column="4"><option value="">All channels</option>{% for value in channels[1:] %}<option>{{ value }}</option>{% endfor %}</select></label>
+                    <label>Payment<select data-column="6"><option value="">All payment statuses</option>{% for value in d.orders|map(attribute='payment')|unique|sort %}<option>{{ value }}</option>{% endfor %}</select></label>
+                    <label>Reservation<select data-column="7"><option value="">All reservations</option>{% for value in d.orders|map(attribute='reservation')|unique|sort %}<option>{{ value }}</option>{% endfor %}</select></label>
+                </div>
+            {% endif %}
+            {% set rows=[] %}
+            {% for o in d.orders if (view!='shipments' or o.channel!='Retail Store') and (view!='incidents' or o.reservation=='Checking' or o.late) %}
+                {% set open=o.units|selectattr('state','equalto','Pending')|list|length %}
+                {% set closed=o.units|selectattr('delivered','defined')|list|length %}
+                {% set sent=o.units|selectattr('sent','defined')|list|length %}
+                {% set _=rows.append([order_link(o),o.date[:10],o.member_id or 'Guest',d.stores[o.store],o.channel,o.method,o.payment,o.reservation,'Partial' if open and closed else 'In transit' if open and sent else 'Pending' if open else 'Cancelled' if not closed else 'Closed',closed,o.total]) %}
+            {% endfor %}
+            {{ table('Order|Date|Member|Store|Channel|Method|Payment|Reservation|Fulfillment|Receipts|RSD',rows) }}
+        {% endcall %}
+    {% else %}
+        {% for o in d.orders if o.id==sel %}
+            <div class="links">
+                {{ link('all_orders','All orders') }}
+                {% if o.member_id %}
+                    {{ link('customer_profiles','Customer profile',o.member_id) }}
+                {% endif %}
+                <a href="{{ url_for('transaction_details_page',transaction_id=o.id|replace('ORD-','TXN-')) }}">Transaction details</a>
+            </div>
+            {% call panel(o.id) %}
+                <p>{{ o.member_id or 'Guest' }} · {{ o.channel }} · {{ o.method }} · {{ o.payment }} · {{ o.reservation }} · {{ o.delivery }} {{ o.fee|display }} RSD · Total {{ o.total|num }} RSD</p>
+                {% if o.recheck %}
+                    <p class="notice">Points changed. This hold was released. Review a new estimate and accept any new amounts before paying.</p>
+                    <a href="{{ url_for('pos_page' if o.channel=='Retail Store' else 'cart_page',member_id=o.member_id,store=o.store,recheck=o.id,replacement=o.replacement or none) }}">Review revised purchase</a>
+                {% endif %}
+                {% if o.replacement %}
+                    <p>Replacement for
+                    <a href="{{ url_for('all_orders_page',order=o.replacement.rsplit('-',1)[0]) }}">{{ o.replacement }}</a></p>
+                {% endif %}
+                <p>{{ o.consent }} · Rate {{ (o.rate/100)|num }}% · Version {{ o.version }} · Revision {{ o.revision }} · {{ o.date[:16]|display }} · {{ d.stores[o.store] }}</p>
+                {% if o.adjustment %}
+                    <p>Original charge {{ o.captured|display }} RSD · Cumulative adjustment {{ o.adjustment|display }} RSD credit</p>
+                {% endif %}
+                {% if o.revisions %}
+                    <details>
+                        <summary>Earlier calculations</summary>
+                        {% for r in o.revisions %}
+                            <p>{{ r.time|display }} · Revision {{ r.revision }} · {{ r.total|display }} RSD</p>
+                            {{ table('Unit|Status|Expected|Used',r.units) }}
+                        {% endfor %}
+                    </details>
+                {% endif %}
+                {% if o.reservation=='Checking' %}
+                    <p role="alert">Payment outcome unknown. Points remain blocked. {{ o.checks }} checks · {{ 'Escalated to IT' if o.escalated else 'Review after 30 minutes' }}</p>
+                {% endif %}
+                {% if o.late %}
+                    <p>Delivery overdue · escalated after 14 days. Confirm cancellation before release.</p>
+                {% endif %}
+                {% if o.reservation in ['Reserved','Checking'] %}
+                    <form class="fields" method="post">
+                        {{ act(o) }}
+                        {% if o.deadline and o.reservation=='Reserved' %}
+                            <span>{{ ((o.deadline-d.clock())/60)|round(1) }} min left</span>
+                        {% endif %}
+                        {{ submit('capture','Confirm successful payment') }}
+                        {% if o.reservation=='Reserved' %}
+                            {{ submit('unknown','Unknown outcome',false) }}
+                        {% endif %}
+                        {{ submit('fail','Confirm failure',false) }}
+                    </form>
+                {% endif %}
+                {% if o.reservation in ['Reserved','Confirmed'] %}
+                    <form class="fields" method="post">
+                        {{ act(o) }}
+                        {{ field('reason','Reason for cancellation') }}
+                        {{ submit('cancel','Cancel all remaining units',false) }}
+                    </form>
+                    {% if o.member_id and o.channel!='Retail Store' and not o.units|selectattr('sent','defined')|list and not o.units|selectattr('delivered','defined')|list %}
+                        <form class="fields" method="post">
+                            {{ act(o) }}
+                            {{ rewards(o.store) }}
+                            {% for sku,r in d.rewards.items() %}
+                                {{ hidden('version_'+sku,r.version) }}
+                            {% endfor %}
+                            {{ checkbox('accept','Accept extra points and joint delivery') }}
+                            {{ submit('add_reward','Add before packing',false) }}
+                        </form>
+                    {% endif %}
+                {% endif %}
+            {% endcall %}
+            {% for u in o.units %}
+                {% call panel(u.name+' · '+u.state) %}
+                    <small>{{ u.id }} · {{ u.sku }} · {{ u.receipt or 'No receipt' }} · {{ u.delivered|display or 'Awaiting realization' }} {{ u.returned|display }}</small>
+                    {{ table('List RSD|Offer|Saving|Points used|Gift|Cash paid or due|Level basis|Points earned or expected',[[u.price,u.promo_name or u.promo,u.discount,u.points,u.gift,u.paid,u.basis,u.earn+u.extra]]) }}
+                    {% if u.state=='Pending' and o.reservation!='Checking' %}
+                        {% if o.payment=='Captured' or o.method=='COD' %}
+                            <form class="fields" method="post">
+                                {{ act(o,u) }}
+                                {% if not u.sent %}
+                                    {{ submit('send','Mark dispatched',false) }}
+                                {% endif %}
+                                {{ submit('deliver','Confirm delivery, payment and receipt') }}
+                            </form>
+                        {% endif %}
+                        {% set remaining=o.units|rejectattr('id','equalto',u.id)|selectattr('state','in',['Pending','Delivered'])|list %}
+                        {% if not remaining|rejectattr('reward')|list %}
+                            {% set remaining=remaining|selectattr('state','equalto','Delivered')|list %}
+                        {% endif %}
+                        {% set newfee=shipping(o.level,remaining|sum(attribute='shipping_base'),o.delivery,o.threshold) if remaining and not o.units|selectattr('sent','defined')|list and not o.units|selectattr('delivered','defined')|list else o.fee if remaining else 0 %}
+                        <form method="post" class="fields">
+                            {{ act(o,u) }}
+                            {{ hidden('revision',o.revision) }}
+                            {{ field('reason','Cancellation reason') }}
+                            {{ checkbox('accept','Accept remaining RSD '+((remaining|sum(attribute='paid')+newfee)|num)+' including delivery '+(newfee|num)+' · '+(remaining|sum(attribute='points')|num)+' pts') }}
+                            {{ checkbox('merchant','Store unavailable · preserve delivery') }}
+                            {{ submit('cancel','Cancel unit',false) }}
+                        </form>
+                    {% elif u.state=='Delivered' %}
+                        {% if u.sync_pending %}
+                            <form method="post" class="fields">
+                                {{ act(o,u) }}
+                                <span>Receipt recorded · awaiting points</span>
+                                {{ submit('sync','Restore connection and retry') }}
+                            </form>
+                        {% endif %}
+                        <form method="post" class="fields">
+                            {{ act(o,u) }}
+                            {{ field('reason','Return or exchange reason') }}
+                            {{ checkbox('restock','Resellable',true) }}
+                            {{ submit('return','Accept return',false) }}
+                            {{ submit('exchange','Same SKU exchange',false) }}
+                            {% if not u.reward %}
+                                {{ submit('replace','Return and start replacement',false) }}
+                            {% endif %}
+                        </form>
+                    {% elif u.reason %}
+                        <p>{{ u.reason }}</p>
+                        {% if u.replacement_requested %}
+                            {% for other in d.orders if other.replacement==u.id and other.reservation!='Cancelled' %}
+                                <p>Replacement · {{ order_link(other) }}</p>
+                            {% else %}
+                                <a href="{{ url_for('pos_page' if o.channel=='Retail Store' else 'cart_page',member_id=o.member_id or mid,store=o.store,replacement=u.id) }}">Continue replacement</a>
+                            {% endfor %}
+                        {% endif %}
+                    {% endif %}
+                {% endcall %}
+            {% endfor %}
+        {% else %}
+            Order not found.
+        {% endfor %}
+    {% endif %}
+{% endif %}

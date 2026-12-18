@@ -1,0 +1,112 @@
+{% set pos=view=='pos' %}
+{% set replacement=quote.replacement if quote else request.args.get('replacement','') %}
+{% set source=namespace(buyer='member',channel='Online Store') %}
+{% if not pos and d.rewards.get(request.args.get('pickup'),{}).get('channel')=='Mobile' %}
+    {% set source.channel='Mobile' %}
+{% endif %}
+{% if replacement %}
+    {% for order in d.orders if order.units|selectattr('id','equalto',replacement)|list %}
+        {% set source.buyer='member' if order.member_id else 'guest' if order.params.get('regular',true) else 'business' %}
+        {% set source.channel=order.channel %}
+    {% endfor %}
+    <p class="notice">Replacement for {{ replacement }} · The return is recorded. Select a different product and confirm the new purchase separately.</p>
+{% endif %}
+{% if quote %}
+    {{ cards([('To pay',(quote.total|num)+' RSD','Reward pickup' if pos and quote.reward_points and not quote.total else quote.method),('Points used',quote.credit+quote.reward_points,'Discount and rewards'),('Expected',quote.earn,'Regular and student points'),('Level spend',quote.basis,'Eligible RSD')]) }}
+    {% call panel('Review your selection') %}
+        <p>{{ quote.member_id or 'Guest' }} ·
+        {% if quote.active_member %}
+            {{ m.level }} · {{ w.available|num }} available · {{ (w.available-quote.credit-quote.reward_points)|num }} after spending ·
+        {% endif %}
+        {{ d.stores[quote.store] }} · {{ quote.channel }} · Shipping base {{ quote.shipping_base|num }} RSD · {{ quote.delivery }} · Delivery {{ quote.fee|display }} RSD · Gift card {{ quote.gift|display }} RSD · {{ (quote.rate/100)|num }}% earnings</p>
+        {% set rows=[] %}
+        {% for u in quote.units %}
+            {% set _=rows.append([u.name,u.price,u.promo_name or u.promo,u.discount,u.limit,u.points,u.paid,u.earn+u.extra]) %}
+        {% endfor %}
+        {{ table('Unit|Price|Applied|Savings|Point limit|Points used|Pay RSD|Earn',rows) }}
+        <p>{{ quote.subtotal|display }} RSD less {{ quote.discount|display }} RSD in promotions and {{ quote.credit|display }} RSD in point discounts. Rewards use {{ quote.reward_points|display }} points. {{ 'Partner bonus pending · 1.000 points.' if quote.bank }}</p>
+        {% for reason in quote.reasons %}
+            <p>{{ reason }}</p>
+        {% endfor %}
+        <form method="post">
+            {{ hidden('key',key) }}
+            {{ hidden('member_id',mid) }}{{ hidden('store',quote.store if quote else store) }}
+            {% if quote.credit or quote.reward_points %}
+                {{ checkbox('accept',('Customer agreed verbally to use ' if pos else 'I want to use ')+((quote.credit+quote.reward_points)|num)+' points') }}
+            {% endif %}
+            {% if pos and quote.member_id and not quote.credit and not quote.reward_points %}
+                {{ select('outage','Receipt synchronization',[('','Connected'),('retry','Reconnect after one minute'),('offline','Stay offline until manual retry')]) }}
+            {% endif %}
+            <div class="fields">
+                {{ submit('reserve','Confirm cash on delivery' if quote.method=='COD' else 'Reserve only',false) }}
+                {% if quote.method!='COD' %}
+                    <button class="primary-button" name="action" value="reserve" onclick="this.form.elements.complete.disabled=false">{{ 'Confirm pickup and issue receipt' if pos and quote.reward_points and not quote.total else 'Pay and issue receipt' if pos else 'Pay and confirm order' }}</button><input name="complete" value="1" type="hidden" disabled>
+                {% endif %}
+                <a href="{{ request.path }}?store={{ quote.store }}&amp;member_id={{ mid }}&amp;replacement={{ replacement|urlencode }}">Start over</a>
+            </div>
+        </form>
+    {% endcall %}
+{% else %}
+    {% call panel('Store purchase' if pos else 'Build your cart') %}
+        <form method="post" data-checkout>
+            {% if recheck %}
+                <p class="notice">New purchase estimate. Check the restored selection, any extra rewards, and current points. Confirm only after reviewing the new totals.</p>
+                <script type="application/json" data-recheck>{{ recheck|tojson }}</script>
+            {% endif %}
+            {{ hidden('member_id',mid) }}{{ hidden('store',quote.store if quote else store) }}
+            {{ hidden('replacement',replacement) }}
+            {% if pos %}
+                {{ hidden('pos','yes') }}
+            {% endif %}
+            <div class="fields">
+                {{ select('buyer','Account',[('member','Member'),('guest','Guest'),('business','Business')],source.buyer) }}
+                {% if pos %}
+                    <label>Cashier<select name="cashier">{% for id,branch in d.cashiers.items() if branch==store %}<option>{{ id }}</option>{% endfor %}</select></label>
+                    {{ field('scan','Scan token','','text',false) }}
+                    {{ checkbox('simulate','Simulate scanning selected phone',true) }}
+                {% else %}
+                    {{ select('channel','Channel',['Online Store','Mobile'],source.channel) }}
+                {% endif %}
+            </div>
+            {% if m.status=='Active' %}
+                <p data-member-only>{{ m.level }} · {{ w.available|num }} points available · {{ w.reserved|display }} reserved</p>
+            {% endif %}
+            <h3>Products and rewards</h3>
+            {% if pos and m.status=='Active' and not replacement %}
+                <div data-member-only>{{ checkbox('pickup_only','Reward pickup only',request.args.get('pickup') in d.rewards) }}</div>
+            {% endif %}
+            <div class="fields item-fields" data-products>
+                {{ goods() }}
+                {{ field('qty','Quantity',1,'number') }}
+            </div>
+            <div class="fields item-fields" data-products>
+                {{ goods('second',true) }}
+                {{ field('qty2','Second quantity',1,'number') }}
+            </div>
+            {% if m.status=='Active' %}
+                <div data-member-only>
+                    <div class="fields item-fields">
+                        {{ rewards(store) }}
+                        {{ field('rewards','Reward quantity',1,'number') }}
+                    </div>
+                    <p data-recommend>Choose compatible accessories from the reward catalog. {{ 'Select reward pickup only to redeem without a purchase.' if pos else 'Rewards ship with regular goods at no additional charge.' }}</p>
+                </div>
+            {% endif %}
+            <h3 data-products>Payment and delivery</h3>
+            <div class="fields" data-payment>
+                {{ select('method','Payment',['Card','Cash','Installments'] if pos else ['Card','COD','Installments']) }}
+                {{ field('gift','Gift card · RSD',0,'number') }}
+                {{ select('delivery','Delivery',['Pickup'] if pos else ['Pickup','Standard','Express']) }}
+                {% if not pos %}
+                    {{ checkbox('bank','Demo partner card') }}
+                {% endif %}
+            </div>
+            <div class="fields">
+                <button class="primary-button" name="action" value="quote" data-calculate>Calculate purchase</button>
+                {% if m.status=='Active' %}
+                    <button class="secondary-button" data-member-only name="action" value="quote_points">Calculate with point discount</button>
+                {% endif %}
+            </div>
+        </form>
+    {% endcall %}
+{% endif %}

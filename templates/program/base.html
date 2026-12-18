@@ -1,0 +1,202 @@
+{% macro cards(data) %}
+    <section class="cards">
+        {% for label,value,caption in data %}
+            <article class="transaction-stat-card">
+                <span class="transaction-stat-label">{{ label }}</span><strong>{{ value|display }}</strong>
+                <small>{{ caption }}</small>
+            </article>
+        {% endfor %}
+    </section>
+{% endmacro %}
+{% macro panel(title,search=false) %}
+    <section class="panel">
+        <div class="bar">
+            <h2>{{ title }}</h2>
+            {% if search %}
+                <label class="program-search">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                    <input type="search" aria-label="Search {{ title }}" placeholder="Search {{ title|lower if title|length<21 else 'records' }}…" data-filter>
+                </label>
+            {% endif %}
+        </div>
+        {{ caller() }}
+    </section>
+{% endmacro %}
+{% macro table(head,rows) %}
+    <div class="scroll" tabindex="0" role="region" aria-label="{{ head.split('|')[0] }} records">
+        {% set columns=head.split('|') %}
+        <table><thead><tr>
+        {% for h in head.split('|') %}
+            <th scope="col"{% if rows and rows[0][loop.index0] is number %} class="numeric"{% endif %}>{{ h }}</th>
+        {% endfor %}
+        </tr></thead><tbody>
+        {% for row in rows %}
+            <tr>
+            {% for field in row %}
+                <td{% if field is number %} class="numeric"{% elif columns[loop.index0] in ['Date','Time','Reference','Unit','Order','SKU','ID','Origin','Grant','Expires','Joined','Member','Original','Start','End'] %} class="nowrap"{% endif %}>{{ field|display }}</td>
+            {% endfor %}
+            </tr>
+        {% else %}
+            <tr><td colspan="{{ columns|length }}">No matching records yet.</td></tr>
+        {% endfor %}
+        </tbody></table>
+    </div>
+{% endmacro %}
+{% macro link(endpoint,label,id='') %}
+    <a href="{{ url_for(endpoint+'_page',member_id=id) if id else url_for(endpoint+'_page') }}">{{ label }}</a>
+{% endmacro %}
+{% macro hidden(k,v) %}
+    <input type="hidden" name="{{ k }}" value="{{ v }}">
+{% endmacro %}
+{% macro field(k,label,v='',type='text',required=true) %}
+    <label>{{ label }}<input type="{{ type }}" name="{{ k }}" value="{{ v }}" maxlength="250" {% if required %}required{% endif %}></label>
+{% endmacro %}
+{% macro select(k,label,options,current='') %}
+    <label>{{ label }}<select name="{{ k }}">
+    {% for opt in options %}
+        {% set a,b=(opt,opt) if opt is string else opt %}
+        <option value="{{ a }}" {{ "selected" if a==current }}>{{ b }}</option>
+    {% endfor %}
+    </select></label>
+{% endmacro %}
+{% macro checkbox(k,label,on=false) %}
+    <label class="check"><input type="checkbox" name="{{ k }}" {% if on %}checked{% endif %}>{{ label }}</label>
+{% endmacro %}
+{% macro submit(action,label,primary=true) %}
+    <button name="action" value="{{ action }}" class="{{ 'primary-button' if primary else 'secondary-button' }}">{{ label }}</button>
+{% endmacro %}
+{% macro goods(k='sku',optional=false) %}
+    <label>{{ "Second product · optional" if optional else "Product" }}<select name="{{ k }}">
+    {% if optional %}
+        <option value="">None</option>
+    {% endif %}
+    {% for sku,p in d.goods.items() if p.price %}
+        <option value="{{ sku }}" data-category="{{ p.category }}" {% if view in ('pos','cart') and not optional and sku=='DEMO-10K' %}selected{% endif %}>{{ p.name }} · {{ sku }} · {{ (p.online if view=='cart' else p.price)|num }} RSD</option>
+    {% endfor %}
+    </select></label>
+{% endmacro %}
+{% macro rewards(branch) %}
+    <label>Reward<select name="reward">
+    <option value="">None</option>
+    {% for sku,r in d.rewards.items() if r.active and r.start<=d.stamp<=r.end %}
+        <option value="{{ sku }}" {{ "selected" if request.args.get("pickup")==sku }} data-match="{{ r.match }}" data-channel="{{ r.channel }}" data-stock="{{ d.available(sku,branch) }}" data-sku="{{ r.match_sku }}">{{ r.name }} · {{ r.points|num }} pts · {{ d.levels[r.tier].name }} · {{ d.available(sku,branch) }} available · {{ r.channel }}</option>
+    {% endfor %}
+    </select></label>
+{% endmacro %}
+{% macro member_choice(label='Select a demo member') %}
+    <label>{{ label }}<select name="member_id" id="demoMember" data-change>
+    {% for person in d.members.values() %}
+        <option value="{{ person.id }}" {{ 'selected' if person.id==mid }}>{{ person.display_name }} · {{ person.id }}</option>
+    {% endfor %}
+    </select></label>
+    <span class="tag">{{ m.status }}</span>
+{% endmacro %}
+{% macro event_detail(e) %}
+    <details class="event-detail">
+        <summary>Details</summary>
+        <p>{{ e.reason }}{% if e.purchase_id %} · <span class="nowrap">{{ e.purchase_id }}</span>{% endif %}</p>
+        <small>{{ e.channel }} · {{ e.id }} · v{{ e.version }}{% if view!='portal' %} · {{ e.actor }}{% endif %}</small>
+    </details>
+{% endmacro %}
+{% macro ledger(events) %}
+    {% set rows=[] %}
+    {% for e in events %}
+        {% set account=[e.member_id] if view=='activity' else [] %}
+        {% set _=rows.append([e.date|display]+account+[e.type,e.points_change,e.balance_before,e.balance_after,event_detail(e)]) %}
+    {% endfor %}
+    {{ table('Date|'+('Member|' if view=='activity' else '')+'Event|Points|Net before|Net after|Reference',rows) }}
+{% endmacro %}
+{% macro order_link(o) %}
+    <a href="{{ url_for('all_orders_page',order=o.id) }}">{{ o.id }}</a>
+{% endmacro %}
+{% macro stats(person) %}
+    {% set b=wallet(person) %}
+    {{ cards([('Available',b.available,'Ready to spend'),('Reserved',b.reserved,'Included in unused'),('Expected',person.expected,'Awaiting eligibility'),('Debt',b.debt,'Covered by future grants')]) }}
+    <p>Unused <b>{{ b.total|num }}</b> · Net balance <b>{{ b.net|num }}</b> · {{ person.level }} · {{ person.spend|num }} RSD over 24 months</p>
+{% endmacro %}
+{% set levels=[('0','Tier 1'),('1','Tier 2'),('2','Special Tier')] %}
+{% set channels=['All','Retail Store','Online Store','Mobile'] %}
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>{{ page_title }} | {{ business_name }}</title>
+        {% include 'components/layout_styles.html' %}
+        {% for css in ['core/components','core/items_standard','payments/payments','program/program'] %}
+            <link rel="stylesheet" href="{{ url_for('static',filename='css/'+css+'.css') }}">
+        {% endfor %}
+        {% set use_shared_theme = module in ['items', 'payments', 'customers', 'settings', 'reports'] %}
+        {% if use_shared_theme %}
+            <link rel="stylesheet" href="{{ url_for('static', filename='css/core/shared_theme.css') }}">
+        {% endif %}
+    </head>
+    <body>
+        <div class="app-layout">
+            {% include 'components/sidebar.html' %}
+            <main class="main-content payments-page program module-{{ module }}">
+                <header class="page-header payments-page-header">
+                    <div>
+                        <div class="breadcrumb">
+                            {{ module_name }}
+                            <span>/</span> {{ group_title }}
+                        </div>
+                        <h1>{{ page_title }}</h1>
+                        <p class="page-description">{{ page_description }}</p>
+                    </div>
+                    <div class="page-tools">
+                        <a class="demo-data-badge" href="{{ url_for('dashboard_page') }}" title="Open demo controls. Changes reset on logout or restart. No live messages or payments.">Demo · {{ d.stamp|display }}</a>
+                        {% if view=='members' %}<a class="primary-button" href="{{ url_for('register_page') }}">＋ Register member</a>{% endif %}
+                    </div>
+                </header>
+                {% if notice %}
+                    <div role="status" class="notice">
+                        {{ notice }}
+                    </div>
+                {% endif %}
+                {% if error %}
+                    <div role="alert" class="notice error">
+                        {{ error }}
+                    </div>
+                {% endif %}
+                {% if view in ['inventory','pos','cart','catalog'] and not quote %}
+                    <form class="fields branch-choice" method="get">
+                        {% if view in ['cart','pos'] and not request.args.get('replacement') %}
+                            {{ member_choice('Demo shopper' if view=='cart' else 'Demo member') }}
+                        {% else %}
+                            {{ hidden('member_id',mid) }}
+                        {% endif %}
+                        {% for key in ['mode','replacement','pickup','recheck'] if request.args.get(key) %}{{ hidden(key,request.args[key]) }}{% endfor %}
+                        <label>{{ 'Store' if view=='pos' else 'Fulfillment location' }}
+                        <select name="store" data-change>
+                            {% for key,name in d.stores.items() %}<option value="{{ key }}" {{ 'selected' if store==key }}>{{ name }}</option>{% endfor %}
+                        </select></label>
+                        <span class="tag">Sales system · Simulated</span>
+                    </form>
+                {% endif %}
+                {% if not quote and not request.args.get('replacement') and view in ['profile','student','consents','management','requests'] %}
+                    <form class="fields" method="get">{{ member_choice() }}</form>
+                {% endif %}
+                {% if view in ['rules','redemption','registration','levels','fulfillment'] %}
+                    {% include 'program/rules.html' %}
+                {% elif view in ['members','profile','activity','portal','consents','register','student','requests','management','reviews'] %}
+                    {% include 'program/members.html' %}
+                {% elif view in ['cart','pos'] %}
+                    {% include 'program/checkout.html' %}
+                {% elif view in ['orders','partners','refunds','voids','shipments','incidents'] %}
+                    {% include 'program/orders.html' %}
+                {% else %}
+                    {% include 'program/admin.html' %}
+                {% endif %}
+                {% if view in ['dashboard','cart','pos','register','portal','consents'] %}
+                    <p class="muted">Simulated data only. Signing out or restarting clears changes. No live payments or messages.</p>
+                {% endif %}
+            </main>
+        </div>
+        {% include 'components/sidebar_scripts.html' %}
+        <script src="{{ url_for('static', filename='js/program/program.js') }}"></script>
+        {% if use_shared_theme %}
+            {% include 'components/field_scripts.html' %}
+        {% endif %}
+    </body>
+</html>

@@ -1,0 +1,76 @@
+{% extends "modules/staff/base.html" %}
+
+{% block staff_content %}
+<section class="staff-statistics" aria-label="Schedule summary">
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Scheduled shifts</span>
+        <strong class="staff-stat-value" id="scheduleShiftCount">0</strong>
+        <span class="staff-stat-caption">Illustrative current-week rota</span>
+    </article>
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Team members scheduled</span>
+        <strong class="staff-stat-value" id="scheduleMemberCount">0</strong>
+        <span class="staff-stat-caption">Members with a demo shift</span>
+    </article>
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Branch</span>
+        <strong class="staff-stat-value staff-stat-value-text">{{ branch_name }}</strong>
+        <span class="staff-stat-caption">Current business branch</span>
+    </article>
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Publishing</span>
+        <strong class="staff-stat-value staff-stat-value-text">Not enabled</strong>
+        <span class="staff-stat-caption">Demo shifts are not published</span>
+    </article>
+</section>
+
+<aside class="staff-notice" aria-label="Schedule prototype notice">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div>
+        <strong>This weekly rota is illustrative demo content.</strong>
+        <p>Shift rules, staffing requirements, breaks, and publishing behavior are not configured. The same sample shift pattern repeats when you browse between weeks; it is not a published roster.</p>
+    </div>
+</aside>
+
+<section class="staff-panel" aria-labelledby="weeklyScheduleTitle">
+    <header class="staff-panel-header schedule-panel-header">
+        <div>
+            <h2 id="weeklyScheduleTitle">Weekly Schedule</h2>
+            <p>Example shift coverage for {{ branch_name }}.</p>
+        </div>
+        <div class="schedule-controls" aria-label="Schedule week controls">
+            <button type="button" class="schedule-week-button" id="previousScheduleWeek" aria-label="Previous week" title="Previous week">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <span class="schedule-week-range" id="scheduleWeekRange" aria-live="polite"></span>
+            <button type="button" class="schedule-week-button" id="nextScheduleWeek" aria-label="Next week" title="Next week">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <button type="button" class="schedule-current-week" id="currentScheduleWeek">This week</button>
+        </div>
+    </header>
+
+    <div class="staff-toolbar schedule-toolbar">
+        <label class="visually-hidden" for="scheduleMemberFilter">Filter schedule by team member</label>
+        <select id="scheduleMemberFilter" class="schedule-member-filter">
+            <option value="">All team members</option>
+            {% for member in staff_members %}<option value="{{ member.id }}">{{ member.name }}</option>{% endfor %}
+        </select>
+        <span class="schedule-timezone-note">Times shown in local store time</span>
+    </div>
+
+    <div class="staff-table-wrapper schedule-table-scroll">
+        <table class="staff-table schedule-table" id="scheduleTable">
+            <caption class="visually-hidden">Illustrative weekly staff schedule</caption>
+            <thead id="scheduleTableHead"></thead>
+            <tbody id="scheduleTableBody"></tbody>
+        </table>
+        <div class="staff-empty-state" id="scheduleEmptyState" hidden>
+            <h3>No shifts for this selection</h3>
+            <p>Choose another team member or return to all team members.</p>
+        </div>
+    </div>
+</section>
+
+<p class="staff-footnote">Example shifts are held in page memory and are not connected to timecards or payroll.</p>
+{% endblock %}

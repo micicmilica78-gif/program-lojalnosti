@@ -1,0 +1,67 @@
+{% extends "modules/settings/account_settings/base.html" %}
+
+{% block account_settings_content %}
+<aside class="account-settings-notice" aria-label="Profile settings prototype notice">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div>
+        <strong>Profile changes are a page-only preview.</strong>
+        <p>Saving updates the preview in this page only. It does not change the demo login or persist after reloading.</p>
+    </div>
+</aside>
+
+<section class="account-settings-panel" aria-labelledby="personalProfileTitle">
+    <header class="account-settings-panel-header">
+        <div class="account-profile-heading">
+            <span class="account-profile-avatar" aria-hidden="true">{{ username[:1] | upper }}</span>
+            <div>
+                <span class="account-settings-eyebrow">Demo account profile</span>
+                <h2 id="personalProfileTitle">Personal Information</h2>
+                <p>Manage the profile details shown in the prototype.</p>
+            </div>
+        </div>
+        <span class="account-settings-status">Demo login</span>
+    </header>
+
+    <form class="account-settings-form" id="personalInformationForm">
+        <div class="account-settings-form-grid">
+            <div class="account-settings-field">
+                <label for="profileDisplayName">Display name</label>
+                <input id="profileDisplayName" name="displayName" type="text" value="{{ username }}" autocomplete="name" required>
+                <span>Used only in this profile preview.</span>
+            </div>
+            <div class="account-settings-field">
+                <label for="profileEmail">Email address</label>
+                <input id="profileEmail" name="email" type="email" placeholder="Not configured" autocomplete="email">
+                <span>No email address is linked to the demo account.</span>
+            </div>
+            <div class="account-settings-field">
+                <label for="profilePhone">Phone number</label>
+                <input id="profilePhone" name="phone" type="tel" placeholder="Not configured" autocomplete="tel">
+                <span>Optional profile detail for the future account setup.</span>
+            </div>
+            <div class="account-settings-field">
+                <label for="profileRole">Account type</label>
+                <input id="profileRole" type="text" value="Demo account" readonly>
+                <span>Role and access are not configurable here.</span>
+            </div>
+        </div>
+        <footer class="account-settings-form-footer">
+            <p class="account-settings-feedback" id="personalInformationFeedback" role="status" aria-live="polite" hidden></p>
+            <button type="submit" class="primary-button">Save preview</button>
+        </footer>
+    </form>
+</section>
+
+<section class="account-settings-panel account-profile-summary" aria-labelledby="profileSummaryTitle">
+    <div>
+        <h2 id="profileSummaryTitle">Profile summary</h2>
+        <p>Information used by this prototype session.</p>
+    </div>
+    <dl class="account-settings-detail-grid">
+        <div><dt>Display name</dt><dd id="profileSummaryName">{{ username }}</dd></div>
+        <div><dt>Sign-in name</dt><dd>{{ username }}</dd></div>
+        <div><dt>Authentication</dt><dd>Existing demo login</dd></div>
+        <div><dt>Profile persistence</dt><dd>Not enabled</dd></div>
+    </dl>
+</section>
+{% endblock %}

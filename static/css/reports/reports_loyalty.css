@@ -1,0 +1,266 @@
+.loyalty-report-page .sales-summary-statistics {
+    margin-bottom: 20px;
+}
+
+.loyalty-placeholder {
+    color: #858b93;
+    font-size: 17px;
+    letter-spacing: -.2px;
+    white-space: nowrap;
+}
+
+.loyalty-chart-scroll {
+    overflow-x: auto;
+    padding: 4px 22px 18px;
+    border-top: 1px solid #f0f0f0;
+}
+
+.loyalty-combo-chart,
+.loyalty-issued-chart {
+    min-width: 520px;
+}
+
+.loyalty-combo-chart svg,
+.loyalty-issued-chart svg {
+    display: block;
+    width: 100%;
+    min-width: 520px;
+    height: auto;
+}
+
+.loyalty-grid-line {
+    stroke: #e4e8ed;
+    stroke-width: 1;
+}
+
+.loyalty-axis-label,
+.loyalty-axis-month {
+    fill: #858d96;
+    font-family: inherit;
+    font-size: 10px;
+}
+
+.loyalty-axis-month {
+    fill: #5f6872;
+    font-weight: 600;
+}
+
+.loyalty-issued-column {
+    fill: #326ba9;
+    stroke: #2d639f;
+    stroke-width: 1;
+    filter: drop-shadow(0 2px 3px rgba(35, 73, 116, .14));
+}
+
+.loyalty-redeemed-line {
+    fill: none;
+    stroke: #6d91ba;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 3.5;
+}
+
+.loyalty-redeemed-point {
+    fill: #d7e5f3;
+    stroke: #2d639f;
+    stroke-width: 3;
+}
+
+.loyalty-legend-swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: #326ba9;
+}
+
+.loyalty-legend-swatch.redeemed {
+    height: 3px;
+    border-radius: 999px;
+    background: #6d91ba;
+}
+
+.loyalty-legend-swatch.issued {
+    border: 1px solid #2d639f;
+    background: linear-gradient(180deg, #5e91cb 0%, #326ba9 100%);
+}
+
+.loyalty-monthly-bars {
+    display: grid;
+    min-width: 420px;
+    min-height: 250px;
+    grid-template-columns: repeat(auto-fit, minmax(86px, 1fr));
+    align-items: end;
+    gap: 14px;
+    padding: 13px 4px 0;
+    background: repeating-linear-gradient(to bottom, transparent 0, transparent 62px, #f2f4f6 63px, transparent 64px);
+}
+
+.loyalty-month-column {
+    display: flex;
+    height: 226px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+}
+
+.loyalty-month-value {
+    color: #5f6872;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.loyalty-month-track {
+    display: flex;
+    width: 100%;
+    height: 166px;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.loyalty-month-bar {
+    width: 34px;
+    min-height: 3px;
+    border: 1px solid #2d639f;
+    border-radius: 999px 999px 8px 8px;
+    background: linear-gradient(180deg, #5e91cb 0%, #326ba9 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65), 0 2px 4px rgba(35, 73, 116, .14);
+    transition: filter .18s ease;
+}
+
+.loyalty-month-column:hover .loyalty-month-bar {
+    filter: saturate(1.08);
+}
+
+.loyalty-month-caption {
+    color: #999;
+    font-size: 9px;
+}
+
+.loyalty-chart-empty {
+    padding: 34px 20px;
+    border-top: 1px solid #f0f0f0;
+    text-align: center;
+}
+
+.loyalty-chart-empty h3 {
+    margin: 0;
+    color: #444;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.loyalty-chart-empty p,
+.loyalty-chart-empty-message {
+    margin: 6px 0 0;
+    color: #999;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.loyalty-chart-empty-message {
+    padding: 55px 18px;
+    text-align: center;
+}
+
+.loyalty-age-chart {
+    min-height: 160px;
+}
+
+.loyalty-age-chart .loyalty-chart-empty {
+    border-top: 1px solid #f0f0f0;
+}
+
+.loyalty-issued-chart[hidden],
+.sales-summary-table[hidden] {
+    display: none !important;
+}
+
+.loyalty-area-fill {
+    fill: rgba(72, 125, 181, .15);
+}
+
+.loyalty-issued-line {
+    fill: none;
+    stroke: #326ba9;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.loyalty-ranking-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+    padding: 20px 22px;
+    border-top: 1px solid #f0f0f0;
+}
+
+.loyalty-rank-row {
+    min-width: 0;
+}
+
+.loyalty-rank-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 7px;
+    color: #555e68;
+    font-size: 11px;
+}
+
+.loyalty-rank-heading span {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.loyalty-rank-heading strong {
+    flex: 0 0 auto;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.loyalty-rank-track {
+    height: 15px;
+    overflow: hidden;
+    border: 1px solid #eceff2;
+    border-radius: 999px;
+    background: #f7f8fa;
+}
+
+.loyalty-rank-track i {
+    display: block;
+    height: 100%;
+    min-width: 8px;
+    border: 1px solid #2d639f;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #5e91cb 0%, #326ba9 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65);
+}
+
+@media (max-width: 1000px) {
+    .loyalty-report-page .sales-summary-statistics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .loyalty-report-page .sales-summary-statistics {
+        grid-template-columns: 1fr;
+    }
+
+    .loyalty-chart-scroll,
+    .loyalty-ranking-chart {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loyalty-month-bar {
+        transition: none;
+    }
+}

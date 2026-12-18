@@ -1,0 +1,386 @@
+.financial-report-page {
+    color: #222;
+}
+
+.financial-report-page .sales-summary-statistics {
+    margin-bottom: 20px;
+}
+
+.financial-report-note {
+    margin-bottom: 20px;
+}
+
+.financial-report-page .transactions-toolbar {
+    align-items: flex-start;
+}
+
+.financial-report-page .transaction-filters {
+    align-items: center;
+}
+
+.financial-report-page .transaction-filters select {
+    min-width: 130px;
+}
+
+.financial-reset-button {
+    min-height: 39px;
+    padding: 0 12px;
+    font-size: 11px;
+}
+
+.financial-transactions-table td:first-child {
+    min-width: 152px;
+}
+
+.financial-report-page .sales-metric-placeholder {
+    color: #858b93;
+}
+
+.financial-report-placeholder {
+    color: #858b93;
+    font-size: 17px;
+    letter-spacing: -.2px;
+    white-space: nowrap;
+}
+
+.financial-timeline-section,
+.financial-refund-records {
+    margin-bottom: 20px;
+}
+
+.financial-timeline-placeholder {
+    display: flex;
+    min-height: 284px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 15px 24px 20px;
+    border-top: 1px solid #f0f0f0;
+    color: #8a929a;
+    text-align: center;
+}
+
+.financial-timeline-placeholder svg {
+    width: min(100%, 720px);
+    max-height: 210px;
+}
+
+.financial-timeline-placeholder line {
+    stroke: #e4e8ed;
+    stroke-width: 1;
+}
+
+.financial-timeline-placeholder text {
+    fill: #858d96;
+    font-family: inherit;
+    font-size: 10px;
+    text-anchor: middle;
+}
+
+.financial-timeline-grid {
+    stroke: #e4e8ed;
+    stroke-width: 1;
+}
+
+.financial-timeline-axis {
+    fill: #858d96;
+    font-family: inherit;
+    font-size: 10px;
+}
+
+.financial-timeline-line {
+    fill: none;
+    stroke: #326ba9;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.financial-timeline-point {
+    fill: #d7e5f3;
+    stroke: #2d639f;
+    stroke-width: 3;
+}
+
+.financial-timeline-placeholder strong {
+    color: #555e68;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.financial-timeline-placeholder span {
+    font-size: 10px;
+}
+
+.financial-refund-records,
+.financial-reconciliation-section {
+    overflow: hidden;
+}
+
+.financial-record-table {
+    min-width: 760px;
+}
+
+.financial-record-table td {
+    white-space: nowrap;
+}
+
+.financial-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.financial-chart-card {
+    min-width: 0;
+}
+
+.financial-channel-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 0 22px 13px;
+    color: #777f88;
+    font-size: 10px;
+}
+
+.financial-channel-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.financial-legend-swatch {
+    width: 9px;
+    height: 9px;
+    border: 1px solid color-mix(in srgb, var(--series-color) 78%, #244a72);
+    border-radius: 3px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--series-color) 74%, white), var(--series-color));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 1px 2px rgba(35,73,116,.12);
+}
+
+.financial-channel-chart {
+    display: flex;
+    min-height: 236px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+    padding: 4px 22px 22px;
+    border-top: 1px solid #f0f0f0;
+}
+
+.financial-channel-row {
+    display: grid;
+    grid-template-columns: minmax(82px, .45fr) minmax(0, 1.55fr);
+    align-items: center;
+    gap: 14px;
+}
+
+.financial-channel-name {
+    color: #4d5660;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.financial-channel-series {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.financial-channel-series-row {
+    display: grid;
+    grid-template-columns: 48px minmax(40px, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+}
+
+.financial-channel-method,
+.financial-channel-value {
+    color: #747d86;
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.financial-channel-track {
+    height: 13px;
+    overflow: hidden;
+    border: 1px solid #e8edf2;
+    border-radius: 999px;
+    background: #f7f9fb;
+}
+
+.financial-channel-bar {
+    width: var(--bar-width, 0%);
+    height: 100%;
+    min-width: 0;
+    border: 1px solid color-mix(in srgb, var(--series-color) 78%, #244a72);
+    border-radius: 999px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--series-color) 72%, white), var(--series-color));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.68), 0 1px 3px rgba(35,73,116,.12);
+    transition: width .25s ease, filter .18s ease;
+}
+
+.financial-channel-series-row:hover .financial-channel-bar {
+    filter: saturate(1.12);
+}
+
+.financial-chart-empty {
+    margin: auto;
+    color: #929aa3;
+    font-size: 11px;
+    text-align: center;
+}
+
+.financial-status-chart-layout {
+    display: grid;
+    min-height: 236px;
+    grid-template-columns: minmax(135px, .8fr) minmax(140px, 1fr);
+    align-items: center;
+    gap: 17px;
+    padding: 12px 20px 18px;
+    border-top: 1px solid #f0f0f0;
+}
+
+.financial-status-donut {
+    display: grid;
+    width: min(100%, 170px);
+    aspect-ratio: 1;
+    place-self: center;
+    place-items: center;
+    border: 1px solid rgba(45, 99, 159, .16);
+    border-radius: 50%;
+    background: conic-gradient(#326ba9 0 57.14%, #7396bc 57.14% 71.43%, #a9bfd7 71.43% 85.72%, #d2dfec 85.72% 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 3px 10px rgba(35,73,116,.08);
+}
+
+.financial-status-donut--empty {
+    background: conic-gradient(#e8edf2 0 100%);
+}
+
+.financial-status-donut-center {
+    display: flex;
+    width: 62%;
+    aspect-ratio: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #eceff2;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.financial-status-donut-center strong {
+    color: #303943;
+    font-size: 22px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+
+.financial-status-donut-center span {
+    color: #8a929a;
+    font-size: 9px;
+}
+
+.financial-status-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.financial-status-legend li {
+    display: grid;
+    grid-template-columns: 9px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 7px;
+    color: #68717a;
+    font-size: 9px;
+}
+
+.financial-status-swatch {
+    width: 8px;
+    height: 8px;
+    border: 1px solid color-mix(in srgb, var(--status-color) 78%, #244a72);
+    border-radius: 3px;
+    background: var(--status-color);
+}
+
+.financial-status-legend strong,
+.financial-status-share {
+    color: #3c4650;
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+}
+
+.financial-status-share {
+    min-width: 28px;
+    color: #9098a1;
+    text-align: right;
+}
+
+@media (max-width: 1050px) {
+    .financial-report-page .transactions-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .financial-report-page .transaction-search {
+        width: min(100%, 440px);
+        flex-basis: auto;
+    }
+
+    .financial-report-page .transaction-filters {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 900px) {
+    .financial-chart-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .financial-report-page .transaction-filters select {
+        max-width: none;
+        flex: 1 1 145px;
+    }
+
+    .financial-channel-chart {
+        padding-right: 15px;
+        padding-left: 15px;
+    }
+
+    .financial-channel-row {
+        grid-template-columns: 70px minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .financial-channel-series-row {
+        grid-template-columns: 40px minmax(32px, 1fr) auto;
+        gap: 5px;
+    }
+
+    .financial-status-chart-layout {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .financial-status-legend {
+        width: min(100%, 330px);
+        justify-self: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .financial-channel-bar {
+        transition: none;
+    }
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ 'Member directory' if role == 'admin' else 'My account' }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/items_standard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/program/program.css') }}">
+</head>
+<body>
+<main class="main-content program">
+    <header class="page-header">
+        <h1>{{ 'Member directory' if role == 'admin' else 'My account' }}</h1>
+        <p>Signed in as {{ username }} · {{ 'Administrator' if role == 'admin' else 'Member' }}</p>
+        <a href="{{ url_for('logout') }}">Sign out</a>
+        {% if role == 'admin' %} · <a href="{{ url_for('welcome_page') }}">Administration menu</a>{% endif %}
+    {% if role == 'admin' and selected %}<p><a href="{{ url_for('account_home') }}">All members</a></p>{% endif %}
+    {% if role == 'admin' %}<p><a href="{{ url_for('database_index') }}">Manage loyalty database</a></p>{% endif %}
+    </header>
+    {% for member in records %}
+    <section class="panel">
+        <h2>{% if role == 'admin' and not selected %}<a href="{{ url_for('account_home', member_id=member.member_id) }}">{{ member.name }}</a>{% else %}{{ member.name }}{% endif %}</h2>
+        <p>{{ member.email }} · {{ member.phone or '—' }}</p>
+        <p>{{ member.tier }} · {{ member.status }} · {{ member.balance }} points</p>
+        {% if role == 'member' or selected %}
+        <h3>Membership cards</h3>
+        {% for card in member.cards %}<p>{{ card.card_number }} - {{ card.issue_date }}</p>{% else %}<p>No cards.</p>{% endfor %}
+        <h3>Transactions</h3>
+        {% for t in member.transactions %}<p>#{{ t.transaction_id }} - {{ t.transaction_date }} - {{ t.amount }} RSD - {{ t.transaction_status }}</p>{% else %}<p>No transactions.</p>{% endfor %}
+        <h3>Points history</h3>
+        {% for entry in member.ledger %}<p>{{ entry.change_date }} - {{ entry.change_type }} - {{ entry.points_amount }}</p>{% else %}<p>No points history.</p>{% endfor %}
+        {% endif %}
+    </section>
+    {% else %}
+    <p>No members found.</p>
+    {% endfor %}
+</main>
+</body>
+</html>

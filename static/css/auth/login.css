@@ -1,0 +1,207 @@
+
+/* GENERAL PAGE */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: "SF Pro", sans-serif;
+    background-color: #ffffff;
+}
+
+button,
+input,
+textarea {
+    font-family: inherit;
+}
+
+
+/* MAIN FRAME */
+
+.page-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+}
+
+
+/* LOGIN CONTAINER */
+
+.login-container {
+    width: 460px;
+    max-width: 90%;
+    margin-top: 22vh;
+}
+
+.login-container h1 {
+    font-size: clamp(24px, 6vw, 30px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    margin-bottom: 17px;
+}
+
+
+/* INPUT FIELDS */
+
+.input-group {
+    width: 100%;
+    margin-bottom: 12px;
+    position: relative;
+}
+
+.input-group input {
+    width: 100%;
+    height: 48px;
+    padding: 0 16px;
+    border: 1px solid #777777;
+    border-radius: 30px;
+    font-size: 14px;
+    outline: none;
+}
+
+.input-group input:focus {
+    border-color: #222222;
+}
+
+
+/* PASSWORD ICON */
+
+.password-group input {
+    padding-right: 48px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+}
+
+.password-toggle:hover {
+    transform: translateY(-50%);
+}
+
+
+/* ACCOUNT OPTIONS */
+
+.account-options-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 14px;
+    font-size: 14px;
+}
+
+.remember-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #444444;
+    cursor: pointer;
+}
+
+.remember-group input {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    flex: 0 0 18px;
+    border: 1px solid #9aa7b5;
+    border-radius: 50%;
+    background: #ffffff;
+    cursor: pointer;
+    display: grid;
+    place-content: center;
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.remember-group input::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffffff;
+    transform: scale(0);
+    transition: transform 140ms ease;
+}
+
+.remember-group input:checked {
+    border-color: #607994;
+    background: #607994;
+}
+
+.remember-group input:checked::before {
+    transform: scale(1);
+}
+
+.remember-group input:focus-visible {
+    outline: 3px solid rgb(94 126 163 / 30%);
+    outline-offset: 3px;
+}
+
+
+/* FORGOT PASSWORD */
+
+.forgot-password-link {
+    font-size: 13px;
+    color: #52677d;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.forgot-password-link:hover {
+    color: #263d55;
+    text-decoration: none;
+}
+
+
+/* LOGIN BUTTON */
+
+.login-button {
+    width: 100%;
+    height: 44px;
+    margin-top: 27px;
+    border: none;
+    border-radius: 25px;
+    background-color: #222222;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.login-button:hover {
+    background-color: #444444;
+}
+
+.login-button:focus-visible {
+    outline: 3px solid rgb(94 126 163 / 35%);
+    outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+    .account-options-row {
+        gap: 10px;
+        font-size: 12px;
+    }
+
+    .forgot-password-link {
+        font-size: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .remember-group input,
+    .remember-group input::before {
+        transition: none;
+    }
+}
+
+

@@ -1,0 +1,139 @@
+{% extends "modules/settings/store_management/base.html" %}
+
+{% block store_management_content %}
+<section class="store-management-statistics" aria-label="Store locations summary">
+    <article class="store-management-stat-card">
+        <span>Locations represented</span>
+        <strong>{{ store_locations|length }}</strong>
+        <small>Stores with shared sale and reward stock</small>
+    </article>
+    <article class="store-management-stat-card">
+        <span>Primary location</span>
+        <strong>{{ store_locations[0].name if store_locations else 'Not configured' }}</strong>
+        <small>Current demo branch</small>
+    </article>
+    <article class="store-management-stat-card">
+        <span>Additional locations</span>
+        <strong>{{ store_locations|length - 1 if store_locations|length > 1 else 'Not configured' }}</strong>
+        <small>{% if store_locations|length > 1 %}Additional branch records{% else %}No other store records available{% endif %}</small>
+    </article>
+    <article class="store-management-stat-card">
+        <span>Location management</span>
+        <strong>Preview only</strong>
+        <small>No location changes are saved</small>
+    </article>
+</section>
+
+<aside class="account-settings-notice" aria-label="Store locations prototype notice">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div>
+        <strong>Two demo locations serve all sales channels.</strong>
+        <p>Each store has separate stock. The map is schematic and the addresses are illustrative.</p>
+    </div>
+</aside>
+
+<section class="account-settings-panel store-location-panel" aria-labelledby="storeLocationsTitle">
+    <header class="account-settings-panel-header">
+        <div>
+            <span class="account-settings-eyebrow">Store directory</span>
+            <h2 id="storeLocationsTitle">Store Locations</h2>
+            <p>Select a branch to focus its marker and review the available location details.</p>
+        </div>
+        <span class="account-settings-status">Schematic map preview</span>
+    </header>
+    <div class="store-location-map-toolbar" aria-label="Map controls">
+        <div class="store-location-map-legend"><span aria-hidden="true"></span> Store location</div>
+        <div class="store-location-map-controls">
+            <button type="button" id="mapZoomOut" class="store-map-control" aria-label="Zoom out" title="Zoom out">−</button>
+            <span id="mapZoomLevel" class="store-map-zoom-level" aria-live="polite">100%</span>
+            <button type="button" id="mapZoomIn" class="store-map-control" aria-label="Zoom in" title="Zoom in">+</button>
+            <button type="button" id="mapRecenter" class="store-map-recenter">Recenter</button>
+        </div>
+    </div>
+
+    <div class="store-location-map-layout" id="storeLocationMap">
+        <div class="store-map-canvas" role="region" aria-label="Schematic store location map" aria-describedby="mapPrecisionNote">
+            <div class="store-map-scene" id="storeMapScene">
+                <svg class="store-map-art" viewBox="0 0 900 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <rect width="900" height="520" fill="#f3f5f6"/>
+                    <path d="M0 104H900M0 256H900M0 410H900M142 0V520M338 0V520M560 0V520M756 0V520" stroke="#fff" stroke-width="31"/>
+                    <path d="M0 104H900M0 256H900M0 410H900M142 0V520M338 0V520M560 0V520M756 0V520" stroke="#dce2e6" stroke-width="2" stroke-dasharray="7 8"/>
+                    <path d="M25 25h88v57H25zM166 25h153v57H166zM362 25h180v57H362zM584 25h153v57H584zM778 25h96v57h-96z" fill="#e8ecee"/>
+                    <path d="M25 126h88v116H25zM166 126h153v116H166zM362 126h180v116H362zM584 126h153v116H584zM778 126h96v116h-96z" fill="#e8ecee"/>
+                    <path d="M25 278h88v116H25zM166 278h153v116H166zM362 278h180v116H362zM584 278h153v116H584zM778 278h96v116h-96z" fill="#e8ecee"/>
+                    <path d="M25 432h88v63H25zM166 432h153v63H166zM362 432h180v63H362zM584 432h153v63H584zM778 432h96v63h-96z" fill="#e8ecee"/>
+                    <path d="M600 278h132v116H600z" fill="#dce9df"/>
+                    <path d="M615 303c34-13 69 12 103-4M615 343c28 14 67-10 100 7" fill="none" stroke="#c2d7c8" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M170 135l25 0M207 135h17M380 283h30M430 283h20M790 137h25" stroke="#d4dbdf" stroke-width="5" stroke-linecap="round"/>
+                </svg>
+                <div class="store-map-caption"><span class="store-map-caption-dot" aria-hidden="true"></span>{{ branch_city }} · schematic city-level preview</div>
+                {% for location in store_locations %}
+                <button type="button"
+                        class="store-map-marker{% if loop.first %} is-selected{% endif %}"
+                        data-store-location-key="{{ location.key }}"
+                        style="left: {{ location.schematic_x }}%; top: {{ location.schematic_y }}%"
+                        aria-label="Focus {{ location.name }} on map"
+                        aria-pressed="{{ 'true' if loop.first else 'false' }}">
+                    <span class="store-map-marker-pulse" aria-hidden="true"></span>
+                    <span class="store-map-marker-pin" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></svg>
+                    </span>
+                    <span class="store-map-marker-label">{{ location.name }}</span>
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <aside class="store-location-directory" aria-labelledby="storeLocationDirectoryTitle">
+            <div class="store-location-directory-heading">
+                <div>
+                    <span class="account-settings-eyebrow">Branch list</span>
+                    <h3 id="storeLocationDirectoryTitle">Locations</h3>
+                </div>
+                <span class="store-location-count">{{ store_locations|length }}</span>
+            </div>
+            <div class="store-location-list">
+                {% for location in store_locations %}
+                <button type="button"
+                        class="store-location-list-item{% if loop.first %} is-selected{% endif %}"
+                        data-store-location-key="{{ location.key }}"
+                        aria-pressed="{{ 'true' if loop.first else 'false' }}">
+                    <span class="store-location-list-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 9h.01M15 9h.01"/></svg>
+                    </span>
+                    <span class="store-location-list-copy">
+                        <strong>{{ location.name }}</strong>
+                        <small>{{ location.city }}, {{ location.country }}</small>
+                        <span>{{ location.role }}</span>
+                    </span>
+                    <span class="store-location-list-chevron" aria-hidden="true">›</span>
+                </button>
+                {% else %}
+                <p class="store-location-empty">No locations are configured.</p>
+                {% endfor %}
+            </div>
+            <section class="store-location-selected" aria-labelledby="selectedLocationName" aria-live="polite">
+                <span class="account-settings-eyebrow">Selected location</span>
+                {% if store_locations %}
+                <h4 id="selectedLocationName">{{ store_locations[0].name }}</h4>
+                <span id="selectedLocationRole" class="store-location-demo-badge">{{ store_locations[0].role }}</span>
+                <dl class="store-location-selected-facts">
+                    <div><dt>Address</dt><dd id="selectedLocationAddress">{{ store_locations[0].address }}</dd></div>
+                    <div><dt>City</dt><dd id="selectedLocationCity">{{ store_locations[0].city }}</dd></div>
+                    <div><dt>Country</dt><dd id="selectedLocationCountry">{{ store_locations[0].country }}</dd></div>
+                    <div><dt>Location ID</dt><dd>Not assigned</dd></div>
+                </dl>
+                {% else %}
+                <h4 id="selectedLocationName">No location selected</h4>
+                {% endif %}
+            </section>
+        </aside>
+    </div>
+    <p id="mapPrecisionNote" class="store-map-precision-note"><span aria-hidden="true">i</span> Approximate schematic placement only. Exact branch positioning needs a verified street address or coordinates.</p>
+</section>
+
+<div class="account-settings-panel store-management-note-panel">
+    <span class="account-settings-note-mark" aria-hidden="true">i</span>
+    <p>Business identity fields are shown under <a href="{{ url_for('my_business_page') }}">My Business</a>. This page is for branch locations and does not change product listings or sales channel availability.</p>
+</div>
+{% endblock %}

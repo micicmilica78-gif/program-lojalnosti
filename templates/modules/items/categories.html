@@ -1,0 +1,472 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Categories | {{ business_name }}</title>
+
+    {% include 'components/layout_styles.html' %}
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/core/components.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/items/item_library.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/items/item_library_theme.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/items/categories.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/items/categories_theme.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/core/items_standard.css') }}">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    {% include 'components/sidebar.html' %}
+
+    <main class="main-content categories-page">
+
+        <!-- PAGE HEADER -->
+        <header class="page-header">
+
+            <div>
+                <div class="breadcrumb">
+                    Items <span>/</span> Product Catalog
+                </div>
+
+                <h1>Categories</h1>
+
+                <p class="page-description">
+                    Organize and manage your product categories.
+                </p>
+            </div>
+
+            <button class="primary-button" id="createCategoryButton">
+                <span>+</span>
+                Create Category
+            </button>
+
+        </header>
+
+
+        <!-- KPI CARDS -->
+        <section class="category-stats">
+
+            <article class="category-stat-card">
+                <span class="stat-label">Total Categories</span>
+                <strong class="stat-value" id="totalCategories">0</strong>
+            </article>
+
+            <article class="category-stat-card">
+                <span class="stat-label">Active Categories</span>
+                <strong class="stat-value" id="activeCategories">0</strong>
+            </article>
+
+            <article class="category-stat-card">
+                <span class="stat-label">Inactive Categories</span>
+                <strong class="stat-value" id="inactiveCategories">0</strong>
+            </article>
+
+            <article class="category-stat-card">
+                <span class="stat-label">Total Products</span>
+                <strong class="stat-value" id="totalCategoryProducts">0</strong>
+            </article>
+
+        </section>
+
+
+        <!-- CATEGORIES SECTION -->
+        <section class="categories-section">
+
+            <!-- SECTION HEADING -->
+            <div class="categories-section-heading">
+
+                <div>
+                    <h2>All Categories</h2>
+                    <p>Browse and manage your product categories.</p>
+                </div>
+
+                <span class="table-count" id="categoryResultCount">
+                    0 categories
+                </span>
+
+            </div>
+
+
+            <!-- TOOLBAR -->
+            <div class="categories-toolbar">
+
+                <div class="categories-search">
+
+                    <svg viewBox="0 0 24 24"
+                         width="17"
+                         height="17"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2">
+
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+
+                    </svg>
+
+                    <input
+                        type="search"
+                        id="categorySearch"
+                        placeholder="Search categories..."
+                    >
+
+                </div>
+
+
+                <div class="toolbar-controls">
+
+                    <select id="categoryStatusFilter">
+                        <option value="all">All Statuses</option>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+
+                    <select id="categorySort">
+                        <option value="name-asc">Name: A–Z</option>
+                        <option value="name-desc">Name: Z–A</option>
+                        <option value="products-desc">Most Products</option>
+                        <option value="products-asc">Fewest Products</option>
+                    </select>
+
+
+                    <div class="view-toggle">
+
+                        <button
+                            type="button"
+                            class="view-toggle-button active"
+                            id="gridViewButton"
+                            title="Grid view"
+                            aria-label="Grid view">
+
+                            ▦
+
+                        </button>
+
+                        <button
+                            type="button"
+                            class="view-toggle-button"
+                            id="listViewButton"
+                            title="List view"
+                            aria-label="List view">
+
+                            ☷
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- CATEGORY GRID -->
+            <div class="categories-grid" id="categoriesContainer"></div>
+
+
+            <!-- EMPTY STATE -->
+            <div class="categories-empty-state"
+                 id="categoriesEmptyState"
+                 hidden>
+
+                <div class="empty-icon">▦</div>
+
+                <h3>No categories found</h3>
+
+                <p>
+                    Try changing your search or create a new category.
+                </p>
+
+                <button class="primary-button" id="emptyCreateButton">
+                    <span>+</span>
+                    Create Category
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- CREATE / EDIT MODAL -->
+<div class="category-modal-overlay" id="categoryModal">
+
+    <div class="category-modal">
+
+        <div class="category-modal-header">
+
+            <div>
+                <h2 id="categoryModalTitle">Create Category</h2>
+
+                <p>
+                    Add a new category to your product catalog.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                class="modal-close-button"
+                id="closeCategoryModal"
+                aria-label="Close modal">
+
+                &times;
+
+            </button>
+
+        </div>
+
+
+        <form id="categoryForm">
+
+            <input type="hidden" id="categoryEditId">
+
+
+            <div class="form-field">
+
+                <label for="categoryName">
+                    Category Name
+                </label>
+
+                <input
+                    type="text"
+                    id="categoryName"
+                    placeholder="e.g. Smartphones"
+                    maxlength="60"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-field">
+
+                <label for="categoryDescription">
+                    Description
+                </label>
+
+                <textarea
+                    id="categoryDescription"
+                    rows="3"
+                    maxlength="180"
+                    placeholder="Describe this category..."></textarea>
+
+            </div>
+
+
+            <div class="form-row">
+
+                <div class="form-field">
+
+                    <label for="categoryIcon">
+                        Category Icon
+                    </label>
+
+                    <select id="categoryIcon">
+                        <option value="📱">📱 Smartphones</option>
+                        <option value="💻">💻 Computers</option>
+                        <option value="🎧">🎧 Audio</option>
+                        <option value="📺">📺 TVs & Monitors</option>
+                        <option value="⌚">⌚ Smartwatches</option>
+                        <option value="🎮">🎮 Gaming</option>
+                        <option value="📲">📲 Tablets</option>
+                        <option value="🖱️">🖱️ Accessories</option>
+                        <option value="📦">📦 Other</option>
+                    </select>
+
+                </div>
+
+
+                <div class="form-field">
+
+                    <label for="categoryStatus">
+                        Status
+                    </label>
+
+                    <select id="categoryStatus">
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <div class="category-modal-footer">
+
+                <button
+                    type="button"
+                    class="secondary-button"
+                    id="cancelCategoryModal">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="primary-button"
+                    id="saveCategoryButton">
+
+                    Create Category
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- CATEGORY DETAILS MODAL -->
+<div class="category-modal-overlay" id="categoryDetailsModal">
+
+    <div class="category-modal details-modal">
+
+        <div class="category-modal-header">
+
+            <div>
+
+                <div class="details-category-icon"
+                     id="detailsCategoryIcon">
+
+                    📱
+
+                </div>
+
+                <h2 id="detailsCategoryName">
+                    Category Name
+                </h2>
+
+                <p id="detailsCategoryDescription">
+                    Category description
+                </p>
+
+            </div>
+
+            <button
+                type="button"
+                class="modal-close-button"
+                id="closeDetailsModal"
+                aria-label="Close modal">
+
+                &times;
+
+            </button>
+
+        </div>
+
+
+        <!-- CATEGORY INFORMATION -->
+        <div class="details-meta">
+
+            <div>
+                <span>Category ID</span>
+                <strong id="detailsCategoryId">CAT-001</strong>
+            </div>
+
+            <div>
+                <span>Products</span>
+                <strong id="detailsProductCount">0</strong>
+            </div>
+
+            <div>
+                <span>Status</span>
+                <strong id="detailsCategoryStatus">Active</strong>
+            </div>
+
+        </div>
+
+
+        <!-- PRODUCTS -->
+        <div class="details-products-heading">
+
+            <h3>Products in this category</h3>
+
+        </div>
+
+        <div class="details-products-list"
+             id="detailsProductsList"></div>
+
+
+        <!-- FOOTER -->
+        <div class="category-modal-footer">
+
+            <button
+                type="button"
+                class="secondary-button"
+                id="detailsCloseButton">
+
+                Close
+
+            </button>
+
+            <button
+                type="button"
+                class="primary-button"
+                id="detailsEditButton">
+
+                Edit Category
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- INITIAL DATA -->
+<script id="initial-categories" type="application/json">
+    {{ product_categories | tojson }}
+</script>
+
+<script id="initial-category-products" type="application/json">
+    {{ products | tojson }}
+</script>
+
+
+<!-- LOAD DATA -->
+<script>
+
+    window.INITIAL_CATEGORIES = JSON.parse(
+        document.getElementById('initial-categories').textContent
+    );
+
+    window.CATEGORY_PRODUCTS = JSON.parse(
+        document.getElementById('initial-category-products').textContent
+    );
+
+</script>
+
+
+<!-- JAVASCRIPT -->
+{% include 'components/sidebar_scripts.html' %}
+<script src="{{ url_for('static', filename='js/core/utils.js') }}"></script>
+<script src="{{ url_for('static', filename='js/items/categories.js') }}"></script>
+{% include 'components/field_scripts.html' %}
+<script src="{{ url_for('static', filename='js/items/category_view_switch.js') }}"></script>
+
+</body>
+</html>

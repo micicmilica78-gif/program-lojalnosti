@@ -1,0 +1,82 @@
+{% extends "modules/staff/base.html" %}
+
+{% block staff_content %}
+<section class="staff-statistics" aria-label="Staff activity summary">
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Sample events</span>
+        <strong class="staff-stat-value" id="staffActivityCount">0</strong>
+        <span class="staff-stat-caption">Events shown in this demo</span>
+    </article>
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Time tracking events</span>
+        <strong class="staff-stat-value" id="staffTimeTrackingActivityCount">0</strong>
+        <span class="staff-stat-caption">Clock and timecard examples</span>
+    </article>
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Scheduling events</span>
+        <strong class="staff-stat-value" id="staffSchedulingActivityCount">0</strong>
+        <span class="staff-stat-caption">Schedule-related examples</span>
+    </article>
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Audit coverage</span>
+        <strong class="staff-stat-value staff-stat-value-text">Sample only</strong>
+        <span class="staff-stat-caption">Not a complete security log</span>
+    </article>
+</section>
+
+<aside class="staff-notice" aria-label="Staff activity prototype notice">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div>
+        <strong>Staff Activity is a limited demonstration log.</strong>
+        <p>Events shown here are examples from scheduling and time tracking. They do not represent all application access, security events, or a complete audit history.</p>
+    </div>
+</aside>
+
+<section class="staff-panel" aria-labelledby="staffActivityTitle">
+    <header class="staff-panel-header">
+        <div>
+            <h2 id="staffActivityTitle">Staff Activity</h2>
+            <p>Chronological sample of staff schedule and time tracking events.</p>
+        </div>
+        <span class="transaction-result-count" id="staffActivityResultCount" aria-live="polite">0 events</span>
+    </header>
+    <div class="staff-toolbar">
+        <label class="transaction-search staff-search">
+            <span class="visually-hidden">Search staff activity</span>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input type="search" id="staffActivitySearch" placeholder="Search by team member, event, or reference..." autocomplete="off">
+        </label>
+        <div class="staff-filter-group">
+            <label class="visually-hidden" for="staffActivityAreaFilter">Filter staff activity area</label>
+            <select id="staffActivityAreaFilter">
+                <option value="">All areas</option>
+                <option>Workday</option>
+                <option>Timecards</option>
+                <option>Scheduling</option>
+            </select>
+        </div>
+    </div>
+    <div class="staff-table-wrapper">
+        <table class="staff-table" id="staffActivityTable">
+            <caption class="visually-hidden">Sample staff activity events in reverse chronological order</caption>
+            <thead><tr>
+                <th scope="col">Date and time</th>
+                <th scope="col">Team member</th>
+                <th scope="col">Activity</th>
+                <th scope="col">Area</th>
+                <th scope="col">Reference</th>
+            </tr></thead>
+            <tbody id="staffActivityTableBody"></tbody>
+        </table>
+        <div class="staff-empty-state" id="staffActivityEmptyState" hidden>
+            <h3>No activity events found</h3>
+            <p>Try changing your search or area filter.</p>
+            <button type="button" class="secondary-button" id="clearStaffActivityFilters">Clear filters</button>
+        </div>
+    </div>
+</section>
+
+<p class="staff-footnote">Sample event records are illustrative and held in the application demo data.</p>
+{% endblock %}

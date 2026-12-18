@@ -1,0 +1,36 @@
+{% extends "modules/reports/base.html" %}
+
+{% block report_content %}
+<section class="transaction-statistics sales-summary-statistics" aria-label="Item sales metrics">
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Units sold</span><strong class="transaction-stat-value" id="itemUnitsSold">0</strong><span class="transaction-stat-caption">Completed item lines</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Items with sales</span><strong class="transaction-stat-value" id="itemCountSold">0</strong><span class="transaction-stat-caption">Unique product records</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Line sales</span><strong class="transaction-stat-value currency-value" id="itemLineSales">RSD 0</strong><span class="transaction-stat-caption">Before order-level adjustments</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Completed transactions</span><strong class="transaction-stat-value" id="itemTransactionCount">0</strong><span class="transaction-stat-caption">In the selected view</span></article>
+</section>
+
+<aside class="transaction-loyalty-note sales-summary-note" aria-label="Item sales calculation note">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div><strong>Item values use the recorded line price and quantity.</strong><p>Order-level promotional discounts and loyalty credits are not allocated to individual items in the demo data, so line sales are shown before those adjustments.</p></div>
+</aside>
+
+<section class="transactions-section sales-summary-section" aria-labelledby="itemSalesTitle">
+    <header class="transactions-section-heading sales-summary-heading">
+        <div><h2 id="itemSalesTitle">Top 10 item sales</h2><p id="itemSalesCaption">Ranked by selected measure</p></div>
+        <div class="sales-summary-filters">
+            <label><span class="visually-hidden">Filter by demo date</span><select id="reportDateFilter" aria-label="Filter by demo date"><option value="all">All demo dates</option></select></label>
+            <label><span class="visually-hidden">Filter by sales channel</span><select id="reportChannelFilter" aria-label="Filter by sales channel"><option value="all">All channels</option><option value="Retail Store">Retail Store</option><option value="Online Store">Online Store</option><option value="Mobile">Mobile</option></select></label>
+            <label><span class="visually-hidden">Rank items by</span><select id="itemSalesMetricFilter" aria-label="Rank items by"><option value="revenue">Revenue</option><option value="quantity">Quantity</option></select></label>
+        </div>
+    </header>
+    <div class="sales-ranking-chart" id="itemSalesChart" role="img" aria-label="Units sold by item"></div>
+    <div class="sales-summary-table-wrap">
+        <table class="sales-summary-table" id="itemSalesTable">
+            <caption class="visually-hidden">Item units and line sales from completed transactions</caption>
+            <thead><tr><th scope="col">Item / SKU</th><th scope="col">Units sold</th><th scope="col">Revenue</th><th scope="col">Margin</th></tr></thead>
+            <tbody id="itemSalesTableBody"></tbody>
+        </table>
+        <div class="sales-summary-empty" id="itemSalesEmpty" hidden><h3>No item sales in this view</h3><p>Try another date or sales channel.</p></div>
+    </div>
+</section>
+<p class="sales-summary-footnote">Margin will populate when item cost data is connected. Revenue uses item line values before order-level adjustments.</p>
+{% endblock %}

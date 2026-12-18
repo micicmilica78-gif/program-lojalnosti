@@ -1,0 +1,78 @@
+{% extends "modules/staff/base.html" %}
+
+{% block staff_content %}
+<section class="staff-statistics" aria-label="Role and permission summary">
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Program roles</span>
+        <strong class="staff-stat-value">{{ staff_roles | length }}</strong>
+        <span class="staff-stat-caption">Member and business roles</span>
+    </article>
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Role definitions</span>
+        <strong class="staff-stat-value">{{ permission_matrix | length }}</strong>
+        <span class="staff-stat-caption">Illustrative access categories</span>
+    </article>
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Members with roles</span>
+        <strong class="staff-stat-value">{{ staff_members | length }}</strong>
+        <span class="staff-stat-caption">Based on demo team profiles</span>
+    </article>
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Enforcement</span>
+        <strong class="staff-stat-value staff-stat-value-text">Demo</strong>
+        <span class="staff-stat-caption">This matrix does not grant access</span>
+    </article>
+</section>
+
+<aside class="staff-notice" aria-label="Permissions prototype notice">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div>
+        <strong>Simulated duties and approvals</strong>
+        <p>Program actions use demo operators. Independent approvals are checked on submission. The shared demo login can explore all roles. Inventory Associate is a sales-system simulation role with stock access only.</p>
+    </div>
+</aside>
+
+<section class="staff-panel staff-roles-panel" aria-labelledby="rolePresetsTitle">
+    <header class="staff-panel-header">
+        <div>
+            <h2 id="rolePresetsTitle">Role Presets</h2>
+            <p>Illustrative roles commonly used in a retail team.</p>
+        </div>
+        <span class="staff-illustrative-badge">Illustrative</span>
+    </header>
+    <div class="staff-role-grid">
+        {% for role in staff_roles %}
+        <article class="staff-role-card">
+            <div class="staff-role-card-top">
+                <span class="staff-role-mark" aria-hidden="true">{{ loop.index }}</span>
+                <span class="staff-role-assignment">{{ role.assigned_count }} assigned</span>
+            </div>
+            <h3>{{ role.name }}</h3>
+            <p>{{ role.description }}</p>
+            <span class="staff-role-tag">Example preset</span>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="staff-panel staff-permissions-panel" aria-labelledby="permissionMatrixTitle">
+    <header class="staff-panel-header">
+        <div>
+            <h2 id="permissionMatrixTitle">Program permissions</h2>
+            <p>Responsibility and approval scope in this demo.</p>
+        </div>
+        <span class="transaction-result-count">Read-only demo</span>
+    </header>
+    <div class="staff-table-wrapper">
+        <table class="staff-table staff-permission-table">
+            <caption class="visually-hidden">Responsibilities and approvals by role</caption>
+            <thead><tr><th>Role</th><th>Responsibilities</th><th>Request approvals</th></tr></thead>
+            <tbody>{% for role in staff_roles %}
+                <tr><td>{{ role.name }}</td><td>{{ role.description }}</td>
+                <td>{% for action, allowed in approvers.items() if role.name in allowed %}{{ action }}{{ ', ' if not loop.last }}{% else %}—{% endfor %}</td></tr>
+            {% endfor %}</tbody>
+        </table>
+    </div>
+</section>
+<p class="staff-footnote">A request must be reviewed by a different authorized operator. Technical access alone grants no business approvals.</p>
+{% endblock %}

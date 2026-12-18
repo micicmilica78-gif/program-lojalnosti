@@ -1,0 +1,75 @@
+{% extends "modules/settings/account_settings/base.html" %}
+
+{% block account_settings_content %}
+<aside class="account-settings-notice" aria-label="Security settings prototype notice">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div>
+        <strong>The existing demo login remains unchanged.</strong>
+        <p>Password management, two-step verification, and session controls are not implemented by these prototype settings.</p>
+    </div>
+</aside>
+
+<section class="security-overview-panel" aria-labelledby="securityOverviewTitle">
+    <div class="security-overview-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3 19 6v5c0 4.5-2.8 7.8-7 10-4.2-2.2-7-5.5-7-10V6l7-3Z"/>
+            <path d="m9.5 12 1.7 1.7 3.5-3.7"/>
+        </svg>
+    </div>
+    <div class="security-overview-copy">
+        <span class="account-settings-eyebrow">Current sign-in</span>
+        <h2 id="securityOverviewTitle">Demo account is active</h2>
+        <p>Signed in as <strong>{{ username }}</strong>. This is the project’s existing demo session.</p>
+    </div>
+    <span class="security-session-badge"><i aria-hidden="true"></i> Current session</span>
+</section>
+
+<section class="security-control-list" aria-label="Security controls">
+    <article class="account-settings-panel security-control-card">
+        <div class="security-control-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg>
+        </div>
+        <div class="security-control-copy">
+            <h3>Password</h3>
+            <p>Password changes are unavailable in this demo prototype.</p>
+        </div>
+        <span class="account-settings-status">Not configured</span>
+        <button type="button" class="secondary-button" disabled>Change password</button>
+    </article>
+
+    <article class="account-settings-panel security-control-card">
+        <div class="security-control-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 7h4M10 17h4"/></svg>
+        </div>
+        <div class="security-control-copy">
+            <h3>Two-step verification</h3>
+            <p>Additional verification methods have not been set up.</p>
+        </div>
+        <span class="account-settings-status">Not configured</span>
+        <button type="button" class="secondary-button" disabled>Manage</button>
+    </article>
+
+    <article class="account-settings-panel security-control-card">
+        <div class="security-control-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/></svg>
+        </div>
+        <div class="security-control-copy">
+            <h3>Current session</h3>
+            <p>This browser session uses the standard demo sign-in flow.</p>
+        </div>
+        <span class="account-settings-status account-settings-status-active">Active</span>
+        <a class="secondary-button security-sign-out" href="{{ url_for('logout') }}">Sign out</a>
+    </article>
+</section>
+
+<section class="account-settings-panel" aria-labelledby="memberDataTitle">
+    <h2 id="memberDataTitle">Loyalty access and privacy</h2>
+    <p>One-time member codes expire after 60 seconds. Temporary membership ends after 12 months without activation. Record retention periods for live systems are pending approval.</p>
+    <p>These demo roles simulate approvals. They do not change sign-in permissions.</p>
+    <div class="account-settings-actions">
+        <a class="secondary-button" href="{{ url_for('audit_page') }}">Access log and extracts</a>
+        <a class="secondary-button" href="{{ url_for('requests_page') }}">Member requests</a>
+        <a class="secondary-button" href="{{ url_for('consents_page') }}">Member consents</a>
+    </div>
+</section>
+{% endblock %}

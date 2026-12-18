@@ -1,0 +1,1092 @@
+.staff-page {
+    --staff-border: #e9e9e9;
+}
+
+.staff-page-header {
+    margin-bottom: 26px;
+}
+
+.staff-statistics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.staff-stat-card {
+    display: flex;
+    min-width: 0;
+    min-height: 116px;
+    flex-direction: column;
+    align-items: flex-start;
+    box-sizing: border-box;
+    padding: 20px;
+    border: 1px solid #eaeaea;
+    border-radius: 12px;
+    background: #fff;
+    transition: border-color .2s, transform .2s;
+}
+
+.staff-stat-card:hover {
+    border-color: #d5d5d5;
+    transform: translateY(-2px);
+}
+
+.staff-stat-label {
+    color: #777;
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.staff-stat-value {
+    display: block;
+    margin-top: 12px;
+    color: #222;
+    font-size: 27px;
+    font-weight: 650;
+    letter-spacing: -.7px;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.staff-stat-value-text {
+    font-size: 21px;
+    letter-spacing: -.4px;
+}
+
+.staff-stat-caption {
+    display: block;
+    margin-top: 5px;
+    color: #aaa;
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+.staff-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 0 0 20px;
+    padding: 15px 17px;
+    border: 1px solid #ececec;
+    border-radius: 10px;
+    background: #fafafa;
+}
+
+.staff-notice strong {
+    color: #383838;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.staff-notice p {
+    margin: 4px 0 0;
+    color: #777;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.staff-panel {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--staff-border);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.staff-panel + .staff-panel {
+    margin-top: 20px;
+}
+
+.staff-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 21px 16px;
+}
+
+.staff-panel-header h2 {
+    margin: 0;
+    color: #292929;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.staff-panel-header p {
+    margin: 5px 0 0;
+    color: #999;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.staff-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 0 21px 17px;
+}
+
+.staff-search {
+    width: 340px;
+    flex-basis: 340px;
+}
+
+.staff-filter-group {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.staff-filter-group select {
+    min-width: 140px;
+    height: 39px;
+    padding: 0 30px 0 11px;
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    background: #fff;
+    color: #555;
+    font: inherit;
+    font-size: 11px;
+}
+
+.staff-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.staff-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.staff-table thead {
+    background: #fafafa;
+}
+
+.staff-table th {
+    height: 45px;
+    padding: 0 15px;
+    border-top: 1px solid #f0f0f0;
+    border-bottom: 1px solid #ededed;
+    color: #999;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .035em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.staff-table td {
+    height: 68px;
+    padding: 10px 15px;
+    border-bottom: 1px solid #f1f1f1;
+    color: #666;
+    font-size: 11px;
+    vertical-align: middle;
+}
+
+.staff-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.staff-table tbody tr {
+    transition: background .16s ease;
+}
+
+.staff-table tbody tr:hover {
+    background: #fcfcfc;
+}
+
+.staff-table th:first-child,
+.staff-table td:first-child {
+    padding-left: 21px;
+}
+
+.staff-table th:last-child,
+.staff-table td:last-child {
+    padding-right: 21px;
+}
+
+.staff-primary-value,
+.staff-secondary-value {
+    display: block;
+}
+
+.staff-primary-value {
+    color: #333;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.staff-secondary-value {
+    margin-top: 3px;
+    color: #999;
+    font-size: 10px;
+}
+
+.staff-member-id {
+    color: #666;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+}
+
+.staff-status,
+.staff-assignment-status,
+.staff-illustrative-badge {
+    display: inline-flex;
+    min-height: 25px;
+    align-items: center;
+    padding: 0 9px;
+    border: 1px solid #e9e9e9;
+    border-radius: 999px;
+    background: #fafafa;
+    color: #777;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.staff-status.is-active,
+.staff-assignment-status.is-assigned {
+    border-color: #dfe9e0;
+    background: #f7faf7;
+    color: #54745a;
+}
+
+.staff-status.is-invited {
+    border-color: #ece6d8;
+    background: #fcfaf5;
+    color: #8a7548;
+}
+
+.staff-status.is-inactive,
+.staff-assignment-status.is-unassigned {
+    color: #888;
+}
+
+.staff-empty-state {
+    padding: 42px 20px;
+    text-align: center;
+}
+
+.staff-empty-state[hidden] {
+    display: none;
+}
+
+.staff-empty-state h3 {
+    margin: 0;
+    color: #333;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.staff-empty-state p {
+    margin: 7px 0 15px;
+    color: #888;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.staff-footnote {
+    margin: 13px 2px 0;
+    color: #999;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.staff-role-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    padding: 0 21px 21px;
+}
+
+.staff-role-card {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #ececec;
+    border-radius: 10px;
+    background: #fff;
+    transition: border-color .2s, transform .2s;
+}
+
+.staff-role-card:hover {
+    border-color: #d8d8d8;
+    transform: translateY(-2px);
+}
+
+.staff-role-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.staff-role-mark {
+    display: inline-grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    background: #f8f8f8;
+    color: #555;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.staff-role-assignment {
+    color: #999;
+    font-size: 10px;
+}
+
+.staff-role-card h3 {
+    margin: 15px 0 0;
+    color: #303030;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.staff-role-card p {
+    min-height: 36px;
+    margin: 6px 0 12px;
+    color: #888;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.staff-role-tag {
+    color: #888;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.staff-permission-table {
+    min-width: 780px;
+}
+
+.permission-value {
+    display: inline-flex;
+    min-height: 25px;
+    align-items: center;
+    padding: 0 8px;
+    border: 1px solid #e9e9e9;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #666;
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+.permission-value.is-muted {
+    color: #aaa;
+}
+
+.staff-permission-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    padding: 15px 21px 18px;
+    border-top: 1px solid #f0f0f0;
+    color: #888;
+    font-size: 10px;
+}
+
+.staff-permission-legend strong {
+    margin-right: 4px;
+    color: #555;
+    font-weight: 600;
+}
+
+.schedule-panel-header {
+    align-items: center;
+}
+
+.schedule-controls {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.schedule-week-button {
+    display: inline-grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid #e7eaf0;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #fff, #f0f3f8);
+    box-shadow: 0 2px 5px rgba(38, 58, 88, .08), inset 0 1px 1px rgba(255, 255, 255, .9);
+    color: #64748b;
+    cursor: pointer;
+    transition: border-color .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+.schedule-week-button:hover {
+    transform: translateY(-1px);
+    border-color: #cbd5e1;
+    box-shadow: 0 3px 8px rgba(38, 58, 88, .13), inset 0 1px 1px rgba(255, 255, 255, .95);
+    color: #334e75;
+}
+
+.schedule-week-range {
+    min-width: 145px;
+    color: #555;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.schedule-current-week {
+    min-height: 34px;
+    margin-left: 3px;
+    padding: 0 11px;
+    border: 1px solid #e6e9ef;
+    border-radius: 8px;
+    background: #f8f9fb;
+    color: #536782;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .18s ease, background .18s ease, color .18s ease;
+}
+
+.schedule-current-week:hover {
+    border-color: #cbd5e1;
+    background: #f2f5f9;
+    color: #334e75;
+}
+
+.schedule-toolbar {
+    align-items: center;
+}
+
+.schedule-member-filter {
+    min-width: 190px;
+    height: 37px;
+    padding: 0 30px 0 11px;
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    background: #fff;
+    color: #555;
+    font: inherit;
+    font-size: 11px;
+}
+
+.schedule-timezone-note {
+    color: #999;
+    font-size: 10px;
+}
+
+.schedule-table-scroll {
+    overflow-x: auto;
+}
+
+.schedule-table {
+    min-width: 920px;
+    table-layout: fixed;
+}
+
+.schedule-table th:first-child,
+.schedule-table td:first-child {
+    width: 170px;
+}
+
+.schedule-table th:not(:first-child),
+.schedule-table td:not(:first-child) {
+    width: calc((100% - 170px) / 7);
+    padding-right: 8px;
+    padding-left: 8px;
+    text-align: center;
+}
+
+.schedule-table thead th {
+    height: 58px;
+}
+
+.schedule-day-heading,
+.schedule-date-heading {
+    display: block;
+}
+
+.schedule-day-heading {
+    color: #999;
+    font-size: 9px;
+}
+
+.schedule-date-heading {
+    margin-top: 4px;
+    color: #444;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.schedule-shift-card {
+    display: flex;
+    min-height: 48px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 5px 7px;
+    border: 1px solid #dce5f1;
+    border-radius: 8px;
+    background: linear-gradient(145deg, #f8fbff, #edf3fb);
+    color: #3d5b84;
+    text-align: left;
+}
+
+.schedule-shift-card strong {
+    font-size: 9px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+
+.schedule-shift-card span {
+    color: #7b8ca5;
+    font-size: 8px;
+}
+
+.schedule-day-empty {
+    color: #d0d0d0;
+    font-size: 12px;
+}
+
+.availability-table {
+    min-width: 1030px;
+    table-layout: fixed;
+}
+
+.availability-table th:first-child,
+.availability-table td:first-child {
+    width: 170px;
+}
+
+.availability-table th:not(:first-child),
+.availability-table td:not(:first-child) {
+    width: calc((100% - 170px) / 7);
+    padding-right: 7px;
+    padding-left: 7px;
+}
+
+.availability-cell {
+    display: flex;
+    min-height: 44px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3px;
+    padding: 5px 7px;
+    border: 1px solid #ededed;
+    border-radius: 8px;
+    background: #fafafa;
+    text-align: left;
+}
+
+.availability-cell strong {
+    font-size: 8px;
+    font-weight: 600;
+}
+
+.availability-cell span {
+    color: #818b98;
+    font-size: 8px;
+    white-space: nowrap;
+}
+
+.availability-cell.is-available {
+    border-color: #dce5f1;
+    background: #f7faff;
+    color: #496489;
+}
+
+.availability-cell.is-unavailable {
+    color: #7d7373;
+}
+
+.availability-cell.is-not-set {
+    border-style: dashed;
+    color: #999;
+}
+
+.availability-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 22px;
+    padding: 15px 21px 18px;
+    border-top: 1px solid #f0f0f0;
+    color: #888;
+    font-size: 10px;
+}
+
+.availability-legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.availability-key {
+    width: 10px;
+    height: 10px;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    background: #fafafa;
+}
+
+.availability-key.is-available {
+    border-color: #dce5f1;
+    background: #f0f5fc;
+}
+
+.availability-key.is-unavailable {
+    background: #f5f3f3;
+}
+
+.availability-key.is-not-set {
+    border-style: dashed;
+}
+
+.time-off-status {
+    display: inline-flex;
+    min-height: 25px;
+    align-items: center;
+    padding: 0 9px;
+    border: 1px solid #e9e9e9;
+    border-radius: 999px;
+    background: #fafafa;
+    color: #777;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.time-off-status.is-pending {
+    border-color: #ece6d8;
+    background: #fcfaf5;
+    color: #8a7548;
+}
+
+.time-off-status.is-approved {
+    border-color: #dfe9e0;
+    background: #f7faf7;
+    color: #54745a;
+}
+
+.time-off-status.is-declined {
+    border-color: #eddddd;
+    background: #fcf7f7;
+    color: #936464;
+}
+
+.workday-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, .9fr) minmax(0, 1.1fr);
+    align-items: stretch;
+    gap: 20px;
+}
+
+.workday-layout .staff-panel {
+    min-height: 390px;
+}
+
+.workday-live-indicator {
+    display: inline-flex;
+    min-height: 26px;
+    align-items: center;
+    gap: 7px;
+    padding: 0 9px;
+    border: 1px solid #e9e9e9;
+    border-radius: 999px;
+    background: #fafafa;
+    color: #858585;
+    font-size: 9px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.workday-live-indicator i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #b8b8b8;
+}
+
+.workday-live-indicator.is-active {
+    border-color: #dce5f1;
+    background: #f7faff;
+    color: #496489;
+}
+
+.workday-live-indicator.is-active i {
+    background: #6688b4;
+    box-shadow: 0 0 0 3px rgba(102, 136, 180, .12);
+}
+
+.workday-clock-content {
+    display: flex;
+    min-height: 310px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px 24px;
+    text-align: center;
+}
+
+.workday-member-field {
+    align-self: flex-start;
+    margin: 0 0 7px;
+    color: #777;
+    font-size: 10px;
+    font-weight: 550;
+}
+
+.workday-member-select {
+    width: 100%;
+    min-height: 38px;
+    padding: 0 11px;
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    background: #fff;
+    color: #555;
+    font: inherit;
+    font-size: 11px;
+    text-align: left;
+}
+
+.workday-current-time {
+    margin-top: 23px;
+    color: #292929;
+    font-size: 42px;
+    font-weight: 550;
+    letter-spacing: -1.8px;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+.workday-current-date {
+    margin-top: 5px;
+    color: #999;
+    font-size: 11px;
+}
+
+.workday-state-message {
+    min-height: 16px;
+    margin: 13px 0 0;
+    color: #777;
+    font-size: 11px;
+}
+
+.workday-elapsed-row {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1px solid #eceff3;
+    border-radius: 8px;
+    background: #fafbfd;
+    color: #777;
+    font-size: 10px;
+}
+
+.workday-elapsed-row[hidden] {
+    display: none;
+}
+
+.workday-elapsed-row strong {
+    color: #425a79;
+    font-size: 11px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+
+.workday-clock-action {
+    width: 100%;
+    min-height: 43px;
+    margin-top: 17px;
+    border: 1px solid #d6e0ed;
+    border-radius: 9px;
+    background: linear-gradient(145deg, #edf4fd, #dfeafa);
+    box-shadow: 0 3px 8px rgba(55, 86, 129, .12), inset 0 1px 1px rgba(255, 255, 255, .9);
+    color: #3f5f89;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+.workday-clock-action:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: #bfcfe2;
+    box-shadow: 0 5px 11px rgba(55, 86, 129, .16), inset 0 1px 1px rgba(255, 255, 255, .96);
+}
+
+.workday-clock-action.is-ending {
+    border-color: #e9dada;
+    background: linear-gradient(145deg, #fffafa, #f7eeee);
+    color: #8b5a5a;
+}
+
+.workday-clock-action:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
+
+.workday-location-label {
+    margin: 12px 0 0;
+    color: #aaa;
+    font-size: 9px;
+}
+
+.workday-event-list {
+    padding: 0 21px 20px;
+}
+
+.workday-event-empty {
+    display: flex;
+    min-height: 268px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+}
+
+.workday-event-empty[hidden] {
+    display: none;
+}
+
+.workday-empty-mark {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    margin-bottom: 11px;
+    border: 1px solid #ececec;
+    border-radius: 50%;
+    background: #fafafa;
+    color: #999;
+    font-size: 14px;
+}
+
+.workday-event-empty strong {
+    color: #444;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.workday-event-empty p {
+    max-width: 260px;
+    margin: 6px 0 0;
+    color: #999;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.workday-event-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.workday-event-row:last-child {
+    border-bottom: 0;
+}
+
+.workday-event-row time {
+    min-width: 68px;
+    padding-top: 1px;
+    color: #74849b;
+    font-size: 10px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.workday-event-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.workday-event-copy strong {
+    color: #444;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.workday-event-copy span {
+    color: #999;
+    font-size: 9px;
+}
+
+.timecard-status {
+    display: inline-flex;
+    min-height: 25px;
+    align-items: center;
+    padding: 0 9px;
+    border: 1px solid #e9e9e9;
+    border-radius: 999px;
+    background: #fafafa;
+    color: #777;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.timecard-status.is-open {
+    border-color: #dce5f1;
+    background: #f7faff;
+    color: #496489;
+}
+
+.timecard-status.is-closed {
+    border-color: #e3e7eb;
+    background: #f8f9fa;
+    color: #687584;
+}
+
+.staff-area-tag {
+    display: inline-flex;
+    min-height: 24px;
+    align-items: center;
+    padding: 0 8px;
+    border: 1px solid #e9e9e9;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #777;
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+.staff-page button:focus-visible,
+.staff-page input:focus-visible,
+.staff-page select:focus-visible {
+    outline: 2px solid rgba(80, 125, 180, .38);
+    outline-offset: 2px;
+}
+
+@media (max-width: 1100px) {
+    .staff-statistics,
+    .staff-role-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .workday-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .staff-page {
+        padding: 28px 20px 34px;
+    }
+
+    .staff-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .staff-search {
+        width: auto;
+        flex-basis: auto;
+    }
+
+    .staff-filter-group {
+        flex-wrap: wrap;
+    }
+
+    .staff-filter-group select {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .staff-table th:first-child,
+    .staff-table td:first-child {
+        padding-left: 14px;
+    }
+
+    .staff-table th:last-child,
+    .staff-table td:last-child {
+        padding-right: 14px;
+    }
+
+    .staff-role-grid {
+        padding-right: 14px;
+        padding-left: 14px;
+    }
+
+    .schedule-panel-header {
+        align-items: flex-start;
+    }
+
+    .schedule-controls {
+        flex-wrap: wrap;
+    }
+
+    .schedule-toolbar {
+        align-items: flex-start;
+    }
+
+    .workday-layout {
+        gap: 16px;
+    }
+
+    .workday-layout .staff-panel {
+        min-height: 0;
+    }
+}
+
+@media (max-width: 450px) {
+    .staff-statistics,
+    .staff-role-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .staff-stat-card {
+        min-height: 104px;
+    }
+
+    .staff-panel-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .staff-permission-legend {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .schedule-week-range {
+        min-width: 120px;
+    }
+
+    .availability-legend {
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .workday-current-time {
+        font-size: 36px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .staff-stat-card,
+    .staff-role-card,
+    .staff-table tbody tr,
+    .schedule-week-button,
+    .schedule-current-week,
+    .workday-clock-action {
+        transition: none;
+    }
+}

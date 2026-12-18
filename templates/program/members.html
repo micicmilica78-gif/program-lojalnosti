@@ -1,0 +1,449 @@
+{% macro identity(p) %}
+    {{ link('customer_profiles',p.display_name,p.id) }}
+    <small>{{ p.id }}</small>
+{% endmacro %}
+{% macro record(p) %}
+    {{ hidden('member_id',p.id) }}
+{% endmacro %}
+{% macro registration(edit=false) %}
+    <p>Use sample details only. Contact data is used for identity checks, purchase history, service and support. Marketing is optional. Nothing is sent outside this demo.</p>
+    <form method="post">
+        {% if edit %}{{ record(m) }}{% endif %}
+        <div class="fields">
+            {{ field('email','Email',m.email if edit else '','email') }}
+            {{ checkbox('verify','Simulate verified email') }}
+        </div>
+        {% if not edit %}
+            <div class="fields">
+                {{ select('channel','Registration channel',['Online Store','Mobile','Retail Store']) }}
+            </div>
+            {{ checkbox('full','Complete full registration now') }}
+            <p>Leave unchecked to create an email-only temporary account. Complete activation within 12 months.</p>
+        {% endif %}
+        <div class="fields">
+            {{ field('first','First name',m.display_name.split(' ')[0] if edit and m.verified else '','text',false) }}
+            {{ field('last','Last name',m.display_name.split(' ')[-1] if edit and m.verified else '','text',false) }}
+            {% if not edit or not m.dob %}
+                {{ field('dob','Date of birth','','date',false) }}
+            {% endif %}
+            {{ field('phone','Phone',m.phone if edit else '','tel',false) }}
+            {{ field('otp','SMS code','','text',false) }}
+            <details class="code-hint"><summary>Demo SMS code</summary><b>123456</b></details>
+        </div>
+        <div class="fields">
+            {{ checkbox('access','Secure access created in demo') }}
+            {{ checkbox('terms','I am 18+ and accept program terms V'+d.rules.version) }}
+        </div>
+        <div class="fields">
+            {{ submit('activate' if edit else 'register','Save member' if edit else 'Register') }}
+        </div>
+    </form>
+{% endmacro %}
+{% macro request_form() %}
+    <form method="post">
+        {{ record(m) }}
+        <div class="fields">
+            {{ select('kind','Request',['Unauthorized spending','Account recovery','Date of birth','Close account','Access or correction','Suspension appeal']) }}
+            {{ field('target','New birth date if needed','','date',false) }}
+            {{ field('reason','Reason or reference') }}
+            {{ submit('request','Send to support') }}
+        </div>
+    </form>
+{% endmacro %}
+{% macro point_rows() %}
+    {% call panel('Grants and expiry',true) %}
+        {% set rows=[] %}
+        {% for g in m.grants %}
+            {% set _=rows.append([g.id,g.source,g.ref,g.date[:10],g.qty,g.left,g.held,(g.expiry+' · 00:00 Belgrade') if g.expiry else 'No expiry','Revoked' if g.revoked else 'Expired' if g.expired else 'Reserved' if g.held else 'Active' if g.left else 'Spent']) %}
+        {% endfor %}
+        {{ table('Grant|Source|Origin|Date|Initial|Free|Held|Expires|Status',rows) }}
+    {% endcall %}
+    {% call panel('Point history',true) %}
+        {{ ledger(d.events|selectattr('member_id','equalto',mid)) }}
+    {% endcall %}
+{% endmacro %}
+{% macro choices() %}
+    <form method="post">
+        {{ record(m) }}
+        {{ hidden('actor','Member') }}
+        <p>Service notifications include receipts, point spending, level changes, account security and expiry reminders 7 and 1 day before expiry. Promotional choices are optional.</p>
+        {% for k in ['Offers','Birthday offers','Review reminders','Newsletter'] %}
+            <div class="preference-row">
+                <b>{{ k }}</b>
+                {% for ch in ['Email','SMS','Push'] %}
+                    {{ checkbox(k+ch,ch,[k,ch] in m.choices) }}
+                {% endfor %}
+            </div>
+        {% endfor %}
+        {{ submit('choices','Save preferences') }}
+    </form>
+{% endmacro %}
+{% if view=='members' %}
+    {{ cards([('Registered',d.members|length,'Including accounts without purchases'),('Active',d.members.values()|selectattr('status','equalto','Active')|list|length,'Full membership'),('Temporary',d.members.values()|selectattr('status','equalto','Temporary')|list|length,'Activation pending')]) }}
+    <div class="links">
+        {{ link('membership_level_settings','Level changes') }}
+        {{ link('requests','Member requests') }}
+    </div>
+    {% if active_item=='Customer Groups' %}
+        {% for l in d.levels %}
+            {% call panel(l.name,true) %}
+                {% for p in d.members.values() if p.level==l.name and p.status=='Active' %}
+                    <p data-row>{{ identity(p) }} · {{ 'Verified student' if p.student_until>=d.stamp else 'Regular member' }} · {{ p.choices|length }} promotional preferences</p>
+                {% endfor %}
+            {% endcall %}
+        {% endfor %}
+    {% else %}
+        {% call panel('Customers',true) %}
+            <div class="fields">
+                <label>Account<select data-column="1"><option value="">All statuses</option>{% for value in d.members.values()|map(attribute='status')|unique %}<option>{{ value }}</option>{% endfor %}</select></label>
+                <label>Level<select data-column="3"><option value="">All levels</option>{% for value in d.levels %}<option>{{ value.name }}</option>{% endfor %}</select></label>
+            </div>
+            {% set rows=[] %}
+            {% for p in d.members.values() %}
+                {% set _=rows.append([identity(p),p.status,p.created,p.level if p.status=='Active' else '—',p.spend,wallet(p).available if p.status=='Active' else '—',p.expected,shift(day_of(p.created),12) if p.status=='Temporary' else p.student_until or '—']) %}
+            {% endfor %}
+            {{ table('Customer|Account|Joined|Level|24-month RSD|Available|Expected|Activation or student deadline',rows) }}
+        {% endcall %}
+    {% endif %}
+{% elif view in ['profile','portal'] %}
+    {% set portal=view=='portal' %}
+    {% if not portal %}
+        <div class="links">
+            {{ link('portal','Member view',mid) }}
+            {{ link('management','Manage points',mid) }}
+            {{ link('requests','Support',mid) }}
+            {{ link('student','Student verification',mid) }}
+        </div>
+    {% endif %}
+    {% if not portal and m.status in ['Temporary','Active'] %}
+        <details class="panel">
+            <summary>Digital card · Single use, valid for 60 seconds</summary>
+            <p>Revoke an exposed code before the next scan. The member card refreshes in Member Portal.</p>
+            <form method="post" class="fields">{{ record(m) }}{{ submit('revoke','Revoke current token',false) }}{{ link('pos','POS Checkout',mid) }}</form>
+        </details>
+    {% endif %}
+    {% if m.status in ['Temporary','Active'] %}
+        {% call panel(m.display_name) %}
+            <div class="bar">
+                <div>
+                    <span class="tag">{{ m.status }}</span>
+                    <p>{{ mid }} · Joined {{ m.created }} · {{ m.email }} · {{ m.phone or 'Phone pending' }}</p>
+                    {% if m.status=='Active' %}
+                        <strong class="large">{{ m.level }}</strong>
+                        {% if m.tier<2 %}
+                            {% set next=d.levels[m.tier+1] %}
+                            <p>RSD {{ (next.spend_threshold_rsd-m.spend)|num }} to {{ next.name }}</p><progress value="{{ m.spend }}" max="{{ next.spend_threshold_rsd }}" aria-label="Level progress"></progress>
+                        {% endif %}
+                        <p>{{ 'Student through '+m.student_until if m.student_until>=d.stamp else 'Standard membership' }} · {{ (d.levels[m.tier].rate_bps/100)|num }}% earnings · {{ 'Standard and express' if m.tier else 'Standard' }} delivery from {{ d.rules.shipping|num }} RSD</p>
+                    {% else %}
+                        <p>Activate by {{ shift(day_of(m.created),12) }}. Your card records purchases only.</p>
+                    {% endif %}
+                </div>
+                {% if portal %}
+                    <div>
+                        <img class="card-image" src="/demo/card/{{ mid }}" data-card="/demo/card/{{ mid }}" alt="One-time digital member card">
+                        <small>Refreshes after use or 60 seconds</small>
+                    </div>
+                {% endif %}
+            </div>
+        {% endcall %}
+        {% if m.status=='Active' %}
+            {{ stats(m) }}
+            {% if portal %}
+                <div class="links">
+                    <span>Accepted terms · {{ m.terms }}</span>
+                    <details>
+                        <summary>Membership levels and current terms · {{ d.rules.version }}</summary>
+                        <p>Eligible spending over 24 months determines your level. One point gives RSD 1 off, up to 50% of each eligible unit. Regular points do not expire.</p>
+                        {% for l in d.levels %}<p>{{ l.name }} · From {{ l.spend_threshold_rsd|num }} RSD · {{ (l.rate_bps/100)|num }}% earnings · {{ l.birthday|num }} birthday points if eligible</p>{% endfor %}
+                        <h3>Your level history</h3>
+                        {{ table('Date|Previous|New|Reason|Version',m.history) }}
+                    </details>
+                </div>
+            {% endif %}
+            {% if portal and m.tier==2 %}
+                {% call panel('Special Tier · Early Access') %}
+                    {% for sku,p in d.goods.items() if p.launch and p.launch>d.stamp and p.allowed %}
+                        <p>{{ p.name }} · {{ sku }} · Public launch {{ p.launch }} · {{ p.hours }} hours early · {{ p.launch_channel or 'All' }} · {{ d.available(sku,store) }} available</p>
+                    {% else %}
+                        No upcoming releases.
+                    {% endfor %}
+                {% endcall %}
+            {% endif %}
+            {% if portal %}
+                <div class="links">
+                    {{ link('cart','Shop online',mid) }}
+                    <a href="{{ url_for('catalog_page',member_id=mid,mode='member') }}">Reward offers</a>
+                    {{ link('pos','Simulate store visit',mid) }}
+                </div>
+            {% endif %}
+            {% call panel('Purchases and digital receipts',true) %}
+                {% for o in orders %}
+                    {% for u in o.units %}
+                        <div data-row class="purchase-row">
+                            <div class="bar">
+                                <div>
+                                    <b>{{ u.name }}</b> · {{ u.sku }} <span class="tag">{{ u.state }}</span>
+                                    <small>{{ o.id }} · {{ u.receipt or 'Awaiting receipt' }} · {{ o.date[:10] }} · {{ u.points|display }} pts · {{ u.paid|num }} RSD</small>
+                                </div>
+                                {% if not portal %}
+                                    {{ order_link(o) }}
+                                {% endif %}
+                            </div>
+                            {% if u.receipt %}
+                                <details>
+                                    <summary>Receipt {{ u.receipt }}</summary>
+                                    <p>{{ u.delivered[:10] }} · {{ d.stores[o.store] }} · {{ o.method }} · {{ u.price|num }} RSD less {{ u.discount|display }} RSD promotion · {{ u.points|display }} points · gift {{ u.gift|display }} RSD · paid {{ u.paid|num }} RSD. Contact the store with this reference for warranty support.</p>
+                                </details>
+                            {% endif %}
+                            {% if portal and u.state=='Delivered' and not u.reward %}
+                                <details>
+                                    <summary>Write a review</summary>
+                                    <form data-review method="post">
+                                        {{ record(m) }}
+                                        {{ hidden('unit',u.id) }}
+                                        <div class="fields">
+                                            {{ field('reason','Your review') }}
+                                            {{ select('rating','Rating',['5','4','3','2','1']) }}
+                                        </div>
+                                        {% if d.reviewable(m,u) and u.cash>=100 %}
+                                            {{ checkbox('rewarded','Rewarded review · '+([100,u.cash//100]|min|string)+' points') }}
+                                            {{ checkbox('accept','After receiving these points I can request removal but cannot delete the review myself.') }}
+                                        {% endif %}
+                                        {{ submit('review','Submit review') }}
+                                    </form>
+                                </details>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p>No purchases.</p>
+                {% endfor %}
+            {% endcall %}
+            {{ point_rows() }}
+            {% if portal %}
+                {% call panel('Reward history') %}
+                    {% set rows=[] %}
+                    {% for o in orders %}
+                        {% for u in o.units if u.reward %}
+                            {% set _=rows.append([o.date[:10],o.id,u.name,u.points,u.state]) %}
+                        {% endfor %}
+                    {% endfor %}
+                    {{ table('Date|Order|Reward|Points|Status',rows) }}
+                {% endcall %}
+                {% call panel('My reviews') %}
+                    {% for r in d.reviews if r.member==mid or r.member in m.get("linked",[]) %}
+                        <p>{{ r.sku }} · {{ r.text }} · {{ r.status }} · Verified purchase · {{ r.awarded|display }} pts awarded {{ "· Reversed" if r.reversed }}</p>
+                        {% if r.status!='Removed' %}
+                            <form method="post" class="fields">
+                                {{ record(m) }}
+                                {{ hidden('review',r.id) }}
+                                {{ field('reason','Edit or explain removal',r.text) }}
+                                {{ submit('edit','Edit and resubmit') }}
+                                {{ submit('remove','Request removal' if r.awarded else 'Delete',false) }}
+                            </form>
+                        {% endif %}
+                    {% else %}
+                        No reviews yet.
+                    {% endfor %}
+                {% endcall %}
+                {% call panel('Communication preferences') %}
+                    {{ choices() }}
+                {% endcall %}
+            {% endif %}
+        {% endif %}
+        {% if portal %}
+            {% call panel('Complete membership' if not m.verified else 'Contact and access') %}
+                {{ registration(true) }}
+                {% if m.verified %}
+                    <details>
+                        <summary>Recover access</summary>
+                        <form method="post" class="fields">
+                            {{ record(m) }}
+                            {{ field('code','One-time demo code · leave blank to request','','text',false) }}
+                            {{ submit('recovery','Request code or reset demo access') }}
+                        </form>
+                    </details>
+                {% endif %}
+            {% endcall %}
+        {% endif %}
+    {% else %}
+        <p class="notice">This account cannot use benefits. Contact support for review.</p>
+    {% endif %}
+    {% call panel('Messages and support') %}
+        {% for msg in d.messages if msg.member==mid and msg.status=='Sent' and (m.status=='Active' or msg.kind in ('Closure','Privacy choices','Support')) %}
+            <p>{{ msg.date[:10] }} · <b>{{ msg.kind }}</b> · {{ msg.text }}</p>
+        {% endfor %}
+        {% if portal and m.status in ("Active","Temporary","Suspended") %}
+            {{ request_form() }}
+            {% if m.status!="Suspended" %}
+                <p>Closing membership forfeits points after outstanding obligations are resolved. Export your records before requesting closure.</p>
+                <form method="post">
+                    {{ record(m) }}
+                    {{ submit('export','Download my data',false) }}
+                </form>
+            {% endif %}
+        {% endif %}
+    {% endcall %}
+{% elif view=='management' %}
+    {{ stats(m) }}
+    <div class="links">
+        {{ link('catalog','Reward Catalog',mid) }}
+        <a href="#manualRequest">Request correction</a>
+        {{ link('requests','Approvals',mid) }}
+    </div>
+    <div id="manualRequest">
+        {% call panel('Manual request') %}
+            <p>Independent approval for adjustments of 1.000 points or more, all debt removals and merges. Smaller adjustments post immediately with follow-up review. Use the same evidence reference for related adjustments. Splitting requests is prohibited.</p>
+            <form method="post" class="fields form-grid" data-manual>
+                {{ record(m) }}
+                {{ hidden('actor','Customer Support') }}
+                {{ select('kind','Action',['Correction','Debt removal','Suspend','Reactivate','Merge','Restore verified debt']) }}
+                {{ field('amount','Signed points',0,'number') }}
+                {{ field('target','Duplicate or former member ID','','text',false) }}
+                {{ field('deadline','Suspension review date','','date',false) }}
+                {{ field('proof','Evidence reference') }}
+                {{ select('employee','Support agent',employees['Customer Support']) }}
+                {{ checkbox('identity_verified','Merge only · Both identities and prior benefits verified') }}
+                {{ field('reason','Reason') }}
+                {{ submit('request','Submit request') }}
+            </form>
+        {% endcall %}
+    </div>
+    {{ point_rows() }}
+    {% call panel('Reservations and unit allocations',true) %}
+        {% set rows=[] %}
+        {% for o in orders %}
+            {% for u in o.units %}
+                {% for a in u.alloc %}
+                    {% set _=rows.append([order_link(o),u.id,a.grant,a.qty,o.reservation,u.state,o.consent]) %}
+                {% endfor %}
+            {% endfor %}
+        {% endfor %}
+        {{ table('Order|Unit|Grant|Points|Reservation|Unit status|Consent',rows) }}
+    {% endcall %}
+{% elif view=='activity' %}
+    {% call panel('Point events including reversals',true) %}
+        {{ ledger(d.events) }}
+    {% endcall %}
+    {% call panel('Member purchases',true) %}
+        {% for o in d.orders if o.member_id %}
+            <p data-row>{{ order_link(o) }} · {{ o.date[:10] }} · {{ o.member_id }} · {{ o.payment }} · {{ o.channel }}</p>
+        {% endfor %}
+    {% endcall %}
+{% elif view=='register' %}
+    {% call panel('Add an individual member') %}
+        {{ registration() }}
+    {% endcall %}
+{% elif view=='student' %}
+    {% call panel('Student status') %}
+        <span class="tag">{{ ('Valid through ' if m.student_until>=d.stamp else 'Expired on ')+m.student_until if m.student_until else 'Not verified' }}</span>
+        <p>First verification awards 2.000 points. Renew annually. Eligible laptops earn twice the regular points in September.</p>
+        <form class="fields" method="post">
+            {{ record(m) }}
+            {{ hidden('actor','Customer Support') }}
+            {{ select('reason','Evidence checked',['Student index','Enrollment certificate']) }}
+            {{ submit('student','Verify for 12 months') }}
+        </form>
+    {% endcall %}
+    {% call panel('Verification history') %}
+        {{ table('Date|Evidence|Verified by|Valid through',m.get('student_history',[])) }}
+    {% endcall %}
+{% elif view=='requests' %}
+    {% call panel('Member support') %}
+        {{ request_form() }}
+    {% endcall %}
+    {% call panel('Decision queue') %}
+        {% for r in d.requests %}
+            <p><b>{{ r.id }} · {{ r.kind }} · {{ r.status }}</b> · {{ r.mid }} · {{ r.reason }} · {{ r.amount|display }} pts · {{ r.proof }} · {{ r.actor }} · {{ r.employee }} · {{ r.opened|display }} · {{ r.target }} {{ r.deadline }} {{ r.reviewer }} {{ r.decision_reason }} {{ r.decided|display }}</p>
+            {% if r.status in ['Open','Posted'] %}
+                <form method="post" class="fields">
+                    {{ hidden('ref',r.id) }}
+                    {{ select('actor','Follow-up reviewer' if r.status=='Posted' else 'Designated supervisor' if r.kind=='Merge' else 'Approver',approvers[r.kind]) }}
+                    {% if r.kind in ['Suspend','Reactivate'] %}
+                        {{ select('employee','Reviewing agent',employees['Customer Support']|reject('equalto',r.employee)) }}
+                    {% endif %}
+                    {{ select('decision','Decision',[('Approve','Reviewed'),('Reject','Flag for review')] if r.status=='Posted' else ['Approve','Reject']) }}
+                    {{ field('reason','Decision notes') }}
+                    {% if r.kind in ['Close account','Restore verified debt'] %}
+                        {{ checkbox('lawful','Authorized retention of prior benefit and debt record confirmed') }}
+                    {% endif %}
+                    {% if r.kind in ['Merge','Restore verified debt'] %}
+                        {{ checkbox('verified','Identity and prior benefits checked') }}
+                    {% endif %}
+                    {{ submit('decide','Record decision') }}
+                </form>
+            {% endif %}
+        {% else %}
+            No pending requests.
+        {% endfor %}
+    {% endcall %}
+{% elif view=='consents' %}
+    {% call panel('Member choices') %}
+        <p>{{ m.choices|length }} active choices. Only the member can change marketing preferences.</p>
+        {{ link('portal','Open member view',mid) }}
+        <form method="post" class="fields">
+            {{ record(m) }}
+            {{ select('kind','Category',['Offers','Birthday offers','Review reminders','Newsletter']) }}
+            {{ select('channel','Channel',['Email','SMS','Push']) }}
+            {{ field('campaign','Campaign reference') }}
+            {{ field('reason','Message') }}
+            {{ select('outcome','Demo outcome',['Sent','Pending','Failed']) }}
+            {{ submit('notify','Simulate delivery') }}
+        </form>
+    {% endcall %}
+    {% call panel('Consent history',true) %}
+        {% set rows=[] %}
+        {% for row in d.consent_log if row[1]==mid %}
+            {% set _=rows.append(row) %}
+        {% endfor %}
+        {{ table('Time|Member|Category|Channel|Choice|Source|Version',rows) }}
+    {% endcall %}
+    {% call panel('Delivery log',true) %}
+        {% set rows=[] %}
+        {% for n in d.messages if n.member==mid %}
+            {% set _=rows.append([n.date[:16],n.kind,n.channel,('Level change #' if n.kind=='Level' else '')+n.ref|string,n.status,n.attempts,n.text]) %}
+        {% endfor %}
+        {{ table('Time|Template|Channel|Event|Status|Attempts|Message',rows) }}
+        {% for n in d.messages if n.member==mid and n.status!='Sent' %}
+            <form class="fields" method="post">
+                {{ record(m) }}{{ hidden('ref',n.message_id) }}
+                <span>{{ n.ref }} · {{ n.channel }} · {{ n.status }}</span>
+                {{ select('outcome','Demo outcome',['Sent','Failed']) }}{{ submit('retry','Process delivery',false) }}
+            </form>
+        {% endfor %}
+    {% endcall %}
+{% elif view=='reviews' %}
+    {{ cards([('Submitted',d.reviews|length,'Verified purchases'),('Approved',d.reviews|selectattr('status','equalto','Approved')|list|length,'Published'),('Points awarded',d.reviews|sum(attribute='awarded'),'Before reversals')]) }}
+    {% call panel('Reviews and removal requests',true) %}
+        <p>Review content within three business days, independently of rating. Changes require new moderation and cannot earn another bonus.</p>
+        {% for r in d.reviews %}
+            <div data-row>
+                <b>{{ r.id }} · {{ r.sku }} · {{ r.rating }}/5 · {{ r.status }}</b>
+                <span class="tag">Verified purchase</span>
+                <p>{{ r.text }} · {{ r.member }} · {{ r.date }} · {{ r.bonus }} proposed · {{ r.awarded|display }} awarded · {{ r.accepted or 'Standard' }} · Due {{ r.due }} {{ "· Bonus reversed" if r.reversed }}</p>
+                {% if r.status!='Removed' %}
+                    <form class="fields" method="post">
+                        {{ hidden('member_id',r.member) }}
+                        {{ hidden('review',r.id) }}
+                        {{ hidden('actor','Moderator') }}
+                        {{ select('decision','Decision',['Approved','Rejected','Removed']) }}
+                        {{ field('reason','Moderation reason') }}
+                        {{ submit('moderate','Submit decision') }}
+                    </form>
+                {% endif %}
+                {% if r.status=='Rejected' %}
+                    <form class="fields" method="post">
+                        {{ record(d.members[r.member]) }}
+                        {{ hidden('review',r.id) }}
+                        {{ field('reason','Exception reason') }}
+                        {{ submit('allow_edit','Allow late correction') }}
+                    </form>
+                {% endif %}
+                <small>{{ r.history|join(' · ') }}</small>
+            </div>
+        {% else %}
+            {{ link('portal','Write a review from a purchase',mid) }}
+        {% endfor %}
+    {% endcall %}
+{% endif %}

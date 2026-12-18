@@ -1,6 +1,8 @@
 # Python
 __pycache__/
 *.py[cod]
+.ruff_cache/
+.pytest_cache/
 
 # Virtual environments
 .venv/
@@ -10,5 +12,9 @@ venv/
 .env
 instance/
 
-# macOS
+# Local desktop files
+.Rhistory
 .DS_Store
+
+# Local backups
+_backups/

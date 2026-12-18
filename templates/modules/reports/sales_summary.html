@@ -1,0 +1,95 @@
+{% extends "modules/reports/base.html" %}
+
+{% block report_content %}
+<section class="transaction-statistics sales-summary-statistics sales-summary-statistics--three" aria-label="Sales summary metrics">
+    <article class="transaction-stat-card">
+        <span class="transaction-stat-label">Total revenue</span>
+        <strong class="transaction-stat-value currency-value" id="salesRevenueTotal">RSD 0</strong>
+        <span class="transaction-stat-caption">Completed orders in this view</span>
+    </article>
+    <article class="transaction-stat-card">
+        <span class="transaction-stat-label">Number of orders</span>
+        <strong class="transaction-stat-value" id="salesOrderCount">0</strong>
+        <span class="transaction-stat-caption">Completed demo orders</span>
+    </article>
+    <article class="transaction-stat-card">
+        <span class="transaction-stat-label">Average order value (AOV)</span>
+        <strong class="transaction-stat-value currency-value" id="salesAverageOrderValue">RSD 0</strong>
+        <span class="transaction-stat-caption">Revenue divided by completed orders</span>
+    </article>
+    <article class="transaction-stat-card">
+        <span class="transaction-stat-label">Member revenue</span>
+        <strong class="transaction-stat-value currency-value" id="memberRevenue">—</strong>
+        <span class="transaction-stat-caption" id="memberRevenueShare">Share of total sales</span>
+    </article>
+    <article class="transaction-stat-card">
+        <span class="transaction-stat-label">Member AOV</span>
+        <strong class="transaction-stat-value currency-value" id="memberAov">—</strong>
+        <span class="transaction-stat-caption">Net sales per member order</span>
+    </article>
+    <article class="transaction-stat-card">
+        <span class="transaction-stat-label">Purchase frequency</span>
+        <strong class="transaction-stat-value" id="memberFrequency">—</strong>
+        <span class="transaction-stat-caption">Orders per purchasing member</span>
+    </article>
+</section>
+
+<aside class="transaction-loyalty-note sales-summary-note" aria-label="Sales calculation notes">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div>
+        <strong>Revenue uses completed order amounts.</strong>
+        <p>Sales use delivered merchandise, excluding returned units and delivery fees. Split deliveries count as one order in the selected period. Promotional discounts and loyalty credit are reflected in the recorded checkout amount and remain distinct in the transaction records.</p>
+    </div>
+</aside>
+
+<section class="transactions-section sales-summary-section" aria-labelledby="salesTrendTitle">
+    <header class="transactions-section-heading sales-summary-heading">
+        <div>
+            <h2 id="salesTrendTitle">Revenue over time</h2>
+            <p id="salesSummaryCaption">Recorded revenue by order date</p>
+        </div>
+        <div class="sales-summary-filters">
+            <label>
+                <span class="visually-hidden">Filter by demo date</span>
+                <select id="reportDateFilter" aria-label="Filter by demo date">
+                    <option value="all">All demo dates</option>
+                </select>
+            </label>
+            <label>
+                <span class="visually-hidden">Filter by sales channel</span>
+                <select id="reportChannelFilter" aria-label="Filter by sales channel">
+                    <option value="all">All channels</option>
+                    <option value="Retail Store">Retail Store</option>
+                    <option value="Online Store">Online Store</option><option value="Mobile">Mobile</option>
+                </select>
+            </label>
+        </div>
+    </header>
+
+    <div class="sales-chart-scroll">
+        <div class="sales-line-chart" id="salesSummaryLineChart" role="img" aria-label="Revenue over time line chart"></div>
+    </div>
+
+    <div class="sales-summary-table-wrap">
+        <table class="sales-summary-table" id="salesSummaryTable">
+            <caption class="visually-hidden">Daily revenue from completed demo orders</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Orders</th>
+                    <th scope="col">Revenue</th>
+                    <th scope="col">Average order value</th>
+                </tr>
+            </thead>
+            <tbody id="salesSummaryTableBody"></tbody>
+            <tfoot id="salesSummaryTableFoot"></tfoot>
+        </table>
+        <div class="sales-summary-empty" id="salesSummaryEmpty" hidden>
+            <h3>No completed sales in this view</h3>
+            <p>Try another date or sales channel. Non-completed demo records are not included in sales totals.</p>
+        </div>
+    </div>
+</section>
+
+<p class="sales-summary-footnote">Illustrative in-memory demo data. Refunds and promotion details remain available in their transaction records.</p>
+{% endblock %}

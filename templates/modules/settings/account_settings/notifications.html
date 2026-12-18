@@ -1,0 +1,74 @@
+{% extends "modules/settings/account_settings/base.html" %}
+
+{% block account_settings_content %}
+<aside class="account-settings-notice" aria-label="Notification settings prototype notice">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div>
+        <strong>Notification preferences are a visual demo.</strong>
+        <p>No emails, alerts, or messages are sent. Toggle states are not saved and reset when this page is reloaded.</p>
+    </div>
+</aside>
+
+<form class="account-settings-panel account-notifications-panel" id="notificationPreferencesForm">
+    <header class="account-settings-panel-header">
+        <div>
+            <span class="account-settings-eyebrow">Account preferences</span>
+            <h2>Notifications</h2>
+            <p>Choose which example updates would be useful to receive.</p>
+        </div>
+        <span class="account-settings-status">Preview only</span>
+    </header>
+
+    <div class="notification-preference-list">
+        <label class="notification-preference-row" for="notifySales">
+            <span class="notification-preference-copy">
+                <strong>Sales and order updates</strong>
+                <span>Example notices for new or updated order activity.</span>
+            </span>
+            <span class="notification-toggle">
+                <input id="notifySales" name="sales" type="checkbox" checked>
+                <span class="notification-toggle-track" aria-hidden="true"></span>
+                <span class="notification-toggle-state" data-toggle-state>On</span>
+            </span>
+        </label>
+        <label class="notification-preference-row" for="notifyInventory">
+            <span class="notification-preference-copy">
+                <strong>Inventory alerts</strong>
+                <span>Example notices when an item needs stock attention.</span>
+            </span>
+            <span class="notification-toggle">
+                <input id="notifyInventory" name="inventory" type="checkbox">
+                <span class="notification-toggle-track" aria-hidden="true"></span>
+                <span class="notification-toggle-state" data-toggle-state>Off</span>
+            </span>
+        </label>
+        <label class="notification-preference-row" for="notifyLoyalty">
+            <span class="notification-preference-copy">
+                <strong>Loyalty program updates</strong>
+                <span>Example notices about points and reward activity.</span>
+            </span>
+            <span class="notification-toggle">
+                <input id="notifyLoyalty" name="loyalty" type="checkbox">
+                <span class="notification-toggle-track" aria-hidden="true"></span>
+                <span class="notification-toggle-state" data-toggle-state>Off</span>
+            </span>
+        </label>
+        <label class="notification-preference-row" for="notifySecurity">
+            <span class="notification-preference-copy">
+                <strong>Account security notices</strong>
+                <span>Example notices about sign-in and account changes.</span>
+            </span>
+            <span class="notification-toggle">
+                <input id="notifySecurity" name="security" type="checkbox" checked>
+                <span class="notification-toggle-track" aria-hidden="true"></span>
+                <span class="notification-toggle-state" data-toggle-state>On</span>
+            </span>
+        </label>
+    </div>
+
+    <footer class="account-settings-form-footer">
+        <p class="account-settings-feedback" id="notificationPreferencesFeedback" role="status" aria-live="polite" hidden></p>
+        <button type="submit" class="primary-button">Save preview</button>
+    </footer>
+</form>
+{% endblock %}

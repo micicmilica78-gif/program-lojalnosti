@@ -1,0 +1,84 @@
+{% extends "modules/staff/base.html" %}
+
+{% block staff_content %}
+<section class="staff-statistics" aria-label="Availability summary">
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Team members</span>
+        <strong class="staff-stat-value" id="availabilityTeamCount">0</strong>
+        <span class="staff-stat-caption">Profiles in the demo roster</span>
+    </article>
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Availability recorded</span>
+        <strong class="staff-stat-value" id="availabilityRecordedCount">0</strong>
+        <span class="staff-stat-caption">Profiles with example windows</span>
+    </article>
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Not set</span>
+        <strong class="staff-stat-value" id="availabilityUnsetCount">0</strong>
+        <span class="staff-stat-caption">No example availability entered</span>
+    </article>
+    <article class="staff-stat-card">
+        <span class="staff-stat-label">Availability rules</span>
+        <strong class="staff-stat-value staff-stat-value-text">Not configured</strong>
+        <span class="staff-stat-caption">No scheduling restrictions applied</span>
+    </article>
+</section>
+
+<aside class="staff-notice" aria-label="Availability prototype notice">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div>
+        <strong>Availability windows are placeholders for layout review.</strong>
+        <p>They are not confirmed employee submissions and do not automatically create shifts. Rules for recurring hours, exceptions, and availability deadlines remain undefined.</p>
+    </div>
+</aside>
+
+<section class="staff-panel" aria-labelledby="availabilityTitle">
+    <header class="staff-panel-header">
+        <div>
+            <h2 id="availabilityTitle">Weekly Availability</h2>
+            <p>Example preferred hours and days not available by team member.</p>
+        </div>
+        <span class="transaction-result-count" id="availabilityResultCount" aria-live="polite">0 members</span>
+    </header>
+    <div class="staff-toolbar">
+        <label class="transaction-search staff-search">
+            <span class="visually-hidden">Search availability records</span>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input type="search" id="availabilitySearch" placeholder="Search by name, role, or ID..." autocomplete="off">
+        </label>
+        <div class="staff-filter-group">
+            <label class="visually-hidden" for="availabilityStatusFilter">Filter by availability status</label>
+            <select id="availabilityStatusFilter">
+                <option value="">All availability</option>
+                <option value="recorded">Recorded</option>
+                <option value="not-set">Not set</option>
+            </select>
+        </div>
+    </div>
+    <div class="staff-table-wrapper schedule-table-scroll">
+        <table class="staff-table availability-table" id="availabilityTable">
+            <caption class="visually-hidden">Example weekly availability for staff members</caption>
+            <thead><tr>
+                <th scope="col">Team member</th>
+                <th scope="col">Monday</th><th scope="col">Tuesday</th><th scope="col">Wednesday</th>
+                <th scope="col">Thursday</th><th scope="col">Friday</th><th scope="col">Saturday</th><th scope="col">Sunday</th>
+            </tr></thead>
+            <tbody id="availabilityTableBody"></tbody>
+        </table>
+        <div class="staff-empty-state" id="availabilityEmptyState" hidden>
+            <h3>No availability records found</h3>
+            <p>Try changing your search or filter.</p>
+            <button type="button" class="secondary-button" id="clearAvailabilityFilters">Clear filters</button>
+        </div>
+    </div>
+    <div class="availability-legend" aria-label="Availability status key">
+        <span><i class="availability-key is-available" aria-hidden="true"></i>Available window</span>
+        <span><i class="availability-key is-unavailable" aria-hidden="true"></i>Marked unavailable</span>
+        <span><i class="availability-key is-not-set" aria-hidden="true"></i>Not set</span>
+    </div>
+</section>
+
+<p class="staff-footnote">Demo availability does not impose staffing constraints and resets when the page is reloaded.</p>
+{% endblock %}

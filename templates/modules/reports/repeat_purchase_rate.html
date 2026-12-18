@@ -1,0 +1,26 @@
+{% extends "modules/reports/customer_analytics_base.html" %}
+
+{% block customer_analytics_content %}
+<section class="transaction-statistics sales-summary-statistics" aria-label="Repeat purchase metrics">
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Repeat purchase rate</span><strong class="transaction-stat-value" id="repeatPurchaseRate">Not available</strong><span class="transaction-stat-caption" id="repeatPurchaseRateCaption">Identified member demo history</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Repeat buyers</span><strong class="transaction-stat-value" id="repeatPurchaseBuyers">0</strong><span class="transaction-stat-caption">Members with multiple completed demo orders</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Identified purchasers</span><strong class="transaction-stat-value" id="repeatPurchaseMembers">0</strong><span class="transaction-stat-caption">Unique members with a completed order</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Completed member orders</span><strong class="transaction-stat-value" id="repeatPurchaseOrders">0</strong><span class="transaction-stat-caption">Guest orders are excluded from customer rate</span></article>
+</section>
+
+<aside class="transaction-loyalty-note sales-summary-note" aria-label="Repeat purchase calculation note">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div><strong>Repeat status is calculated within the available demo records.</strong><p>A member is a repeat buyer when they have more than one completed order in the recorded demo history. This short history does not establish whether a customer is new or returning over their lifetime.</p></div>
+</aside>
+
+<section class="transactions-section sales-summary-section customer-analytics-section" aria-labelledby="repeatPurchaseTrendTitle">
+    <header class="transactions-section-heading sales-summary-heading"><div><h2 id="repeatPurchaseTrendTitle">Repeat purchase rate over time</h2><p id="repeatPurchaseTrendCaption">Share of identified purchasers with multiple completed orders in each month</p></div></header>
+    <div class="sales-line-chart-wrap"><div class="sales-line-chart customer-analytics-line-chart" id="repeatPurchaseLineChart" role="img" aria-label="Monthly repeat purchase rate"></div></div>
+</section>
+
+<section class="transactions-section sales-summary-section customer-analytics-section customer-repeat-split-section" aria-labelledby="repeatPurchaseSplitTitle">
+    <header class="transactions-section-heading sales-summary-heading"><div><h2 id="repeatPurchaseSplitTitle">New vs. returning customers</h2><p>Classified by completed orders in the available demo history</p></div></header>
+    <div class="customer-repeat-split-layout"><div class="customer-analytics-donut" id="repeatPurchaseDonut" role="img" aria-label="New and returning customers in demo history"><div class="customer-analytics-donut-center"><strong id="repeatPurchaseDonutTotal">0</strong><span>members</span></div></div><ul class="customer-analytics-donut-legend" id="repeatPurchaseDonutLegend" aria-label="New and returning customers in demo history"></ul></div>
+</section>
+<p class="sales-summary-footnote">“New” means one completed order in the available demo records; “returning” means multiple completed orders. This limited history does not establish lifetime customer status. Guest checkouts cannot be classified by customer history.</p>
+{% endblock %}

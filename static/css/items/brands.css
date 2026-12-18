@@ -1,0 +1,728 @@
+
+/* ==========================================
+   BRANDS PAGE
+========================================== */
+
+.brands-page {
+    padding: 42px 48px;
+    background: #ffffff;
+    color: #222;
+    min-height: 100vh;
+}
+
+
+/* ==========================================
+   PAGE HEADER
+========================================== */
+
+.brands-page .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+}
+
+.brands-page .breadcrumb {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 12px;
+}
+
+.brands-page .breadcrumb span {
+    margin: 0 7px;
+    color: #ccc;
+}
+
+.brands-page .page-header h1 {
+    margin: 8px 0 0;
+    font-size: 29px;
+    font-weight: 650;
+    letter-spacing: -0.8px;
+}
+
+.brands-page .page-description {
+    margin: 8px 0 0;
+    color: #888;
+    font-size: 13px;
+}
+
+
+/* ==========================================
+   BUTTONS
+========================================== */
+
+.brands-page .primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 42px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 9px;
+    background: #222;
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.brands-page .primary-button:hover {
+    background: #444;
+    transform: translateY(-1px);
+}
+
+.brands-page .primary-button span {
+    font-size: 19px;
+    font-weight: 300;
+}
+
+.brands-page .secondary-button {
+    min-height: 40px;
+    padding: 0 17px;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    background: white;
+    color: #555;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.brands-page .secondary-button:hover {
+    background: #f7f7f7;
+}
+
+
+/* ==========================================
+   STATISTICS / KPI CARDS
+========================================== */
+
+.brands-page .statistics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 35px;
+}
+
+.brands-page .stat-card {
+    min-height: 116px;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #eaeaea;
+    border-radius: 12px;
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.brands-page .stat-card:hover {
+    border-color: #d5d5d5;
+    transform: translateY(-2px);
+}
+
+.brands-page .stat-label {
+    display: block;
+    color: #777;
+    font-size: 12px;
+}
+
+.brands-page .stat-value {
+    display: block;
+    margin-top: 12px;
+    font-size: 27px;
+    font-weight: 650;
+    letter-spacing: -0.7px;
+    line-height: 1.2;
+    color: #222;
+}
+
+.brands-page .stat-description {
+    display: block;
+    margin-top: 5px;
+    font-size: 11px;
+    color: #aaa;
+}
+
+
+/* ==========================================
+   BRANDS WORKSPACE
+========================================== */
+
+.brands-section {
+    width: 100%;
+    margin-top: 32px;
+}
+
+.brands-section .table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.brands-section .table-heading h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.brands-section .table-heading p {
+    margin: 6px 0 0;
+    color: #999;
+    font-size: 12px;
+}
+
+.brands-count {
+    color: #888;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+
+/* ==========================================
+   TOOLBAR
+========================================== */
+
+.brands-page .table-toolbar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    width: 100%;
+    margin-bottom: 17px;
+}
+
+.brands-page .brands-search {
+    flex: 1 1 190px;
+    width: 360px;
+    min-width: 0;
+    max-width: 360px;
+}
+
+.brands-toolbar-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-left: auto;
+}
+
+.brands-page .filter-group {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    width: auto;
+    margin-left: 0;
+}
+
+.brands-page .filter-group select {
+    flex: 0 0 145px;
+    width: 145px;
+    min-width: 145px;
+    height: 39px;
+    padding: 0 11px;
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    background: white;
+    color: #555;
+    font-size: 11px;
+    outline: none;
+    cursor: pointer;
+}
+
+.brands-page .filter-group select:focus {
+    border-color: #aaa;
+}
+
+
+/* ==========================================
+   BRAND GRID
+========================================== */
+
+.brands-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 26px;
+}
+
+.brand-card {
+    position: relative;
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid #eaeaea;
+    border-radius: 12px;
+    background: #fff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease,
+                transform 0.2s ease;
+    cursor: pointer;
+}
+
+.brand-card:hover {
+    border-color: #d5d5d5;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.045);
+    transform: translateY(-2px);
+}
+
+.brand-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.brand-avatar {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: #f3f3f3;
+    color: #333;
+    font-size: 17px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.brand-menu {
+    position: relative;
+}
+
+.brand-menu-button {
+    width: 30px;
+    height: 30px;
+    border: none;
+    background: transparent;
+    color: #888;
+    border-radius: 7px;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.brand-menu-button:hover {
+    background: #f3f3f3;
+    color: #222;
+}
+
+.brand-menu-dropdown {
+    position: absolute;
+    top: 34px;
+    right: 0;
+    z-index: 5;
+    width: 130px;
+    padding: 5px;
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 9px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.09);
+    display: none;
+}
+
+.brand-menu.open .brand-menu-dropdown {
+    display: block;
+}
+
+.brand-menu-dropdown button {
+    display: block;
+    width: 100%;
+    padding: 9px 10px;
+    text-align: left;
+    background: transparent;
+    border: none;
+    border-radius: 5px;
+    font-size: 12px;
+    color: #444;
+    cursor: pointer;
+}
+
+.brand-menu-dropdown button:hover {
+    background: #f5f5f5;
+}
+
+.brand-menu-dropdown button.delete-brand {
+    color: #d34b4b;
+}
+
+.brand-card-info {
+    margin-top: 20px;
+}
+
+.brand-card-info h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #222;
+    margin: 0;
+}
+
+.brand-card-info p {
+    margin: 8px 0 0;
+    color: #888;
+    font-size: 12px;
+    line-height: 1.6;
+    min-height: 38px;
+}
+
+.brand-card-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-top: 1px solid #eeeeee;
+    margin-top: 20px;
+    padding-top: 15px;
+}
+
+.brand-product-count {
+    font-size: 12px;
+    color: #777;
+}
+
+.brand-product-count strong {
+    color: #333;
+    font-weight: 600;
+}
+
+.brand-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #f0f0f0;
+    color: #666;
+    white-space: nowrap;
+}
+
+.brand-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.brand-status.active {
+    color: #25845b;
+    background: #edf7f1;
+}
+
+.brand-status.inactive {
+    color: #888;
+    background: #f1f1f1;
+}
+
+
+/* ==========================================
+   EMPTY STATE
+========================================== */
+
+.brands-empty-state {
+    text-align: center;
+    padding: 65px 20px;
+}
+
+.brands-empty-state[hidden] {
+    display: none;
+}
+
+.brands-empty-state .empty-icon {
+    font-size: 34px;
+    color: #aaa;
+    margin-bottom: 12px;
+}
+
+.brands-empty-state h3 {
+    font-size: 16px;
+    color: #333;
+    margin: 0 0 7px;
+}
+
+.brands-empty-state p {
+    color: #999;
+    font-size: 13px;
+    margin: 0;
+}
+
+
+/* ==========================================
+   MODALS
+========================================== */
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(20, 20, 20, 0.28);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.modal-overlay.active {
+    display: flex;
+}
+
+.brand-modal,
+.brand-details-modal {
+    width: 100%;
+    max-width: 560px;
+}
+
+.brand-modal .form-field.full-width {
+    grid-column: 1 / -1;
+}
+
+.brand-modal textarea {
+    width: 100%;
+    box-sizing: border-box;
+    resize: vertical;
+    font-family: inherit;
+}
+
+.details-eyebrow {
+    display: block;
+    color: #999;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 7px;
+}
+
+
+/* ==========================================
+   BRAND DETAILS
+========================================== */
+
+.brand-details-content {
+    margin-top: 22px;
+}
+
+.details-description {
+    color: #777;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0 0 22px;
+}
+
+.brand-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.brand-detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 14px;
+    background: #f8f8f8;
+    border-radius: 9px;
+}
+
+.brand-detail-item span {
+    color: #999;
+    font-size: 11px;
+}
+
+.brand-detail-item strong {
+    color: #333;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+/* ==========================================
+   BRAND PRODUCTS
+========================================== */
+
+.brand-products-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 26px;
+    margin-bottom: 12px;
+}
+
+.brand-products-heading h3 {
+    font-size: 14px;
+    margin: 0;
+}
+
+.brand-products-heading span {
+    color: #999;
+    font-size: 11px;
+}
+
+.brand-products-list {
+    max-height: 190px;
+    overflow-y: auto;
+}
+
+.brand-product-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.brand-product-row:last-child {
+    border-bottom: none;
+}
+
+.brand-product-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: #333;
+}
+
+.brand-product-sku {
+    font-size: 10px;
+    color: #999;
+    margin-top: 4px;
+}
+
+.brand-product-price {
+    font-size: 12px;
+    color: #555;
+    white-space: nowrap;
+}
+
+.brand-no-products {
+    color: #999;
+    font-size: 12px;
+    padding: 16px 0;
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 1100px) {
+
+    .brands-page .statistics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .brands-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+@media (max-width: 900px) {
+
+    .brands-page .brands-search {
+        flex: 0 0 300px;
+        width: 300px;
+        min-width: 220px;
+    }
+
+    .brands-toolbar-actions {
+        gap: 8px;
+    }
+
+    .brands-page .filter-group select {
+        flex-basis: 125px;
+        width: 125px;
+        min-width: 125px;
+    }
+}
+
+
+@media (max-width: 760px) {
+
+    .brands-page {
+        padding: 28px 22px;
+    }
+
+    .brands-page .page-header {
+        align-items: flex-start;
+        gap: 18px;
+    }
+
+    .brands-page .table-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .brands-page .brands-search {
+        flex: 1 1 100%;
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+    }
+
+    .brands-toolbar-actions {
+        width: 100%;
+        justify-content: space-between;
+        margin-left: 0;
+    }
+
+    .brands-page .filter-group {
+        flex: 1;
+        justify-content: flex-start;
+    }
+
+    .brands-page .filter-group select {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+    }
+
+    .brands-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+@media (max-width: 650px) {
+
+    .brands-page {
+        padding: 25px 18px;
+    }
+
+    .brands-page .page-header {
+        flex-direction: column;
+    }
+
+    .brands-page .statistics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .brands-page .stat-card {
+        padding: 14px;
+    }
+
+    .brands-page .stat-value {
+        font-size: 22px;
+    }
+
+    .brands-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .brands-page .filter-group select {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .brand-detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+

@@ -1,0 +1,27 @@
+{% extends "modules/reports/operations_base.html" %}
+
+{% block operations_report_content %}
+<section class="transaction-statistics sales-summary-statistics" aria-label="Reporting timeframe status">
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Active comparison</span><strong class="transaction-stat-value operations-placeholder" id="reportTimeframeActive">None</strong><span class="transaction-stat-caption">Selection carried across Reports links</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Demo data coverage</span><strong class="transaction-stat-value" id="reportTimeframeCoverage">Not available</strong><span class="transaction-stat-caption">Earliest to latest recorded transaction date</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Comparison history</span><strong class="transaction-stat-value operations-placeholder" id="reportTimeframeHistory">Not available</strong><span class="transaction-stat-caption">Prior comparison periods are not present</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Reports sections</span><strong class="transaction-stat-value">6</strong><span class="transaction-stat-caption">Program, Sales, Loyalty, Customer, Financial, Operations</span></article>
+</section>
+
+<aside class="transaction-loyalty-note sales-summary-note operations-report-note" aria-label="Timeframe comparison note">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div><strong>Choose a comparison mode for Reports navigation.</strong><p>The selected mode is carried in the URL and filters reports to the latest matching calendar period. Current demo records span only a few days, so prior-period MoM, QoQ, and YoY values remain unavailable.</p></div>
+</aside>
+
+<section class="transactions-section sales-summary-section timeframe-control-panel" aria-labelledby="reportTimeframePanelTitle">
+    <header class="transactions-section-heading sales-summary-heading"><div><h2 id="reportTimeframePanelTitle">Comparison settings</h2><p>Choose how each report should compare its selected period.</p></div></header>
+    <div class="timeframe-options" role="radiogroup" aria-labelledby="reportTimeframePanelTitle">
+        <label class="timeframe-option"><input type="radio" name="reportComparison" value="none"><span><strong>No comparison</strong><small>Show the current report view only.</small></span></label>
+        <label class="timeframe-option"><input type="radio" name="reportComparison" value="mom"><span><strong>Month over month (MoM)</strong><small>Compare a month with the prior month.</small></span></label>
+        <label class="timeframe-option"><input type="radio" name="reportComparison" value="qoq"><span><strong>Quarter over quarter (QoQ)</strong><small>Compare a quarter with the prior quarter.</small></span></label>
+        <label class="timeframe-option"><input type="radio" name="reportComparison" value="yoy"><span><strong>Year over year (YoY)</strong><small>Compare a period with the same period last year.</small></span></label>
+    </div>
+    <div class="timeframe-panel-footer"><p id="reportTimeframeSelectionSummary" aria-live="polite">No comparison selected.</p><div><button type="button" class="secondary-button" id="clearReportTimeframe">Clear</button><button type="button" class="primary-button" id="applyReportTimeframe">Apply across Reports</button></div></div>
+</section>
+<p class="transactions-footnote">The selected comparison is passed through Reports page URLs. No date range is saved to Local Storage, Session Storage, or a database.</p>
+{% endblock %}

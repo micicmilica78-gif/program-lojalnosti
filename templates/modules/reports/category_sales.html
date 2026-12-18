@@ -1,0 +1,37 @@
+{% extends "modules/reports/base.html" %}
+
+{% block report_content %}
+<section class="transaction-statistics sales-summary-statistics" aria-label="Category sales metrics">
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Categories with sales</span><strong class="transaction-stat-value" id="categoryCountSold">0</strong><span class="transaction-stat-caption">Catalog categories represented</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Category sales</span><strong class="transaction-stat-value currency-value" id="categoryLineSales">RSD 0</strong><span class="transaction-stat-caption">Item line values before order adjustments</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Most profitable category</span><strong class="transaction-stat-value sales-metric-placeholder" id="categoryTopProfit">Not available</strong><span class="transaction-stat-caption" id="categoryProfitCaption">Product cost data not configured</span></article>
+</section>
+
+<aside class="transaction-loyalty-note sales-summary-note" aria-label="Category sales calculation note">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div><strong>Category sales share uses item line values.</strong><p>Order-level promotional discounts and loyalty credits are not allocated to categories. Profitability will appear after product cost data is connected.</p></div>
+</aside>
+
+<section class="transactions-section sales-summary-section" aria-labelledby="categorySalesTitle">
+    <header class="transactions-section-heading sales-summary-heading">
+        <div><h2 id="categorySalesTitle">Category share of sales</h2><p id="categorySalesCaption">Share of recorded item line revenue</p></div>
+        <div class="sales-summary-filters">
+            <label><span class="visually-hidden">Filter by demo date</span><select id="reportDateFilter" aria-label="Filter by demo date"><option value="all">All demo dates</option></select></label>
+            <label><span class="visually-hidden">Filter by sales channel</span><select id="reportChannelFilter" aria-label="Filter by sales channel"><option value="all">All channels</option><option value="Retail Store">Retail Store</option><option value="Online Store">Online Store</option><option value="Mobile">Mobile</option></select></label>
+        </div>
+    </header>
+    <div class="sales-donut-layout">
+        <div class="sales-donut-chart" id="categorySalesDonut" role="img" aria-label="Category share of sales"><div class="sales-donut-center"><strong id="categoryDonutTotal">RSD 0</strong><span>Sales</span></div></div>
+        <ul class="sales-donut-legend" id="categorySalesLegend" aria-label="Sales by category"></ul>
+    </div>
+    <div class="sales-summary-table-wrap">
+        <table class="sales-summary-table" id="categorySalesTable">
+            <caption class="visually-hidden">Item sales grouped by product catalog category</caption>
+            <thead><tr><th scope="col">Category</th><th scope="col">Share</th><th scope="col">Line sales</th><th scope="col">Gross margin</th></tr></thead>
+            <tbody id="categorySalesTableBody"></tbody>
+        </table>
+        <div class="sales-summary-empty" id="categorySalesEmpty" hidden><h3>No category sales in this view</h3><p>Try another date or sales channel.</p></div>
+    </div>
+</section>
+<p class="sales-summary-footnote">Unmatched items are grouped as Uncategorized. Margin and profitability remain unavailable until product costs are supplied.</p>
+{% endblock %}

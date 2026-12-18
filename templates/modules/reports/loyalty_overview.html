@@ -1,0 +1,32 @@
+{% extends "modules/reports/loyalty_base.html" %}
+
+{% block loyalty_content %}
+<section class="transaction-statistics sales-summary-statistics" aria-label="Loyalty overview metrics">
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Active members</span><strong class="transaction-stat-value loyalty-placeholder" id="loyaltyActiveMembers">Not available</strong><span class="transaction-stat-caption">Current active accounts</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Points redemption rate</span><strong class="transaction-stat-value loyalty-placeholder" id="loyaltyRedemptionRate">Not available</strong><span class="transaction-stat-caption">Issued cohort used to date</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Identified demo members</span><strong class="transaction-stat-value" id="loyaltyIdentifiedMembers">0</strong><span class="transaction-stat-caption">All registered accounts</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Points redeemed</span><strong class="transaction-stat-value" id="loyaltyOverviewRedeemed">0</strong><span class="transaction-stat-caption">Recorded loyalty ledger events</span></article>
+</section>
+
+<aside class="transaction-loyalty-note sales-summary-note" aria-label="Loyalty policy note">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div><strong>Regular points carry over across tiers. Birthday grants expire after 30 days.</strong></div>
+</aside>
+
+<section class="transactions-section sales-summary-section" aria-labelledby="loyaltyOverviewChartTitle">
+    <header class="transactions-section-heading sales-summary-heading">
+        <div><h2 id="loyaltyOverviewChartTitle">Points issued vs redeemed</h2><p id="loyaltyOverviewCaption">Monthly activity recorded in the loyalty ledger</p></div>
+        <div class="sales-period-legend" id="loyaltyOverviewLegend" aria-label="Chart legend"></div>
+    </header>
+    <div class="loyalty-chart-scroll"><div class="loyalty-combo-chart" id="loyaltyOverviewChart" role="img" aria-label="Monthly points issued and redeemed"></div></div>
+    <div class="sales-summary-table-wrap">
+        <table class="sales-summary-table" id="loyaltyOverviewTable">
+            <caption class="visually-hidden">Points issued and redeemed by month</caption>
+            <thead><tr><th scope="col">Month</th><th scope="col">Points issued</th><th scope="col">Points redeemed</th></tr></thead>
+            <tbody id="loyaltyOverviewTableBody"></tbody>
+        </table>
+        <div class="sales-summary-empty" id="loyaltyOverviewEmpty" hidden><h3>No loyalty activity recorded</h3><p>Issued or redeemed point events will appear here when recorded.</p></div>
+    </div>
+</section>
+<p class="sales-summary-footnote">The rate follows allocations from grants issued in the selected period.</p>
+{% endblock %}

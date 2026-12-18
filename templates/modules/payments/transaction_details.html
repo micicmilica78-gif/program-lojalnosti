@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction Details | {{ business_name }}</title>
+
+    {% include 'components/layout_styles.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/items_standard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/payments/payments.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/core/shared_theme.css') }}">
+</head>
+<body>
+<div class="app-layout">
+    {% include 'components/sidebar.html' %}
+
+    <main class="main-content payments-page transaction-details-page module-payments">
+        <header class="page-header payments-page-header">
+            <div>
+                <div class="breadcrumb">
+                    Payments &amp; Invoices <span>/</span> Transactions <span>/</span> Transaction Details
+                </div>
+                <h1>Transaction Details</h1>
+                <p class="page-description">Inspect the payment record and its separate promotion and loyalty entries.</p>
+            </div>
+            <div class="transaction-detail-header-actions">
+                <span class="demo-data-badge">Demo data</span>
+            </div>
+        </header>
+
+        <form class="transaction-picker" method="get" action="{{ url_for('transaction_details_page') }}">
+            <label for="transactionSelector">Select a transaction</label>
+            <select id="transactionSelector" name="transaction_id">
+                {% for item in transactions %}
+                <option value="{{ item.id }}" {% if item.id == transaction.id %}selected{% endif %}>
+                    {{ item.id }} · {{ item.status }} · {{ item.customer }}
+                </option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="secondary-button">Load transaction</button>
+        </form>
+
+        <section class="payment-detail-layout" id="transactionDetailsContent" aria-label="Selected transaction details">
+            <!-- Filled from the selected demo transaction. -->
+        </section>
+
+        <aside class="transaction-policy-note" aria-label="Loyalty and payment policy">
+            <span class="transaction-note-icon" aria-hidden="true">i</span>
+            <div>
+                <strong>Promotional discounts and loyalty credit are separate entries.</strong>
+                <p>One point reduces eligible purchases by RSD 1. Offers determine compatibility. <a href="{{ url_for('promotions_page') }}">Promotions</a> · <a href="{{ url_for('pos_page') }}">POS checkout</a> · <a href="{{ url_for('all_orders_page') }}">Orders and returns</a></p>
+            </div>
+        </aside>
+    </main>
+</div>
+
+<script id="initial-transactions" type="application/json">{{ transactions | tojson }}</script>
+<script id="selected-transaction" type="application/json">{{ transaction | tojson }}</script>
+<script>
+    window.INITIAL_TRANSACTIONS = JSON.parse(
+        document.getElementById('initial-transactions').textContent
+    );
+    window.SELECTED_TRANSACTION = JSON.parse(
+        document.getElementById('selected-transaction').textContent
+    );
+    window.LOYALTY_POINT_VALUE_RSD = {{ loyalty_rules.point_value_rsd | tojson }};
+</script>
+{% include 'components/sidebar_scripts.html' %}
+<script src="{{ url_for('static', filename='js/core/utils.js') }}"></script>
+<script src="{{ url_for('static', filename='js/payments/payments_shared.js') }}"></script>
+<script src="{{ url_for('static', filename='js/payments/transaction_details.js') }}"></script>
+{% include 'components/field_scripts.html' %}
+</body>
+</html>

@@ -1,0 +1,476 @@
+/* Shared visual standards for detailed Items pages. */
+
+body {
+    font-family: "SF Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body button,
+body input,
+body select,
+body textarea {
+    font-family: inherit;
+}
+
+:root {
+    --items-kpi-min-height: 116px;
+    --items-kpi-padding: 20px;
+    --items-kpi-radius: 12px;
+    --items-kpi-border: #eaeaea;
+    --items-kpi-hover-border: #d5d5d5;
+    --items-kpi-value-size: 27px;
+    --items-section-heading-size: 17px;
+    --items-table-header-height: 45px;
+    --items-table-row-height: 70px;
+    --items-table-header-size: 9px;
+    --items-table-cell-size: 11px;
+    --items-table-cell-padding-y: 10px;
+    --items-table-cell-padding-x: 15px;
+    --items-control-height: 39px;
+    --items-search-size: 12px;
+    --items-filter-size: 11px;
+}
+
+/* Keep Item page titles aligned with the Item Library reference. */
+.item-library-content .page-header h1,
+.categories-page .page-header h1,
+.brands-page .page-header h1,
+.variants-page .page-header h1,
+.units-page .page-header h1,
+.modifiers-page .page-header h1,
+.custom-attributes-page .page-header h1,
+.inventory-page .page-header h1,
+.price-lists-page .page-header h1,
+.discounts-page .page-header h1,
+.channel-listings-page .page-header h1,
+.image-library-page .page-header h1 {
+    margin: 0;
+    color: #222;
+    font-size: 29px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    text-transform: none;
+}
+
+.item-library-content .statistics-grid,
+.categories-page .category-stats,
+.brands-page .statistics-grid,
+.variants-page .statistics-grid,
+.units-page .statistics-grid,
+.modifiers-page .statistics-grid,
+.custom-attributes-page .attribute-statistics,
+.inventory-page .inventory-summary,
+.discounts-page .discount-statistics,
+.channel-listings-page .channel-listing-statistics,
+.image-library-page .image-library-statistics {
+    gap: 16px;
+}
+
+/* KPI cards share Item Library's size, border, and hover response. */
+.item-library-content .stat-card,
+.categories-page .category-stat-card,
+.brands-page .stat-card,
+.variants-page .stat-card,
+.units-page .stat-card,
+.modifiers-page .stat-card,
+.inventory-page .inventory-summary-item,
+.discounts-page .discount-stat-card,
+.channel-listings-page .channel-stat-card,
+.image-library-page .image-stat-card,
+.custom-attributes-page .attribute-stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    box-sizing: border-box;
+    min-height: var(--items-kpi-min-height);
+    padding: var(--items-kpi-padding);
+    border: 1px solid var(--items-kpi-border);
+    border-radius: var(--items-kpi-radius);
+    background: #fff;
+    transition: border-color .2s, transform .2s;
+}
+
+.item-library-content .stat-card:hover,
+.categories-page .category-stat-card:hover,
+.brands-page .stat-card:hover,
+.variants-page .stat-card:hover,
+.units-page .stat-card:hover,
+.modifiers-page .stat-card:hover,
+.inventory-page .inventory-summary-item:hover,
+.discounts-page .discount-stat-card:hover,
+.channel-listings-page .channel-stat-card:hover,
+.image-library-page .image-stat-card:hover,
+.custom-attributes-page .attribute-stat-card:hover {
+    border-color: var(--items-kpi-hover-border);
+    transform: translateY(-2px);
+}
+
+.item-library-content .stat-label,
+.categories-page .category-stat-card .stat-label,
+.brands-page .stat-label,
+.variants-page .stat-label,
+.units-page .stat-label,
+.modifiers-page .stat-label,
+.custom-attributes-page .stat-label,
+.inventory-page .inventory-summary-label,
+.discounts-page .discount-stat-label,
+.channel-listings-page .channel-stat-label,
+.image-library-page .image-stat-label {
+    display: block;
+    margin: 0;
+    color: #777;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.35;
+}
+
+.item-library-content .stat-value,
+.categories-page .category-stat-card .stat-value,
+.brands-page .stat-value,
+.variants-page .stat-value,
+.units-page .stat-value,
+.modifiers-page .stat-value,
+.custom-attributes-page .stat-value,
+.inventory-page .inventory-summary-item > strong,
+.discounts-page .discount-stat-value,
+.channel-listings-page .channel-stat-value,
+.image-library-page .image-stat-value {
+    display: block;
+    margin: 12px 0 0;
+    color: #222;
+    font-size: var(--items-kpi-value-size);
+    font-weight: 650;
+    letter-spacing: -0.7px;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.item-library-content .stat-description,
+.brands-page .stat-description,
+.variants-page .stat-description,
+.units-page .stat-description,
+.modifiers-page .stat-description,
+.custom-attributes-page .stat-caption,
+.inventory-page .inventory-summary-caption,
+.discounts-page .discount-stat-caption,
+.channel-listings-page .channel-stat-caption,
+.image-library-page .image-stat-caption {
+    display: block;
+    margin: 5px 0 0;
+    color: #aaa;
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+/* Preserve the page-specific spacing around each KPI group. */
+.inventory-page .inventory-summary-caption {
+    margin-top: 5px;
+}
+
+.custom-attributes-page .attribute-statistics {
+    margin-bottom: 35px;
+}
+
+.custom-attributes-page .stat-caption {
+    margin-top: 5px;
+}
+
+/* Keep data tables readable and consistent without changing their layouts. */
+.item-library-content .product-table th,
+.brands-page .product-table th,
+.variants-page .variants-table th,
+.units-page .units-table th,
+.modifiers-page .modifiers-table th,
+.custom-attributes-page .attribute-table th,
+.inventory-page .inventory-table th,
+.channel-listings-page .channel-listings-table th,
+.price-lists-page .price-items-table th {
+    height: var(--items-table-header-height);
+    padding: 0 var(--items-table-cell-padding-x);
+    font-size: var(--items-table-header-size);
+}
+
+.item-library-content .product-table td,
+.brands-page .product-table td,
+.variants-page .variants-table td,
+.units-page .units-table td,
+.modifiers-page .modifiers-table td,
+.custom-attributes-page .attribute-table td,
+.inventory-page .inventory-table td,
+.channel-listings-page .channel-listings-table td,
+.price-lists-page .price-items-table td {
+    height: var(--items-table-row-height);
+    padding: var(--items-table-cell-padding-y) var(--items-table-cell-padding-x);
+    font-size: var(--items-table-cell-size);
+}
+
+.price-lists-page .price-items-table {
+    min-width: 860px;
+}
+
+.price-lists-page .price-item-name {
+    font-size: 12px;
+}
+
+.price-lists-page .price-item-subtitle {
+    font-size: 10px;
+}
+
+.price-lists-page .price-type-badge,
+.price-lists-page .price-list-status,
+.price-lists-page .default-list-badge {
+    font-size: 9px;
+}
+
+.price-lists-page .price-item-actions button {
+    min-height: 30px;
+    padding: 0 9px;
+    font-size: 10px;
+}
+
+/* Shared section-heading scale. */
+.item-library-content .table-heading h2,
+.categories-page .categories-section-heading h2,
+.brands-page .brands-section .table-heading h2,
+.variants-page .variants-section .table-heading h2,
+.units-page .table-heading h2,
+.modifiers-page .table-heading h2,
+.custom-attributes-page .table-heading h2,
+.inventory-page .inventory-section-heading h2,
+.channel-listings-page .channel-listings-section-heading h2,
+.image-library-page .image-library-section-heading h2,
+.price-lists-page .price-list-switcher-heading h2,
+.price-lists-page .price-items-heading h3 {
+    font-size: var(--items-section-heading-size);
+    font-weight: 600;
+}
+
+.custom-attributes-page .table-heading p,
+.inventory-page .inventory-section-heading p,
+.price-lists-page .price-list-title-group > p,
+.price-lists-page .price-items-heading p {
+    font-size: 12px;
+}
+
+.price-lists-page .price-list-switcher-heading > div > span,
+.price-lists-page .price-items-heading > span {
+    font-size: 12px;
+}
+
+/* Item Library's search and filter sizing is the shared control baseline. */
+.item-library-content .product-search,
+.categories-page .categories-search,
+.brands-page .brands-search,
+.variants-page .variants-search,
+.units-page .units-search,
+.modifiers-page .modifiers-search,
+.custom-attributes-page .attribute-search,
+.inventory-page .inventory-search,
+.channel-listings-page .channel-listings-search,
+.image-library-page .image-library-search,
+.price-lists-page .price-list-search,
+.price-lists-page .price-item-search {
+    height: var(--items-control-height);
+    padding-right: 12px;
+    padding-left: 12px;
+}
+
+.item-library-content .product-search input,
+.categories-page .categories-search input,
+.brands-page .brands-search input,
+.variants-page .variants-search input,
+.units-page .units-search input,
+.modifiers-page .modifiers-search input,
+.custom-attributes-page .attribute-search input,
+.inventory-page .inventory-search input,
+.channel-listings-page .channel-listings-search input,
+.image-library-page .image-library-search input,
+.price-lists-page .price-list-search input,
+.price-lists-page .price-item-search input {
+    font-size: var(--items-search-size);
+}
+
+.item-library-content .filter-group select,
+.brands-page .filter-group select,
+.variants-page .filter-group select,
+.units-page .filter-group select,
+.modifiers-page .filter-group select,
+.custom-attributes-page .attribute-filters select,
+.inventory-page .inventory-filters select,
+.channel-listings-page .channel-listings-filters select,
+.image-library-page .image-library-filters select,
+.price-lists-page .price-item-filters select {
+    height: var(--items-control-height);
+    padding: 0 11px;
+    font-size: var(--items-filter-size);
+}
+
+/* Price Lists has a seven-column table, so controls stay compact but readable. */
+.price-lists-page .price-list-card-name {
+    font-size: 12px;
+}
+
+.price-lists-page .price-list-card-meta,
+.price-lists-page .price-list-card-count {
+    font-size: 10px;
+}
+
+.price-lists-page .price-list-card-default {
+    font-size: 9px;
+}
+
+.price-lists-page .price-list-detail-actions button {
+    min-height: 36px;
+    padding-right: 12px;
+    padding-left: 12px;
+    font-size: 11px;
+}
+
+.price-lists-page .price-list-summary-strip span {
+    font-size: 11px;
+}
+
+.price-lists-page .price-list-summary-strip strong {
+    font-size: 12px;
+}
+
+.price-lists-page .price-list-no-results {
+    font-size: 11px;
+}
+
+@media (max-width: 780px) {
+    .price-lists-page .price-items-table {
+        min-width: 860px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .item-library-content .stat-card,
+    .categories-page .category-stat-card,
+    .brands-page .stat-card,
+    .variants-page .stat-card,
+    .units-page .stat-card,
+    .modifiers-page .stat-card,
+    .custom-attributes-page .attribute-stat-card {
+        transition-duration: .01ms;
+    }
+
+    .inventory-page .inventory-summary-item {
+        transition-duration: .01ms;
+    }
+
+    .channel-listings-page .channel-stat-card {
+        transition-duration: .01ms;
+    }
+
+    .image-library-page .image-stat-card {
+        transition-duration: .01ms;
+    }
+
+    .discounts-page .discount-stat-card {
+        transition-duration: .01ms;
+    }
+
+    .item-library-content .stat-card:hover,
+    .categories-page .category-stat-card:hover,
+    .brands-page .stat-card:hover,
+    .variants-page .stat-card:hover,
+    .units-page .stat-card:hover,
+    .modifiers-page .stat-card:hover,
+    .custom-attributes-page .attribute-stat-card:hover {
+        transform: none;
+    }
+
+    .inventory-page .inventory-summary-item:hover {
+        transform: none;
+    }
+
+    .channel-listings-page .channel-stat-card:hover {
+        transform: none;
+    }
+
+    .image-library-page .image-stat-card:hover {
+        transform: none;
+    }
+
+    .discounts-page .discount-stat-card:hover {
+        transform: none;
+    }
+}
+
+@media (max-width: 700px) {
+    .item-library-content .stat-card,
+    .categories-page .category-stat-card,
+    .brands-page .stat-card,
+    .variants-page .stat-card,
+    .units-page .stat-card,
+    .modifiers-page .stat-card,
+    .inventory-page .inventory-summary-item,
+    .channel-listings-page .channel-stat-card,
+    .image-library-page .image-stat-card,
+    .custom-attributes-page .attribute-stat-card {
+        padding: 15px;
+    }
+
+    .item-library-content .statistics-grid,
+    .categories-page .category-stats,
+    .brands-page .statistics-grid,
+    .variants-page .statistics-grid,
+    .units-page .statistics-grid,
+    .modifiers-page .statistics-grid,
+    .custom-attributes-page .attribute-statistics,
+    .inventory-page .inventory-summary,
+    .discounts-page .discount-statistics,
+    .channel-listings-page .channel-listing-statistics,
+    .image-library-page .image-library-statistics {
+        gap: 10px;
+    }
+
+    .discounts-page .discount-stat-card {
+        padding: 15px;
+    }
+
+    .item-library-content .stat-value,
+    .categories-page .category-stat-card .stat-value,
+    .brands-page .stat-value,
+    .variants-page .stat-value,
+    .units-page .stat-value,
+    .modifiers-page .stat-value,
+    .custom-attributes-page .stat-value,
+    .inventory-page .inventory-summary-item > strong,
+    .discounts-page .discount-stat-value,
+    .channel-listings-page .channel-stat-value,
+    .image-library-page .image-stat-value {
+        font-size: 23px;
+    }
+}
+
+@media (max-width: 650px) {
+    .item-library-content .stat-card,
+    .categories-page .category-stat-card,
+    .brands-page .stat-card,
+    .variants-page .stat-card,
+    .units-page .stat-card,
+    .modifiers-page .stat-card,
+    .inventory-page .inventory-summary-item,
+    .discounts-page .discount-stat-card,
+    .channel-listings-page .channel-stat-card,
+    .image-library-page .image-stat-card,
+    .custom-attributes-page .attribute-stat-card {
+        padding: 14px;
+    }
+
+    .item-library-content .stat-value,
+    .categories-page .category-stat-card .stat-value,
+    .brands-page .stat-value,
+    .variants-page .stat-value,
+    .units-page .stat-value,
+    .modifiers-page .stat-value,
+    .custom-attributes-page .stat-value,
+    .inventory-page .inventory-summary-item > strong,
+    .discounts-page .discount-stat-value,
+    .channel-listings-page .channel-stat-value,
+    .image-library-page .image-stat-value {
+        font-size: 22px;
+    }
+}

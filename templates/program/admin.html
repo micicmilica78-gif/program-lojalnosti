@@ -1,0 +1,364 @@
+{% if view=='dashboard' %}
+    {{ cards([('Active members',d.members.values()|selectattr('status','equalto','Active')|list|length,'Full access'),('Open requests',d.requests|selectattr('status','in',['Open','Posted'])|list|length,'Awaiting a decision'),('Payment checks',d.orders|selectattr('reservation','equalto','Checking')|list|length,'Points remain blocked'),('Reviews',d.reviews|selectattr('status','equalto','In review')|list|length,'Due in three working days')]) }}
+    <div class="split dashboard-links">
+        {% for heading,items in [('Checkout and orders',[('pos','POS Checkout'),('cart','Online Cart'),('all_orders','All orders'),('incidents','Payment incidents'),('refunds','Refunds')]),('Membership',[('portal','Member Portal'),('register','Registration'),('customer_profiles','Profiles'),('management','Points Management'),('requests','Member requests'),('student','Student verification')]),('Benefits',[('catalog','Reward Catalog'),('reservations','Stock reservations'),('promotions','Promotions'),('early_access','Early Access'),('reviews','Reviews'),('consents','Notifications & Consents')]),('Program oversight',[('points_rules','Points Rules'),('membership_level_settings','Levels'),('redemption_rules','Redemption Rules'),('budgets','Budgets & Profitability'),('campaigns','Campaigns & Reviews'),('audit','Audit Log'),('loyalty_overview','Loyalty overview')])] %}
+            {% call panel(heading) %}
+                <div class="links">
+                    {% for route,label in items %}
+                        {{ link(route,label) }}
+                    {% endfor %}
+                </div>
+            {% endcall %}
+        {% endfor %}
+    </div>
+    {% call panel('Demo clock · '+d.stamp) %}
+        <p>Advance the Belgrade business date for birthdays, expiry and returns. Advance minutes for reservation deadlines and incident checks. Reset restores all demo examples for this login.</p>
+        <div class="clock-controls">
+        <form method="post" class="fields">
+            {{ field('days','Calendar days',0,'number') }}
+            {{ field('minutes','Minutes',0,'number') }}
+            {{ submit('advance','Advance time') }}
+        </form>
+        <form method="post" onsubmit="return confirm('Restore this demo and discard your simulated changes?')">
+            {{ submit('reset','Reset demo',false) }}
+        </form>
+        </div>
+    {% endcall %}
+{% elif view=='inventory' %}
+    {% call panel(d.stores[store]+' · shared inventory',true) %}
+        {% set rows=[] %}
+        {% for sku,p in d.goods.items() %}
+            {% set ns=namespace(sale=0,reward=0) %}
+            {% for o in d.orders if o.store==store %}
+                {% for u in o.units if u.state=='Pending' and u.sku==sku %}
+                    {% if u.reward %}
+                        {% set ns.reward=ns.reward+1 %}
+                    {% else %}
+                        {% set ns.sale=ns.sale+1 %}
+                    {% endif %}
+                {% endfor %}
+            {% endfor %}
+            {% set _=rows.append([p.name,sku,d.inventory[store][sku],ns.sale,ns.reward,d.available(sku,store),'Eligible' if p.eligible else 'Excluded']) %}
+        {% endfor %}
+        {{ table('Product|SKU|On hand|Sale holds|Reward holds|Available|Loyalty',rows) }}
+    {% endcall %}
+    {% call panel('Stock adjustment') %}
+        <form method="post" class="fields">
+            {{ hidden('store',store) }}{{ goods() }}
+            {{ field('amount','Change in units',1,'number') }}
+            {{ field('reason','Reason') }}
+            {{ submit('stock','Update stock') }}
+        </form>
+    {% endcall %}
+{% elif view=='catalog' %}
+    {% set member_view=request.args.get('mode')=='member' %}
+    {% if member_view and m.status!='Active' %}
+        <p class="notice">Full membership is required to access rewards.</p>
+    {% else %}
+        <div class="links">
+            {% if member_view %}
+                {{ link('portal','Member Portal',mid) }}
+                <a href="{{ url_for('cart_page',member_id=mid,store=store) }}">Online Cart</a>
+                <span>{{ m.level }} · {{ w.available|num }} points available</span>
+            {% else %}
+                <a href="{{ url_for('reservations_page',store=store) }}">Shared stock</a>
+                <a href="{{ url_for('catalog_page',member_id=mid,store=store,mode='member') }}">Preview member catalog</a>
+            {% endif %}
+        </div>
+        <div class="split reward-grid">
+            {% for sku,r in d.rewards.items() if not member_view or (r.active and r.start<=d.stamp<=r.end) %}
+                {% call panel(r.name) %}
+                    <div class="bar">
+                        <strong class="large">{{ r.points|num }} pts</strong>
+                        <span class="tag">{{ d.levels[r.tier].name }} · {{ d.available(sku,store) }} available</span>
+                    </div>
+                    <p>{{ sku }} · Pairs with {{ r.match_sku or r.match }} · {{ r.channel }} · Up to {{ r.limit }} per member · Version {{ r.version }}</p>
+                    <small>{{ r.start }} to {{ r.end }} · {{ 'Active' if r.active else 'Paused' }}</small>
+                    <p>{{ r.description }}</p>
+                    {% if member_view %}
+                        <div class="links reward-actions">
+                            {% if m.tier<r.tier %}
+                                <span>Requires {{ d.levels[r.tier].name }}</span>
+                            {% elif w.available<r.points %}
+                                <span>{{ (r.points-w.available)|num }} more points needed</span>
+                            {% elif d.reward_count(m,sku)>=r.limit %}
+                                <span>Member limit reached</span>
+                            {% elif d.available(sku,store)<1 %}
+                                <span>Out of stock at this location</span>
+                            {% else %}
+                                {% if r.channel in ['All','Retail Store'] %}
+                                    <a href="{{ url_for('pos_page',member_id=mid,store=store,pickup=sku) }}">Store pickup</a>
+                                {% endif %}
+                                {% if r.channel!='Retail Store' %}
+                                    <a href="{{ url_for('cart_page',member_id=mid,store=store,pickup=sku) }}">Add to online order</a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                    {% if not member_view %}
+                        <details>
+                            <summary>Manage offer</summary>
+                            <form method="post">
+                                <div class="fields">
+                                    {{ hidden('actor','Program Manager') }}
+                                    {{ hidden('sku',sku) }}
+                                    {{ field('points','Points',r.points,'number') }}
+                                    {{ field('description','Description',r.description or r.name) }}
+                                    {{ field('cost','Unit cost RSD',r.cost,'number') }}
+                                    {{ field('packing','Packaging',r.packing or 0,'number') }}
+                                    {{ field('joint','Joint delivery',r.joint or 0,'number') }}
+                                    {{ field('pickup','Pickup',r.pickup or 0,'number') }}
+                                    {{ field('limit','Member limit',r.limit,'number') }}
+                                    {{ select('tier','Minimum level',levels,r.tier|string) }}
+                                    {{ select('channel','Channel',channels,r.channel) }}
+                                    {{ field('start','Start',r.start,'date') }}
+                                    {{ field('end','End',r.end,'date') }}
+                                    {{ field('match','Compatible category',r.match) }}
+                                    {{ field('match_sku','Specific SKU · optional',r.match_sku,'text',false) }}
+                                    {{ checkbox('active','Active',r.active) }}
+                                    {{ field('reason','Approval reference') }}
+                                    {{ submit('catalog','Approve version') }}
+                                </div>
+                            </form>
+                        </details>
+                    {% endif %}
+                {% endcall %}
+            {% endfor %}
+        </div>
+        {% if not member_view %}
+            {% call panel('New reward') %}
+                <form method="post" class="fields">
+                    {{ hidden('actor','Program Manager') }}
+                    {{ goods() }}
+                    {{ field('points','Points',500,'number') }}
+                    {{ field('cost','Unit cost RSD',200,'number') }}
+                    {{ field('description','Description') }}
+                    {{ field('packing','Packaging',0,'number') }}
+                    {{ field('joint','Joint delivery',0,'number') }}
+                    {{ field('pickup','Pickup',0,'number') }}
+                    {{ field('limit','Limit',1,'number') }}
+                    {{ select('tier','Minimum level',levels) }}
+                    {{ select('channel','Channel',channels) }}
+                    {{ field('start','Start',d.stamp,'date') }}
+                    {{ field('end','End','2027-12-31','date') }}
+                    {{ field('match','Compatible category') }}
+                    {{ field('match_sku','Specific SKU · optional','','text',false) }}
+                    {{ checkbox('active','Active',true) }}
+                    {{ field('reason','Approval reference') }}
+                    {{ submit('catalog','Approve offer') }}
+                </form>
+            {% endcall %}
+        {% endif %}
+    {% endif %}
+{% elif view=='promotions' %}
+    {% call panel('Retail discounts',true) %}
+        <p>
+        {{ link('discounts','Edit retail prices') }}
+        · Approved rules apply during their scheduled period. Member campaigns have separate budgets.</p>
+        {% for offer in d.discounts %}
+            <form class="fields offer-row" method="post" data-row>
+                {{ hidden('ref',offer.id) }}
+                <span>{{ offer.name }} · {{ offer.value|num }}{{ '%' if offer.type=='Percentage' else ' RSD' }} · {{ offer.channels|join(', ') }} · {{ offer.status }} · v{{ offer.version }}</span>
+                {{ hidden('status','Draft' if offer.status=='Active' else 'Active') }}
+                {{ submit('discount_decision','Pause' if offer.status=='Active' else 'Approve',false) }}
+            </form>
+        {% endfor %}
+    {% endcall %}
+    {% call panel('Member prices') %}
+        <p>Choose the best permitted price. Priority then ID break ties. An active member receives 2% off the first realized online purchase. The demo bank bonus uses eligible cash above RSD 5.000 once per campaign.</p>
+        <form class="fields form-grid" method="post">
+            {{ hidden('actor','Marketing') }}
+            {{ field('reason','Campaign name') }}
+            {{ field('description','Description','','text',false) }}
+            {{ select('payment','Payment',['All','Card','Cash','COD','Installments']) }}
+            {{ goods() }}
+            <label>Apply to category instead<select name="category">
+            <option value="">Selected product only</option>
+            {% for category in d.goods.values()|map(attribute='category')|unique|sort %}
+                <option>{{ category }}</option>
+            {% endfor %}
+            </select></label>
+            <label>Excluded SKU<select name="exclude">
+            <option value="">None</option>
+            {% for code in d.goods %}
+                <option>{{ code }}</option>
+            {% endfor %}
+            </select></label>
+            {{ select('tier','Minimum level',levels) }}
+            {{ select('channel','Channel',channels) }}
+            {{ field('pct','Discount %',5,'number') }}
+            {{ field('threshold','Minimum price',0,'number') }}
+            {{ field('start','Start',d.stamp,'date') }}
+            {{ field('end','End','2027-12-31','date') }}
+            {{ field('budget','Budget RSD',10000,'number') }}
+            {{ field('limit','Units per member',1,'number') }}
+            {{ field('priority','Priority',1,'number') }}
+            {{ checkbox('compatible','Allow points',true) }}
+            {{ submit('promo','Save draft') }}
+        </form>
+    {% endcall %}
+    {% call panel('Campaign approvals',true) %}
+        {% for c in d.promos %}
+            <div data-row>
+                <h3>{{ c.name }} · {{ c.id }} · {{ d.campaign_state(c) }} · v{{ c.version }}</h3>
+                <p>{{ c.category or c.sku }} {{ "except "+c.exclude if c.exclude }} · {{ c.channel }} · {{ c.pct }}% · {{ c.start }} to {{ c.end }} · {{ c.spent|display }} RSD used + {{ c.held|display }} held / {{ c.budget|display }}</p>
+                <form method="post" class="fields">
+                    {{ hidden('ref',c.id) }}
+                    {{ hidden('actor','Program Manager') }}
+                    {{ select('status','Decision',['Approved','Paused','Cancelled']) }}
+                    {{ submit('approve','Apply decision') }}
+                </form>
+            </div>
+        {% else %}
+            No drafts yet.
+        {% endfor %}
+    {% endcall %}
+{% elif view=='launch' %}
+    {% call panel('Special Tier · early purchase') %}
+        <p>One launch allowance across all channels. Confirm supplier permission and stock before sale. A cancellation releases the allowance.</p>
+        {% set rows=[] %}
+        {% for sku,p in d.goods.items() if p.launch %}
+            {% set _=rows.append([p.name,sku,p.launch,p.launch_channel or 'All',p.hours,p.limit,'Approved' if p.allowed else 'Blocked']) %}
+        {% endfor %}
+        {{ table('Product|SKU|Public sale|Channel|Hours early|Member limit|Supplier',rows) }}
+        <h3>Launch settings</h3>
+        <form class="fields form-grid" method="post" data-launch>
+            <label>Product<select name="sku">
+                {% for sku,p in d.goods.items() if p.eligible and p.price %}
+                    <option value="{{ sku }}" {{ 'selected' if sku==(request.form.get('sku') or 'LAUNCH-01') }}
+                        data-date="{{ p.launch or '' }}" data-channel="{{ p.launch_channel or 'All' }}"
+                        data-hours="{{ p.hours or 48 }}" data-limit="{{ p.limit or 1 }}" data-allowed="{{ 1 if p.allowed else 0 }}">{{ p.name }} · {{ sku }}</option>
+                {% endfor %}
+            </select></label>
+            {{ select('channel','Channel',channels) }}
+            {{ field('date','Public sale','','date') }}
+            {{ field('hours','Advance hours',48,'number') }}
+            {{ field('limit','Units per member',1,'number') }}
+            {{ checkbox('allowed','Supplier approved') }}
+            {{ field('reason','Approval note') }}
+            {{ submit('launch','Set launch') }}
+        </form>
+    {% endcall %}
+{% elif view=='audit' %}
+    {{ cards([('Recorded events',d.audit|length,'Workspace history'),('Critical changes',d.audit|selectattr('severity','equalto','Critical')|list|length,'Escalations and sensitive changes'),('Actors',d.audit|map(attribute='actor')|unique|list|length,'Distinct operators'),('Latest event',d.audit[0].date[:16] if d.audit else '—','Belgrade time')]) }}
+    {% call panel('Export program totals') %}
+        <p>Delivered merchandise and rewards grouped by month, store, channel, level, SKU and rules. Excludes returns, identifiers and contact details. Only Finance receives reward costs.</p>
+        <form class="fields" method="post">
+            {{ select('actor','Demo role',['Analyst','Finance']) }}
+            {{ field('start','From',shift(d.today,-24),'date') }}
+            {{ field('end','Through',d.stamp,'date') }}
+            {{ select('channel','Channel',channels) }}
+            {{ select('tier','Level',['All','Tier 1','Tier 2','Special Tier','Non-member']) }}
+            {{ submit('extract','Download JSON') }}
+        </form>
+    {% endcall %}
+    {% call panel('Business events',true) %}
+        {% set rows=[] %}
+        <div class="fields"><label>Severity<select data-column="4"><option value="">All events</option><option>Critical</option><option>Info</option></select></label></div>
+        {% for a in d.audit %}
+            {% set _=rows.append([a.id,a.date[:16],a.actor,a.action,a.severity,a.ref,a.reason,a.version]) %}
+        {% endfor %}
+        {{ table('ID|Time|Actor|Action|Severity|Reference|Reason|Version',rows) }}
+    {% endcall %}
+    {% call panel('Personal data access',true) %}
+        {{ table('Date|Operator|Member|View',d.access) }}
+    {% endcall %}
+    {% call panel('Alerts') %}
+        {% for a in d.alarms %}
+            <p>{{ a|join(' · ') }}</p>
+            {% if loop.index0 in d.decisions %}
+                <small>{{ d.decisions[loop.index0]|join(' · ') }}</small>
+            {% else %}
+                <form class="fields" method="post">
+                    {{ hidden('alert',loop.index0) }}
+                    {{ field('reason','Findings and decision') }}
+                    {{ submit('resolve','Close review') }}
+                </form>
+            {% endif %}
+        {% else %}
+            No alerts.
+        {% endfor %}
+    {% endcall %}
+{% elif view=='budgets' %}
+    {% set funds=d.financials() %}
+    {% set held=funds.held %}
+    {{ cards([('Program budget',d.budget,'RSD · demo period'),('Realized',d.cost,'Reward purchase costs and campaigns'),('Held',held,'Campaign and reward reservations'),('Utilization',(((d.cost+held)*100/d.budget)|round(1)|num)+'%','Warnings at 80% and 100%')]) }}
+    {% if d.cost+held>=d.budget*0.8 %}
+        <p class="notice">Finance alert · {{ 'Budget reached' if d.cost+held>=d.budget else '80% reached' }}. Protect acquired rights and confirmed orders.</p>
+    {% endif %}
+    {% call panel('Finance approval') %}
+        <form method="post" class="fields">
+            {{ hidden('actor','Finance') }}
+            {{ field('budget','Budget RSD',d.budget,'number') }}
+            {{ field('catalog_budget','Catalog limit RSD',d.catalog_budget,'number') }}
+            {{ field('reason','Approval note') }}
+            {{ submit('budget','Set budget') }}
+        </form>
+    {% endcall %}
+    {% call panel('Financial simulation') %}
+        <p>Estimate future use at RSD 1 per point. Enter contribution after discounts. Include projected birthday, delivery and other benefit costs separately. Leave optional fields empty to keep the current values.</p>
+        <form method="post" class="fields">
+            {{ select('level','Proposed level',levels) }}
+            {{ field('shipping','Delivery threshold RSD',d.rules.shipping,'number') }}
+            {{ select('warranty','Warranty in delivery threshold',['Include','Exclude'],'Include' if d.rules.warranty_for_shipping else 'Exclude') }}
+            {{ field('threshold','New level threshold · optional','','number',false) }}
+            {{ field('birthday','New birthday points · optional','','number',false) }}
+            {{ field('extra_cost','Other expected costs RSD',0,'number') }}
+            {{ field('volume','Eligible sales RSD',1000000,'number') }}
+            {{ field('rate','Rate · basis points',200,'number') }}
+            {{ field('use','Expected use %',60,'number') }}
+            {{ field('margin','Contribution RSD',120000,'number') }}
+            {{ field('reason','Assumptions') }}
+            {{ submit('simulate','Run simulation') }}
+        </form>
+        {{ table('Date|Sales|Rate bps|Use %|Cost|Contribution after|Budget left|Assumptions|Reference',d.simulations) }}
+    {% endcall %}
+    {% call panel('Program review · version '+d.rules.version) %}
+        {% for change in d.rule_changes %}
+            <p>{{ change.id }} · {{ d.levels[change.level].name }} · {{ (change.rate/100)|num }}% · Level from {{ change.threshold|display }} RSD · Birthday {{ change.birthday|display }} pts · Free delivery from {{ change.shipping|display }} RSD · Warranty {{ 'included' if change.warranty_for_shipping else 'excluded' }} · Other costs {{ change.extra|display }} RSD · {{ change.status }} {{ change.approved_at|display }} {{ change.approver }} {{ change.decision }}</p>
+            {% if change.status=='Pending' and change.version==d.rules.version %}
+                <form class="fields" method="post">
+                    {{ hidden('actor','Program Manager') }}
+                    {{ hidden('ref',change.id) }}
+                    {{ field('reason','Approval reason') }}
+                    {{ submit('apply_rule','Approve for future orders') }}
+                </form>
+            {% endif %}
+        {% else %}
+            Run a finance simulation before submitting a rate or delivery change.
+        {% endfor %}
+    {% endcall %}
+    {% call panel('Catalog fulfillment',true) %}
+        <p>Delivered rewards still with customers. Total cost includes purchase, packing and logistics. Joint delivery and pickup logistics are shown separately in RSD.</p>
+        {{ table('Reward|SKU|Available · all stores|Delivered|Points|Joint share|Total cost|Joint logistics|Pickup logistics',d.reward_summary()) }}
+    {% endcall %}
+    {% call panel('Benefits by member and level at purchase',true) %}
+        <p>Net eligible sales include discounts. Catalog costs are in RSD. Actual margin and delivery subsidy require cost data from the sales system.</p>
+        {{ table('Member|Level|Sales|Discounts included|Rewards|Online add-ons|Purchase cost|Packing|Logistics|Free deliveries',d.outcomes()) }}
+        <h3>Reward catalog budget</h3>
+        {{ table('Spent RSD|Held RSD|Remaining RSD',[[funds.catalog_spent,funds.catalog_held,funds.catalog_remaining]]) }}
+    {% endcall %}
+{% elif view=='campaigns' %}
+    {% set n=d.reviews|length %}
+    {% set accepted=d.reviews|selectattr('status','equalto','Approved')|list|length %}
+    {{ cards([('Reviews',n,'Verified purchases'),('Rewarded',d.reviews|selectattr('rewarded')|list|length,'Submitted with terms'),('Approval',((100*accepted/n)|round(1)|num)+'%' if n else '—','Published share'),('Average rating',(d.reviews|sum(attribute='rating')/n)|round(2) if n else '—','All submissions')]) }}
+    {% call panel('Review awards') %}
+        {{ table('Standard|Rewarded|Removed|Awarded|Reversed',[[d.reviews|rejectattr('rewarded')|list|length,d.reviews|selectattr('rewarded')|list|length,d.reviews|selectattr('status','equalto','Removed')|list|length,d.reviews|sum(attribute='awarded'),d.reviews|selectattr('reversed')|sum(attribute='awarded')]]) }}
+    {% endcall %}
+    {% call panel('Campaign performance') %}
+        {% set rows=[] %}
+        {% for c in d.promos %}
+            {% set ns=namespace(ids=[],qty=0,revenue=0) %}
+            {% for o in d.orders %}
+                {% for u in o.units if u.promo==c.id and u.state=='Delivered' %}
+                    {% set _=ns.ids.append(o.member_id) %}
+                    {% set ns.qty=ns.qty+1 %}
+                    {% set ns.revenue=ns.revenue+u.net %}
+                {% endfor %}
+            {% endfor %}
+            {% set _=rows.append([c.name,ns.ids|unique|list|length,ns.qty,ns.revenue,c.spent,c.held,c.budget]) %}
+        {% endfor %}
+        {{ table('Campaign|Members|Units|Net sales|Cost|Reserved|Budget',rows) }}
+        <p>Incremental margin and ROI require a comparable baseline and actual cost data.</p>
+    {% endcall %}
+{% endif %}

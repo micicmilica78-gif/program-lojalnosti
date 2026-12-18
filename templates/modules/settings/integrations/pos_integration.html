@@ -1,0 +1,73 @@
+{% extends "modules/settings/integrations/base.html" %}
+
+ {% block integration_content %}
+<div class="account-settings-panel"><strong>Demo transaction flow</strong>
+<p>{{ demo.orders|length }} orders · {{ demo.pending_sync.values()|rejectattr('done')|list|length }} pending receipts · {{ demo.reconcile()|length }} reconciliation exceptions</p>
+<div class="integration-related-links">
+<a href="{{ url_for('pos_page') }}">POS Checkout</a><a href="{{ url_for('cart_page') }}">Online Cart</a><a href="{{ url_for('incidents_page') }}">Payment Incidents</a><a href="{{ url_for('financial_reconciliation_report_page') }}">Reconciliation</a></div></div>
+<section class="integration-kpis" aria-label="POS integration summary">
+    <article class="integration-kpi"><span>POS providers</span><strong id="posProviderKpi">{{ pos_integrations|length }}</strong><small>No external provider connected</small></article>
+    <article class="integration-kpi"><span>Branch mappings</span><strong id="posBranchMappingKpi">0</strong><small>Mapping is not configured</small></article>
+    <article class="integration-kpi"><span>Last synchronization</span><strong>Never</strong><small>No sync events recorded</small></article>
+    <article class="integration-kpi"><span>Connection health</span><strong>Not available</strong><small>Connection is not active</small></article>
+</section>
+
+<aside class="account-settings-notice" aria-label="POS integration prototype notice">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div><strong>Retail Store is a sales channel label, not a POS connection.</strong><p>There is no POS provider, credential, branch mapping, or synchronization history in the current prototype. A saved setup here is a local draft only.</p></div>
+</aside>
+
+<section class="integration-main-grid">
+    <section class="account-settings-panel integration-record-panel" aria-labelledby="posConnectionsTitle">
+        <header class="account-settings-panel-header integration-panel-header">
+            <div><span class="account-settings-eyebrow">External point of sale</span><h2 id="posConnectionsTitle">POS connections</h2><p>Review provider drafts and the branch each one is intended for.</p></div>
+            <button type="button" class="primary-button integration-add-button" data-open-dialog="addPosIntegrationDialog"><span aria-hidden="true">+</span> Add POS setup</button>
+        </header>
+        <div class="integration-table-wrap">
+            <table class="integration-table">
+                <thead><tr><th>Provider</th><th>Store location</th><th>Connection status</th><th>Last sync</th></tr></thead>
+                <tbody id="posIntegrationTableBody">
+                    {% for connection in pos_integrations %}
+                    <tr><td><strong>{{ connection.name }}</strong></td><td>{{ connection.location_name }}</td><td><span class="integration-status-pill">{{ connection.status }}</span></td><td>{{ connection.last_sync or 'Never' }}</td></tr>
+                    {% else %}
+                    <tr class="integration-empty-row"><td colspan="4"><div class="integration-empty-state"><span class="integration-empty-mark" aria-hidden="true">POS</span><strong>No POS setup</strong><small>Add a local draft to preview provider and branch mapping.</small></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="integration-footnote">No connection test or transaction synchronization is available in this prototype.</p>
+    </section>
+
+    <aside class="account-settings-panel integration-decisions-panel" aria-labelledby="posDecisionsTitle">
+        <header class="account-settings-panel-header"><div><span class="account-settings-eyebrow">Before connecting</span><h2 id="posDecisionsTitle">Setup decisions</h2><p>Details still needed for a real integration.</p></div></header>
+        <dl class="integration-decision-list">
+            <div><dt>Provider and account</dt><dd>Not selected</dd></div>
+            <div><dt>Branch and register mapping</dt><dd>Not configured</dd></div>
+            <div><dt>Data and sync direction</dt><dd>Not defined</dd></div>
+            <div><dt>Credential handling</dt><dd>Not configured</dd></div>
+            <div><dt>Sync schedule and failure handling</dt><dd>Not defined</dd></div>
+        </dl>
+    </aside>
+</section>
+
+<section class="account-settings-panel integration-related-panel" aria-labelledby="posRelatedTitle">
+    <header class="account-settings-panel-header"><div><span class="account-settings-eyebrow">Related settings</span><h2 id="posRelatedTitle">Keep responsibilities clear</h2><p>POS integration connects an external system; these pages manage related local setup.</p></div></header>
+    <div class="integration-related-links">
+        <a href="{{ url_for('store_locations_settings_page') }}"><span>Store Management</span><strong>Store Locations</strong><small>Branches that may need POS mapping</small></a>
+        <a href="{{ url_for('devices_settings_page') }}"><span>Sales system · Simulation</span><strong>Devices</strong><small>Local hardware inventory and assignment</small></a>
+        <a href="{{ url_for('all_transactions_page') }}"><span>Payments</span><strong>All Transactions</strong><small>Transaction records in this prototype</small></a>
+    </div>
+</section>
+
+<dialog class="integration-dialog" id="addPosIntegrationDialog" aria-labelledby="addPosIntegrationTitle">
+    <form id="addPosIntegrationForm">
+        <header class="integration-dialog-header"><div><span class="account-settings-eyebrow">Local setup draft</span><h2 id="addPosIntegrationTitle">Add POS setup</h2><p>This will not contact or connect to a provider.</p></div><button type="button" class="integration-dialog-close" data-close-dialog aria-label="Close dialog">×</button></header>
+        <div class="integration-dialog-fields">
+            <div class="integration-dialog-field integration-field-wide"><label for="posProviderName">Provider name</label><input id="posProviderName" type="text" maxlength="80" placeholder="Enter a provider name" required></div>
+            <div class="integration-dialog-field integration-field-wide"><label for="posBranchMapping">Store location</label><select id="posBranchMapping" required>{% for location in integration_locations %}<option value="{{ location.key }}">{{ location.name }}</option>{% else %}<option value="">No location available</option>{% endfor %}</select></div>
+        </div>
+        <p class="integration-dialog-note" id="posIntegrationFeedback" role="status" aria-live="polite"></p>
+        <footer class="integration-dialog-footer"><button type="button" class="secondary-button" data-close-dialog>Cancel</button><button type="submit" class="primary-button">Save draft</button></footer>
+    </form>
+</dialog>
+{% endblock %}

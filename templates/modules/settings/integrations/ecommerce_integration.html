@@ -1,0 +1,65 @@
+{% extends "modules/settings/integrations/base.html" %}
+
+ {% block integration_content %}
+<div class="account-settings-panel"><strong>Demo transaction flow</strong>
+<p>{{ demo.orders|length }} orders · {{ demo.pending_sync.values()|rejectattr('done')|list|length }} pending receipts · {{ demo.reconcile()|length }} reconciliation exceptions</p>
+<div class="integration-related-links">
+<a href="{{ url_for('pos_page') }}">POS Checkout</a><a href="{{ url_for('cart_page') }}">Online Cart</a><a href="{{ url_for('incidents_page') }}">Payment Incidents</a><a href="{{ url_for('financial_reconciliation_report_page') }}">Reconciliation</a></div></div>
+<section class="integration-kpis" aria-label="E-commerce integration summary">
+    <article class="integration-kpi"><span>Storefront connections</span><strong id="ecommerceProviderKpi">{{ ecommerce_integrations|length }}</strong><small>No external storefront connected</small></article>
+    <article class="integration-kpi"><span>Sync status</span><strong>Not configured</strong><small>No synchronization history</small></article>
+    <article class="integration-kpi"><span>Channel listing</span><strong>Separate setting</strong><small>Managed under Items</small></article>
+    <article class="integration-kpi"><span>Price synchronization</span><strong>Not defined</strong><small>No direction or schedule set</small></article>
+</section>
+
+<aside class="account-settings-notice" aria-label="E-commerce integration prototype notice">
+    <span class="transaction-note-icon" aria-hidden="true">i</span>
+    <div><strong>Online Store is a channel label, not an external storefront connection.</strong><p>Storefront provider, account, synchronization direction, and data scope have not been provided. Setup records on this page are temporary drafts and do not publish products or import orders.</p></div>
+</aside>
+
+<section class="account-settings-panel ecommerce-connections-panel" aria-labelledby="ecommerceConnectionsTitle">
+    <header class="account-settings-panel-header integration-panel-header">
+        <div><span class="account-settings-eyebrow">Online storefronts</span><h2 id="ecommerceConnectionsTitle">E-commerce connections</h2><p>Record a storefront draft and define data exchange later.</p></div>
+        <button type="button" class="primary-button integration-add-button" data-open-dialog="addEcommerceIntegrationDialog"><span aria-hidden="true">+</span> Add storefront</button>
+    </header>
+    <div class="integration-table-wrap">
+        <table class="integration-table">
+            <thead><tr><th>Storefront</th><th>URL</th><th>Channel</th><th>Sync status</th><th>Last sync</th></tr></thead>
+            <tbody id="ecommerceIntegrationTableBody">
+                {% for connection in ecommerce_integrations %}
+                <tr><td><strong>{{ connection.name }}</strong></td><td>{{ connection.url or 'Not provided' }}</td><td>Online Store</td><td><span class="integration-status-pill">{{ connection.status }}</span></td><td>{{ connection.last_sync or 'Never' }}</td></tr>
+                {% else %}
+                <tr class="integration-empty-row"><td colspan="5"><div class="integration-empty-state"><span class="integration-empty-mark" aria-hidden="true">WEB</span><strong>No storefront connected</strong><small>Add a temporary setup draft to preview the storefront list.</small></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="account-settings-panel sync-scope-panel" aria-labelledby="syncScopeTitle">
+    <header class="account-settings-panel-header"><div><span class="account-settings-eyebrow">Potential data scope</span><h2 id="syncScopeTitle">Synchronization areas</h2><p>These areas are not active until their direction, ownership, and conflict behavior are defined.</p></div></header>
+    <div class="sync-scope-grid">
+        <article><span class="sync-scope-index">01</span><div><strong>Product catalog</strong><small>Catalog source and field mapping not defined</small></div><span class="integration-status-pill">Not configured</span></article>
+        <article><span class="sync-scope-index">02</span><div><strong>Prices and availability</strong><small>Items → Price Lists and Channel Listings remain the local settings</small></div><span class="integration-status-pill">Not configured</span></article>
+        <article><span class="sync-scope-index">03</span><div><strong>Orders</strong><small>Import rules and order ownership not defined</small></div><span class="integration-status-pill">Not configured</span></article>
+        <article><span class="sync-scope-index">04</span><div><strong>Inventory</strong><small>Stock synchronization rules not defined</small></div><span class="integration-status-pill">Not configured</span></article>
+    </div>
+</section>
+
+<div class="integration-related-links integration-related-links-two">
+    <a href="{{ url_for('channel_listings_page') }}"><span>Sales system · Simulation</span><strong>Channel Listings</strong><small>Controls local product availability by channel</small></a>
+    <a href="{{ url_for('price_lists_page') }}"><span>Sales system · Simulation</span><strong>Price Lists</strong><small>Controls local channel-specific prices</small></a>
+</div>
+
+<dialog class="integration-dialog" id="addEcommerceIntegrationDialog" aria-labelledby="addEcommerceIntegrationTitle">
+    <form id="addEcommerceIntegrationForm">
+        <header class="integration-dialog-header"><div><span class="account-settings-eyebrow">Local setup draft</span><h2 id="addEcommerceIntegrationTitle">Add storefront</h2><p>This does not connect, sync, or publish an online store.</p></div><button type="button" class="integration-dialog-close" data-close-dialog aria-label="Close dialog">×</button></header>
+        <div class="integration-dialog-fields">
+            <div class="integration-dialog-field integration-field-wide"><label for="ecommerceStoreName">Storefront name</label><input id="ecommerceStoreName" type="text" maxlength="80" placeholder="Enter a storefront name" required></div>
+            <div class="integration-dialog-field integration-field-wide"><label for="ecommerceStoreUrl">Storefront URL <span>Optional</span></label><input id="ecommerceStoreUrl" type="url" maxlength="180" placeholder="https://example.com"></div>
+        </div>
+        <p class="integration-dialog-note" id="ecommerceIntegrationFeedback" role="status" aria-live="polite"></p>
+        <footer class="integration-dialog-footer"><button type="button" class="secondary-button" data-close-dialog>Cancel</button><button type="submit" class="primary-button">Save draft</button></footer>
+    </form>
+</dialog>
+{% endblock %}
