@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>My account</title>
+    {% include 'components/layout_styles.html' %}
+    {% for css in ['core/components','core/items_standard','payments/payments','program/program','core/shared_theme','program/member_account'] %}
+        <link rel="stylesheet" href="{{ url_for('static',filename='css/'+css+'.css') }}">
+    {% endfor %}
+</head>
+<body>
+<main class="main-content program module-customers member-account">
+    <header class="page-header">
+        <div><h1>My account</h1><p class="page-description">{{ m.display_name }} · {{ m.id }}</p></div>
+        <a class="secondary-button" href="{{ url_for('logout') }}">Sign out</a>
+    </header>
+    <div class="member-columns">
+        <section class="panel member-pass">
+            <h2>Membership card</h2>
+            <span class="tag">{{ m.level }}</span>
+            <img src="{{ url_for('qr_image',mid=m.id) }}" alt="Single-use membership QR code" width="180" height="180">
+            <p>Valid for up to 60 seconds. <a href="{{ url_for('account_home') }}">Refresh card</a></p>
+            <strong class="large">{{ w.available|num }} pts</strong>
+            <p>Available · {{ w.reserved|num }} reserved</p>
+        </section>
+        <section class="panel">
+            <h2>Purchases</h2>
+            <div class="scroll"><table>
+                <thead><tr><th>Date</th><th>Reference</th><th>Amount (RSD)</th><th>Status</th></tr></thead>
+                <tbody>{% for t in transactions %}
+                    <tr><td>{{ t.date|display }}</td><td>{{ t.id }}</td><td>{{ t.amount_rsd|num }}</td><td>{{ t.status }}</td></tr>
+                {% else %}<tr><td colspan="4">No purchases yet.</td></tr>{% endfor %}</tbody>
+            </table></div>
+        </section>
+    </div>
+    <section class="panel">
+        <h2>Point history</h2>
+        <div class="scroll"><table>
+            <thead><tr><th>Date</th><th>Event</th><th>Change (pts)</th><th>Balance (pts)</th></tr></thead>
+            <tbody>{% for e in events %}
+                <tr><td>{{ e.date|display }}</td><td>{{ e.type }}</td><td>{{ e.points_change|num }}</td><td>{{ e.balance_after|num }}</td></tr>
+            {% else %}<tr><td colspan="4">No activity yet.</td></tr>{% endfor %}</tbody>
+        </table></div>
+    </section>
+</main>
+</body>
+</html>

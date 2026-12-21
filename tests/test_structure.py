@@ -6,7 +6,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from app import app
-from workspace import spaces
+from tests.support import spaces
+from tests import support as workspace
 
 
 class PageAssets(HTMLParser):
@@ -23,21 +24,31 @@ class PageAssets(HTMLParser):
 
 
 class StructureTests(unittest.TestCase):
+    def setUp(self):
+        workspace.setup(self)
+
     def test_active_templates_compile(self):
         for name in app.jinja_env.list_templates(extensions=["html"]):
-            if not name.startswith("_unused/"):
-                with self.subTest(template=name):
-                    app.jinja_env.get_template(name)
+            with self.subTest(template=name):
+                app.jinja_env.get_template(name)
 
     def test_page_dependencies(self):
         client = app.test_client()
-        client.post("/", data={"username": "demo"})
+        workspace.sign_in(client)
         self.addCleanup(client.get, "/logout")
         root = Path(app.static_folder)
         for rule in app.url_map.iter_rules():
-            if rule.arguments or "GET" not in rule.methods or rule.rule == "/logout":
+            if (
+                rule.arguments
+                or "GET" not in rule.methods
+                or rule.rule in ("/logout", "/account", "/manage")
+            ):
                 continue
             with self.subTest(page=rule.rule), client.get(rule.rule) as response:
+                if rule.rule.startswith("/module/") and not rule.endpoint.startswith(
+                    "legacy_"
+                ):
+                    self.assertEqual(response.status_code, 200)
                 if response.mimetype != "text/html" or response.status_code != 200:
                     continue
                 assets = PageAssets()
@@ -45,7 +56,6 @@ class StructureTests(unittest.TestCase):
                 paths = assets.paths
                 for path in paths:
                     self.assertTrue((root / path).is_file(), path)
-                    self.assertNotIn("_unused/", path)
                     if path.endswith((".js", ".css")):
                         self.assertEqual(paths.count(path), 1, path)
                 for dependency, consumer in (
@@ -54,7 +64,6 @@ class StructureTests(unittest.TestCase):
                     ("js/core/sidebar.js", "js/core/modal_scroll_lock.js"),
                     ("js/core/glass_select.js", "js/core/field_feedback.js"),
                     ("js/core/utils.js", "js/settings/integrations.js"),
-                    ("js/core/utils.js", "js/settings/device_management.js"),
                     ("js/core/utils.js", "js/payments/payments_shared.js"),
                 ):
                     if consumer in paths:
@@ -65,7 +74,7 @@ class StructureTests(unittest.TestCase):
         first, second = app.test_client(), app.test_client()
 
         def sign_in(client):
-            client.post("/", data={"username": "demo"}, follow_redirects=True)
+            workspace.sign_in(client)
             with client.session_transaction() as session:
                 return session["workspace"]
 

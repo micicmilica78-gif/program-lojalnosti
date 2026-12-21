@@ -127,15 +127,7 @@
 
                     <select id="categoryFilter">
                         <option value="">All Categories</option>
-                        <option>Smartphones</option>
-                        <option>Laptops & Computers</option>
-                        <option>Tablets</option>
-                        <option>TVs & Monitors</option>
-                        <option>Audio & Headphones</option>
-                        <option>Gaming</option>
-                        <option>Smartwatches</option>
-                        <option>Accessories</option>
-                        <option>Services</option>
+                        {% for category in demo.categories %}<option>{{ category.name }}</option>{% endfor %}
                     </select>
 
                     <select id="brandFilter">
@@ -215,27 +207,27 @@
         </div>
 
 
-        <form id="itemForm">
+        <form method="post" id="itemForm"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="archive" value="">
 
-            <input type="hidden" id="productId">
+            <input type="hidden" id="productId" name="productId">
 
             <div class="form-grid">
 
                 <div class="form-field full-width">
                     <label for="productName">Product Name</label>
-                    <input type="text" id="productName"
+                    <input type="text" id="productName" name="productName"
                            placeholder="e.g. iPhone 16 Pro" required>
                 </div>
 
                 <div class="form-field">
                     <label for="productSKU">SKU</label>
-                    <input type="text" id="productSKU"
+                    <input type="text" id="productSKU" name="productSKU"
                            placeholder="e.g. APP-IP16P-256" required>
                 </div>
 
                 <div class="form-field">
                     <label for="productBrand">Brand</label>
-                    <select id="productBrand" required>
+                    <select id="productBrand" name="productBrand" required>
                         <option value="">Select brand</option>
                         <option>Apple</option>
                         <option>Samsung</option>
@@ -251,37 +243,30 @@
 
                 <div class="form-field">
                     <label for="productCategory">Category</label>
-                    <select id="productCategory" required>
+                    <select id="productCategory" name="productCategory" required>
                         <option value="">Select category</option>
-                        <option>Smartphones</option>
-                        <option>Laptops & Computers</option>
-                        <option>Tablets</option>
-                        <option>TVs & Monitors</option>
-                        <option>Audio & Headphones</option>
-                        <option>Gaming</option>
-                        <option>Smartwatches</option>
-                        <option>Accessories</option>
-                        <option>Home Appliances</option>
-                        <option>Networking</option>
-                        <option>Components</option>
+                        {% for category in demo.categories %}<option>{{ category.name }}</option>{% endfor %}
                     </select>
                 </div>
 
                 <div class="form-field">
                     <label for="productPrice">Price (RSD)</label>
-                    <input type="number" id="productPrice"
-                           min="0" placeholder="0" required>
+                    <input type="number" id="productPrice" name="productPrice"
+                           min="1" placeholder="0" required>
                 </div>
 
                 <div class="form-field">
-                    <label for="productStock">Stock Quantity</label>
-                    <input type="number" id="productStock"
+                    <label for="productStock">Main branch stock</label>
+                    <input type="number" id="productStock" name="productStock"
                            min="0" placeholder="0" required>
                 </div>
 
                 <div class="form-field full-width">
+                    <label for="onlinePrice">Online price (RSD)</label>
+                    <input type="number" id="onlinePrice" name="onlinePrice" min="1" placeholder="Use store price">
+                    <label><input type="checkbox" id="eligible" name="eligible" checked> Eligible for points</label>
                     <label for="productStatus">Status</label>
-                    <select id="productStatus">
+                    <select id="productStatus" name="productStatus">
                         <option value="Active">Active</option>
                         <option value="Inactive">Inactive</option>
                     </select>

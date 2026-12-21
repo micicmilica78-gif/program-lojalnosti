@@ -13,7 +13,7 @@ from secrets import randbelow, token_urlsafe
 
 from flask import Response, url_for
 
-from demo_access import APPROVERS, employee
+from access import APPROVERS, employee
 from loyalty import (
     check,
     day_of,
@@ -173,6 +173,10 @@ def _checkout(demo, account, member_id, form, context, action):
     if action in ("quote", "quote_points"):
         key = token_urlsafe(12)
         ident = member_id if form.get("buyer") == "member" else ""
+        check(
+            member_id or form.get("buyer") != "member",
+            "Register or select a member first.",
+        )
         pos = form.get("pos") == "yes"
         cashier = form.get("cashier", "TEAM-002")
         scan = ""
@@ -189,10 +193,14 @@ def _checkout(demo, account, member_id, form, context, action):
         if pos and ident:
             scan = (
                 demo.issue_card(account)["token"]
-                if form.get("simulate")
+                if not demo.operator_id and form.get("simulate")
                 else form.get("scan", "").strip()
             )
             ident = demo.scan(scan, key, cashier)
+            check(
+                ident == member_id,
+                "The card belongs to a different member. Select the correct account.",
+            )
         pickup_only = "pickup_only" in form
         if pickup_only:
             check(
@@ -428,7 +436,11 @@ def _update_registration(demo, account, member_id, form, context, action):
         "Check your details or use account recovery.",
     )
     if action == "register":
-        member_id = f"LM-{100 + len(demo.members)}"
+        member_id = (
+            "LM-" + token_urlsafe(10)
+            if demo.operator_id
+            else f"LM-{100 + len(demo.members)}"
+        )
         account = member(member_id, "Temporary member", demo.stamp, "Temporary")
         check(
             form.get("channel", "Online Store")
@@ -725,7 +737,9 @@ def _open_request(demo, account, member_id, form, reason):
         amount=n,
         proof=form.get("proof", "").strip(),
         actor=demo.actor,
-        employee=employee(demo.actor, form),
+        employee=f"ADMIN-{demo.operator_id}"
+        if demo.operator_id
+        else employee(demo.actor, form),
         opened=demo.now(),
         date=demo.stamp,
         status="Open",
@@ -768,7 +782,11 @@ def _decide_request(demo, form, reason):
     )
     account = demo.members[entry["mid"]]
     kind = entry["kind"]
-    reviewer = employee(demo.actor, form, deciding=True)
+    reviewer = (
+        f"ADMIN-{demo.operator_id}"
+        if demo.operator_id
+        else employee(demo.actor, form, deciding=True)
+    )
     check(
         reviewer != entry["employee"] and reason,
         "A different approver and a reason are required.",
@@ -995,6 +1013,10 @@ def _edit_catalog(demo, form, reason):
         not form.get("match_sku") or form["match_sku"] in demo.goods,
         "Unknown compatible SKU.",
     )
+    check(
+        not form.get("match") or form["match"] in demo.category_ids,
+        "Unknown compatible category.",
+    )
     if entry:
         demo.versions.append(dict(entry, sku=sku))
     demo.rewards[sku] = dict(
@@ -1007,7 +1029,7 @@ def _edit_catalog(demo, form, reason):
         joint=integer(form, "joint"),
         pickup=integer(form, "pickup"),
         description=form.get("description", ""),
-        match=form["match"],
+        match=form.get("match", ""),
         match_sku=form.get("match_sku", ""),
         version=entry.get("version", 0) + 1,
         start=form["start"],
@@ -1043,7 +1065,11 @@ def _edit_discount(demo, form, context, action, reason):
     if action == "discount_decision":
         record = next(row for row in demo.discounts if row["id"] == form["ref"])
         check(
-            record["author"] != demo.actor and form["status"] in ("Active", "Draft"),
+            (
+                record["author"] != demo.actor
+                and (not demo.operator_id or record.get("admin_id") != demo.operator_id)
+            )
+            and form["status"] in ("Active", "Draft"),
             "Independent decision required.",
         )
         demo.versions.append(dict(record))
@@ -1101,6 +1127,7 @@ def _edit_discount(demo, form, context, action, reason):
         start_date=start,
         end_date=end,
         author=demo.actor,
+        admin_id=demo.operator_id,
     )
     demo.log("Retail price submitted", ref, reason)
     context["redirect"] = url_for("promotions_page")
@@ -1149,6 +1176,7 @@ def _draft_promotion(demo, form, reason):
         held=0,
         spent=0,
         author=demo.actor,
+        admin_id=demo.operator_id,
     )
     demo.promos.append(c)
     demo.log("Campaign drafted", c["id"], reason)
@@ -1157,7 +1185,13 @@ def _draft_promotion(demo, form, reason):
 
 def _approve_promotion(demo, form):
     c = next(c for c in demo.promos if c["id"] == form["ref"])
-    check(c["author"] != demo.actor, "Independent review required.")
+    check(
+        (
+            c["author"] != demo.actor
+            and (not demo.operator_id or c.get("admin_id") != demo.operator_id)
+        ),
+        "Independent review required.",
+    )
     check(
         form["status"] != "Approved"
         or c["budget"]
@@ -1203,6 +1237,7 @@ def _simulate_rule(demo, form, reason):
     proposal = dict(
         id=f"SIM-{len(demo.simulations) + 1}",
         author=demo.actor,
+        admin_id=demo.operator_id,
         version=demo.rules["version"],
         rate=rate,
         level=index,
@@ -1245,7 +1280,10 @@ def _simulate_rule(demo, form, reason):
 def _apply_rule(demo, form, reason):
     proposal = next(p for p in demo.rule_changes if p["id"] == form["ref"])
     check(
-        proposal["author"] != demo.actor
+        (
+            proposal["author"] != demo.actor
+            and (not demo.operator_id or proposal.get("admin_id") != demo.operator_id)
+        )
         and proposal["status"] == "Pending"
         and proposal["version"] == demo.rules["version"]
         and reason,

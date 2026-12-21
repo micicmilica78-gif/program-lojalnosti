@@ -4,7 +4,7 @@
 <aside class="account-settings-notice" aria-label="Security settings prototype notice">
     <span class="transaction-note-icon" aria-hidden="true">i</span>
     <div>
-        <strong>The existing demo login remains unchanged.</strong>
+        <strong>Sign-in credentials are managed separately.</strong>
         <p>Password management, two-step verification, and session controls are not implemented by these prototype settings.</p>
     </div>
 </aside>
@@ -18,8 +18,8 @@
     </div>
     <div class="security-overview-copy">
         <span class="account-settings-eyebrow">Current sign-in</span>
-        <h2 id="securityOverviewTitle">Demo account is active</h2>
-        <p>Signed in as <strong>{{ username }}</strong>. This is the project’s existing demo session.</p>
+        <h2 id="securityOverviewTitle">Administrator account is active</h2>
+        <p>Signed in as <strong>{{ username }}</strong>. This session uses your administrator account.</p>
     </div>
     <span class="security-session-badge"><i aria-hidden="true"></i> Current session</span>
 </section>
@@ -31,7 +31,7 @@
         </div>
         <div class="security-control-copy">
             <h3>Password</h3>
-            <p>Password changes are unavailable in this demo prototype.</p>
+            <p>Use the account provisioning command to update your password.</p>
         </div>
         <span class="account-settings-status">Not configured</span>
         <button type="button" class="secondary-button" disabled>Change password</button>
@@ -55,7 +55,7 @@
         </div>
         <div class="security-control-copy">
             <h3>Current session</h3>
-            <p>This browser session uses the standard demo sign-in flow.</p>
+            <p>Sign out when you finish using this browser.</p>
         </div>
         <span class="account-settings-status account-settings-status-active">Active</span>
         <a class="secondary-button security-sign-out" href="{{ url_for('logout') }}">Sign out</a>

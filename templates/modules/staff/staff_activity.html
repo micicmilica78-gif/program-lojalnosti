@@ -3,23 +3,23 @@
 {% block staff_content %}
 <section class="staff-statistics" aria-label="Staff activity summary">
     <article class="staff-stat-card">
-        <span class="staff-stat-label">Sample events</span>
+        <span class="staff-stat-label">Recorded events</span>
         <strong class="staff-stat-value" id="staffActivityCount">0</strong>
-        <span class="staff-stat-caption">Events shown in this demo</span>
+        <span class="staff-stat-caption">Events with an operator</span>
     </article>
     <article class="staff-stat-card">
-        <span class="staff-stat-label">Time tracking events</span>
+        <span class="staff-stat-label">Checkout activity</span>
         <strong class="staff-stat-value" id="staffTimeTrackingActivityCount">0</strong>
-        <span class="staff-stat-caption">Clock and timecard examples</span>
+        <span class="staff-stat-caption">Cashier actions</span>
     </article>
     <article class="staff-stat-card">
-        <span class="staff-stat-label">Scheduling events</span>
+        <span class="staff-stat-label">Support activity</span>
         <strong class="staff-stat-value" id="staffSchedulingActivityCount">0</strong>
-        <span class="staff-stat-caption">Schedule-related examples</span>
+        <span class="staff-stat-caption">Customer support actions</span>
     </article>
     <article class="staff-stat-card">
         <span class="staff-stat-label">Audit coverage</span>
-        <strong class="staff-stat-value staff-stat-value-text">Sample only</strong>
+        <strong class="staff-stat-value staff-stat-value-text">Program</strong>
         <span class="staff-stat-caption">Not a complete security log</span>
     </article>
 </section>
@@ -27,8 +27,8 @@
 <aside class="staff-notice" aria-label="Staff activity prototype notice">
     <span class="transaction-note-icon" aria-hidden="true">i</span>
     <div>
-        <strong>Staff Activity is a limited demonstration log.</strong>
-        <p>Events shown here are examples from scheduling and time tracking. They do not represent all application access, security events, or a complete audit history.</p>
+        <strong>Activity is grouped by administrator.</strong>
+        <p>Open Audit Log to review events across the program.</p>
     </div>
 </aside>
 
@@ -36,7 +36,7 @@
     <header class="staff-panel-header">
         <div>
             <h2 id="staffActivityTitle">Staff Activity</h2>
-            <p>Chronological sample of staff schedule and time tracking events.</p>
+            <p>Recorded program actions, newest first.</p>
         </div>
         <span class="transaction-result-count" id="staffActivityResultCount" aria-live="polite">0 events</span>
     </header>
@@ -52,15 +52,13 @@
             <label class="visually-hidden" for="staffActivityAreaFilter">Filter staff activity area</label>
             <select id="staffActivityAreaFilter">
                 <option value="">All areas</option>
-                <option>Workday</option>
-                <option>Timecards</option>
-                <option>Scheduling</option>
+                {% for area in staff_activity|map(attribute='area')|unique|sort %}<option>{{ area }}</option>{% endfor %}
             </select>
         </div>
     </div>
     <div class="staff-table-wrapper">
         <table class="staff-table" id="staffActivityTable">
-            <caption class="visually-hidden">Sample staff activity events in reverse chronological order</caption>
+            <caption class="visually-hidden">Recorded staff activity events in reverse chronological order</caption>
             <thead><tr>
                 <th scope="col">Date and time</th>
                 <th scope="col">Team member</th>
@@ -78,5 +76,5 @@
     </div>
 </section>
 
-<p class="staff-footnote">Sample event records are illustrative and held in the application demo data.</p>
+<p class="staff-footnote">Sample event records are illustrative and held in the application recorded data.</p>
 {% endblock %}

@@ -6,14 +6,15 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 
 import app
-import workspace
+from tests import support as workspace
 from loyalty import earnings, shift, spend, wallet
 
 
 class AcceptanceTest(unittest.TestCase):
     def setUp(self):
+        workspace.setup(self)
         self.client = app.app.test_client()
-        self.client.post("/", data={"username": "demo"}, follow_redirects=True)
+        workspace.sign_in(self.client)
         with self.client.session_transaction() as sess:
             self.key = sess["workspace"]
         self.mid = "LM-042"

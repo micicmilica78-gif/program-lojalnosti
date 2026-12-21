@@ -18,3 +18,10 @@ instance/
 
 # Local backups
 _backups/
+
+# Editors
+.vscode/
+.idea/
+
+# Logs
+*.log

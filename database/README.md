@@ -1,46 +1,42 @@
-# MariaDB / XAMPP
+# Baza podataka
 
-1. Start **MySQL** in the XAMPP Control Panel. XAMPP commonly labels its MariaDB service MySQL.
-2. From the project folder install dependencies with `python -m pip install -r requirements.txt`.
-3. Run `python init_database.py`. This creates the empty `loyalty_rs` database and its 15 tables. It does not insert demo records or drop existing tables.
-4. Inspect the tables at http://localhost/phpmyadmin.
+| Fajl | Namena |
+|---|---|
+| `schema.sql` | Šema 8: 61 osnovna tabela, 9 pogleda, 128 stranih ključeva i 39 CHECK ograničenja |
+| `../schema_upgrade.py` | Nadogradnja postojeće baze sa šeme 6 ili 7 na šemu 8, bez brisanja podataka |
+| `loyalty_v25_r6.sql` | Probni početni podaci u šemi 7. `install_v25.py` ih uvozi i odmah nadograđuje na šemu 8 |
 
-The default connection is 127.0.0.1:3306, user root, empty password. Set `LOYALTY_DB_HOST`, `LOYALTY_DB_PORT`, `LOYALTY_DB_USER` and `LOYALTY_DB_PASSWORD` in your environment if your XAMPP settings differ. Use a dedicated restricted user for application access. The initializer needs permission to create the database and tables. `LOYALTY_DB_NAME` can override the application connection database name, but the initializer creates `loyalty_rs`.
+## Načini instalacije
 
-## Model
+Komande se pokreću iz korenskog foldera projekta. Podešavanja veze sa serverom opisana su u glavnom [README](../README.md).
 
-The English table and column names follow the supplied ER model. The Serbian equivalents are as follows.
+- **Sa probnim podacima (preporučeno).** `python install_v25.py` uvozi `loyalty_v25_r6.sql` u novu bazu i nadograđuje je na šemu 8. Pre uvoza proverava SHA-256 fajla, a postojeću bazu ne prepisuje. Posle ručnog uvoza istog fajla pokrenite `python install_v25.py` da bi baza prešla na šemu 8.
+- **Prazna baza.** `python init_database.py` sa novim imenom baze u `LOYALTY_DB_NAME`, zatim `python provision_accounts.py --username admin --email admin@example.test` za prvog administratora.
 
-| Table | Serbian name |
-| --- | --- |
-| Reports | Izvestaji |
-| Administrators | Administratori |
-| Members | Clanovi |
-| Membership_Cards | Clanske_kartice |
-| User_Accounts | Korisnicki_nalozi |
-| Points_Ledger | Evidencija_bodova |
-| Transactions | Transakcije |
-| Redeemed_Rewards | Iskoriscene_nagrade |
-| Redeemed_Discounts | Iskorisceni_popusti |
-| Refunds | Povracaji |
-| Sales_Channels | Prodajni_kanali |
-| Calculation_Rules | Pravila_obracuna |
-| Discounts | Popusti |
-| Membership_Tiers | Nivoi_clanstva |
-| Rewards | Nagrade |
+`python verify_v25.py` proverava reference i poklapanje salda bodova u izabranoj bazi.
 
-All tables use InnoDB and utf8mb4. Monetary values use DECIMAL. Dates and percentages are checked. Points are signed to support deductions. Ledger transaction and rule references are nullable for adjustments and non-purchase awards. The model requires an administrator and tier before creating a member.
+## Nadogradnja sa šeme 6 na šemu 7
 
-## Python access
+Ako je baza instalirana pre ove izmene, `python install_v25.py` (ili `python run_demo.py`) je sam nadograđuje i ispisuje „Upgraded … to schema 7. Existing data kept.” Nadogradnja:
 
-`database.transaction()` opens a connection and commits on success or rolls back on failure. Its repository provides allowlisted list, get, insert and update operations, plus points balance calculation. Use `get(..., for_update=True)` to lock a member while processing concurrent changes in a transaction. Store only password hashes, generated with a password hashing library such as Werkzeug.
+- u tabeli `campaigns` zamenjuje kolonu `category_name` kolonom `category_id`, sa stranim ključem na `product_categories(category_id)`. Postojeće kampanje dobijaju ID kategorije po imenu;
+- u tabeli `checkout_quotes` briše `member_code` kod ponuda koje imaju skeniranu karticu (`scan_token`), jer član tada sledi iz `card_scans`, i dodaje ograničenje `chk_quote_member`;
+- upisuje verziju 7 u `loyalty_schema_version`.
 
-The existing Flask program screens still use their in-memory workspace. Connecting every screen and its additional retail workflows to this model requires mapping the existing fields and operations; the supplied model does not include products, inventory, order lines, staff schedules or the other retail settings. No production data has been migrated.
+## Nadogradnja sa šeme 7 na šemu 8
 
-## Sign-in and account access
+`python install_v25.py`, `python init_database.py` i `python run_demo.py` nadograđuju bazu šeme 6 ili 7 i ispisuju „Upgraded … to schema 8. Existing data kept.” (`init_database.py` radi bez poruke). Pored koraka za šemu 7, nadogradnja:
 
-Administrator credentials are stored directly in Administrators. To set credentials for an existing administrator, run `python provision_accounts.py --admin-id 1 --username admin`. The script prompts for the password without displaying it. Existing member passwords are unchanged. For an older installation with Administrator_Accounts, run `python merge_administrators.py` to migrate the credentials.
+- u tabelama `rewards` i `reward_history` zamenjuje kolonu `matching_category` (naziv kategorije) kolonom `matching_category_id`, sa stranim ključem na `product_categories(category_id)`. Postojeće nagrade dobijaju ID kategorije po imenu. Preimenovanje kategorije sada ne prekida vezu, a kategorija koju koristi nagrada ne može da se obriše;
+- u tabeli `members` spaja `account_status` i `membership_status` u jednu kolonu `member_status`. Upisuje se status koji je aplikacija i ranije koristila: `account_status` kad nije `Active`, inače `membership_status`;
+- upisuje verziju 8 u `loyalty_schema_version`.
 
-Run `python -m flask --app app run --debug` for local development and open http://127.0.0.1:5000. Administrators can view the member directory and open individual records. Members can view only their own profile, cards, transactions and points history. The older retail workflows still use the in-memory workspace and require further integration before production use.
+Svaki korak prvo proverava trenutnu strukturu, pa se nadogradnja može bezbedno ponoviti. Ako neka kampanja, ponuda ili nagrada ima nedosledne podatke (na primer naziv kategorije koja ne postoji), nadogradnja staje sa porukom i ništa ne briše.
 
-Set `LOYALTY_SESSION_SECRET` to a long random value for a stable session signing key across application processes. Use HTTPS and secure cookies for deployments beyond local development.
+## Pravila koja baza čuva
+
+Redovni bodovi od kupovine ne ističu. Nivo članstva se računa iz potrošnje u poslednja 24 meseca, a rođendanski bonus ima sopstveni period od 30 dana. Istorijski iznosi računa, cene u trenutku kupovine i promene bodova se ne menjaju naknadno. Stanje bodova se računa iz promena po redosledu (`point_balances`).
+
+## Testovi sa bazom
+
+Testovi sa bazom zahtevaju da `LOYALTY_DB_NAME` i `LOYALTY_TEST_DATABASE` imaju isto ime koje počinje sa `rs_test`. Testovi upisuju podatke, pa koristite samo probnu bazu koja se može obrisati.

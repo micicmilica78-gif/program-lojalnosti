@@ -1,4 +1,5 @@
 """MariaDB administration for the tables in the loyalty ER model."""
+
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 
@@ -19,22 +20,40 @@ def verify_form():
 
 
 def columns(db, table):
-    db.cursor.execute(f"SHOW COLUMNS FROM `{table}`")
+    db.cursor.execute(f"SHOW COLUMNS FROM `{table.lower()}`")
     return {row["Field"]: row for row in db.cursor.fetchall()}
 
 
-def parse_fields(table, metadata, editing):
+# An administrator may not set another administrator's sign-in details: one person
+# could then act as two and pass the independent approval checks. Sign-in details
+# of other administrators are set with provision_accounts.py.
+CREDENTIALS = {"Administrators": ("username", "password_hash")}
+
+
+def form_fields(table, editing, own):
+    """Editable columns. Sign-in details change only on the administrator's own record."""
     key, fields = TABLES[table]
+    return [
+        f
+        for f in fields.split() + ([key] if table == "Membership_Cards" and not editing else [])
+        if own or f not in CREDENTIALS.get(table, ())
+    ]
+
+
+def parse_fields(table, metadata, editing, own):
     values = {}
-    for field in fields.split() + ([key] if table == "Membership_Cards" and not editing else []):
+    if not own and (
+        request.form.get("password")
+        or any(request.form.get(f) for f in CREDENTIALS.get(table, ()))
+    ):
+        raise ValueError("Only an administrator can change their own sign-in details.")
+    for field in form_fields(table, editing, own):
         if field == "password_hash":
             password = request.form.get("password", "")
             if password:
                 if len(password) < 8:
                     raise ValueError("Password must contain at least 8 characters.")
                 values[field] = generate_password_hash(password)
-            elif not editing:
-                raise ValueError("Password is required.")
             continue
         value = request.form.get(field, "").strip()
         info = metadata[field]
@@ -73,10 +92,26 @@ REFERENCES = {
 }
 
 
+def page(table=None):
+    from workspace import module_context
+
+    context = module_context(
+        "settings",
+        "Database Tables",
+        "Browse the loyalty database. Only administrators and reports can be edited here.",
+    )
+    if table:
+        context.update(
+            page_title=table.replace("_", " "),
+            page_description="Editable table." if table in {"Administrators", "Reports"} else "Read-only table.",
+        )
+    return context
+
+
 def install_management(app):
     @app.get("/manage")
     def database_index():
-        return render_template("database_index.html", tables=list(TABLES))
+        return render_template("database_index.html", tables=list(TABLES), **page())
 
     @app.route("/manage/<table>", methods=["GET", "POST"])
     def database_table(table):
@@ -84,20 +119,35 @@ def install_management(app):
             abort(404)
         key, fields = TABLES[table]
         error = None
+        editable = table in {"Administrators", "Reports"}
+        if not editable and (request.method == "POST" or "edit" in request.args):
+            abort(403)
         editing = request.args.get("edit")
+        target = request.form.get("record_id") if request.method == "POST" else editing
+        own = bool(
+            table == "Administrators"
+            and target
+            and target.isdigit()
+            and int(target) == session.get("identity_id")
+            and session.get("role") == "admin"
+        )
         try:
             with transaction() as db:
-                metadata = columns(db, table)
+                metadata = columns(db, table) if editable else {}
                 if request.method == "POST":
                     verify_form()
                     action = request.form.get("action")
                     record_id = request.form.get("record_id")
                     if action == "delete":
+                        if table == "Administrators":
+                            abort(403)
                         if request.form.get("confirm") != "yes":
                             raise ValueError("Confirm deletion first.")
-                        db.cursor.execute(f"DELETE FROM `{table}` WHERE `{key}`=%s", (record_id,))
+                        db.cursor.execute(
+                            f"DELETE FROM `{table.lower()}` WHERE `{key}`=%s", (record_id,)
+                        )
                     elif action == "save":
-                        values = parse_fields(table, metadata, bool(record_id))
+                        values = parse_fields(table, metadata, bool(record_id), own)
                         if record_id:
                             db.update(table, record_id, values)
                         else:
@@ -110,17 +160,30 @@ def install_management(app):
                 if editing and not record:
                     abort(404)
                 names = [key] + [f for f in fields.split() if f != "password_hash"]
-                form_fields = fields.split() + ([key] if table == "Membership_Cards" and not editing else [])
+                fields_shown = form_fields(table, editing, own) if editable else []
                 options = {}
-                for field in form_fields:
+                for field in fields_shown:
                     if field in REFERENCES:
                         target, label = REFERENCES[field]
                         target_key = TABLES[target][0]
-                        options[field] = [(row[target_key], row[label]) for row in db.list(target)]
+                        options[field] = [
+                            (row[target_key], row[label]) for row in db.list(target)
+                        ]
                 return render_template(
-                    "database_table.html", options=options, table=table, key=key, names=names,
-                    rows=rows, record=record, form_fields=form_fields,
-                    metadata=metadata, csrf=csrf_token(), error=error,
+                    "database_table.html",
+                    options=options,
+                    editable=editable,
+                    table=table,
+                    key=key,
+                    names=names,
+                    rows=rows,
+                    record=record,
+                    form_fields=fields_shown,
+                    own=own,
+                    metadata=metadata,
+                    csrf=csrf_token(),
+                    error=error,
+                    **page(table),
                 )
         except (ValueError, InvalidOperation):
             error = "Check required fields and their values."
@@ -128,25 +191,4 @@ def install_management(app):
             error = "The change conflicts with an existing record or relationship."
         except pymysql.MySQLError:
             return "Database unavailable.", 503
-        return render_template("database_error.html", error=error, table=table), 400
-
-    @app.before_request
-    def connect_legacy_loyalty_pages():
-        endpoint = request.endpoint or ""
-        mapping = {
-            "customer_directory_page": "Members", "customer_profiles_page": "Members",
-            "customer_groups_page": "Membership_Tiers", "customer_activity_page": "Points_Ledger",
-            "loyalty_overview_page": "Points_Ledger", "points_issued_page": "Points_Ledger",
-            "points_redeemed_page": "Points_Ledger", "outstanding_points_page": "Points_Ledger",
-            "reward_redemption_page": "Redeemed_Rewards", "membership_growth_report_page": "Members",
-            "membership_distribution_report_page": "Membership_Tiers",
-            "register_page": "Members", "portal_page": "Members",
-            "membership_level_settings_page": "Membership_Tiers",
-            "points_rules_page": "Calculation_Rules", "management_page": "Points_Ledger",
-            "catalog_page": "Rewards", "discounts_page": "Discounts",
-            "redemption_rules_page": "Rewards", "sales_channels_settings_page": "Sales_Channels",
-            "all_transactions_page": "Transactions", "transaction_details_page": "Transactions",
-            "refunds_page": "Refunds", "custom_reports_page": "Reports",
-        }
-        if endpoint in mapping:
-            return redirect(url_for("database_table", table=mapping[endpoint]))
+        return render_template("database_error.html", error=error, table=table, **page(table)), 400

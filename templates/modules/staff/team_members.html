@@ -1,16 +1,17 @@
 {% extends "modules/staff/base.html" %}
 
 {% block staff_content %}
+<p><a href="{{ url_for('staff_accounts_admin') }}">Manage employee accounts and assignments</a></p>
 <section class="staff-statistics" aria-label="Team member summary">
     <article class="staff-stat-card">
         <span class="staff-stat-label">Team members</span>
         <strong class="staff-stat-value" id="staffMemberCount">0</strong>
-        <span class="staff-stat-caption">Illustrative demo profiles</span>
+        <span class="staff-stat-caption">Administrator profiles</span>
     </article>
     <article class="staff-stat-card">
         <span class="staff-stat-label">Active</span>
         <strong class="staff-stat-value" id="staffActiveCount">0</strong>
-        <span class="staff-stat-caption">Current demo status</span>
+        <span class="staff-stat-caption">Current status</span>
     </article>
     <article class="staff-stat-card">
         <span class="staff-stat-label">Invited</span>
@@ -20,15 +21,15 @@
     <article class="staff-stat-card">
         <span class="staff-stat-label">Roles in use</span>
         <strong class="staff-stat-value" id="staffRoleCount">0</strong>
-        <span class="staff-stat-caption">Assigned across the demo team</span>
+        <span class="staff-stat-caption">Assigned across the team</span>
     </article>
 </section>
 
 <aside class="staff-notice" aria-label="Prototype notice">
     <span class="transaction-note-icon" aria-hidden="true">i</span>
     <div>
-        <strong>Team profiles are illustrative prototype records.</strong>
-        <p>Invitations are not sent, account access is not provisioned, and edits are not saved. Replace these examples with approved staff data when the connected workflow is defined.</p>
+        <strong>Team profiles reflect administrator accounts.</strong>
+        <p>Administrator credentials are provisioned separately.</p>
     </div>
 </aside>
 
@@ -85,5 +86,5 @@
     </div>
 </section>
 
-<p class="staff-footnote">All listed identities and statuses are demo data held in page memory.</p>
+<p class="staff-footnote">Accounts and status are loaded from the administrator directory.</p>
 {% endblock %}

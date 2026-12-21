@@ -248,39 +248,7 @@
             return;
         }
 
-        if (editId) {
-            const category = getCategoryById(editId);
-
-            if (category) {
-                const oldName = category.name;
-
-                category.name = name;
-                category.description = description;
-                category.icon = icon;
-                category.status = status;
-
-                // Keep existing products connected if the category is renamed.
-                products.forEach(product => {
-                    if (
-                        String(product.category || '').toLowerCase() ===
-                        oldName.toLowerCase()
-                    ) {
-                        product.category = name;
-                    }
-                });
-            }
-        } else {
-            categories.push({
-                id: generateCategoryId(),
-                name,
-                description,
-                icon,
-                status
-            });
-        }
-
-        closeCreateModal();
-        refreshPage();
+        categoryForm.submit();
     });
 
     const deleteCategory = (id) => {
@@ -303,13 +271,9 @@
 
         if (!confirmed) return;
 
-        const index = categories.findIndex(item => item.id === id);
-        if (index !== -1) {
-            categories.splice(index, 1);
-        }
-
-        openMenuId = null;
-        refreshPage();
+        categoryForm.elements.categoryEditId.value = id;
+        categoryForm.elements.archive.value = '1';
+        categoryForm.submit();
     };
 
     const openDetailsModal = (id) => {

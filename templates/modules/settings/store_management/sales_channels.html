@@ -3,9 +3,9 @@
 {% block store_management_content %}
 <section class="store-management-statistics" aria-label="Sales channels summary">
     <article class="store-management-stat-card">
-        <span>Channel labels in demo data</span>
-        <strong>2</strong>
-        <small>Retail Store and Online Store</small>
+        <span>Sales channels</span>
+        <strong>{{ demo.stores|length + 2 }}</strong>
+        <small>Retail locations, Online Store and Mobile</small>
     </article>
     <article class="store-management-stat-card">
         <span>External connections</span>
@@ -20,14 +20,14 @@
     <article class="store-management-stat-card">
         <span>Channel pricing</span>
         <strong>Separate setting</strong>
-        <small>Managed through Price Lists</small>
+        <small>Managed in Item Library</small>
     </article>
 </section>
 
 <aside class="account-settings-notice" aria-label="Sales channels prototype notice">
     <span class="transaction-note-icon" aria-hidden="true">i</span>
     <div>
-        <strong>Retail Store and Online Store are labels present in demo sales records.</strong>
+        <strong>Checkout supports retail, online and mobile sales.</strong>
         <p>This page summarizes channel setup. It does not create or publish a storefront, connect a POS provider, or manage product listings.</p>
     </div>
 </aside>
@@ -40,11 +40,11 @@
                     <path d="M3 10h18l-2-6H5l-2 6ZM5 10v10h14V10M9 20v-6h6v6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>
                 </svg>
             </span>
-            <span class="store-channel-demo-badge">Demo label</span>
+            <span class="store-channel-demo-badge">Configured</span>
         </header>
         <span class="account-settings-eyebrow">In-person sales</span>
         <h2>Retail Store</h2>
-        <p>Present in demo transaction history and product listing records.</p>
+        <p>Available for purchases.</p>
         <div class="store-channel-details">
             <div><span>Primary location</span><strong>{{ branch_name }}</strong></div>
             <div><span>POS connection</span><strong>Not configured</strong></div>
@@ -58,11 +58,11 @@
                     <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
                 </svg>
             </span>
-            <span class="store-channel-demo-badge">Demo label</span>
+            <span class="store-channel-demo-badge">Configured</span>
         </header>
         <span class="account-settings-eyebrow">Online sales</span>
         <h2>Online Store</h2>
-        <p>Present in demo transaction history and product listing records.</p>
+        <p>Available for purchases.</p>
         <div class="store-channel-details">
             <div><span>Storefront URL</span><strong>Not configured</strong></div>
             <div><span>Online connection</span><strong>Not configured</strong></div>
@@ -79,15 +79,15 @@
         </div>
     </header>
     <div class="store-channel-link-grid">
-        <a href="{{ url_for('channel_listings_page') }}">
-            <span>Sales simulation · Channel Listings</span>
+        <a href="{{ url_for('item_library') }}">
+            <span>Sales simulation · Item Library</span>
             <strong>Product visibility by channel</strong>
-            <small>Listing status and product/channel combinations</small>
+            <small>Store and online prices</small>
         </a>
-        <a href="{{ url_for('price_lists_page') }}">
-            <span>Sales simulation · Price Lists</span>
-            <strong>Channel prices</strong>
-            <small>Store-specific and online price list setup</small>
+        <a href="{{ url_for('discounts_page') }}">
+            <span>Sales simulation · Discounts</span>
+            <strong>Discounts</strong>
+            <small>Retail and online offers</small>
         </a>
         <a href="{{ url_for('points_rules_page') }}">
             <span>Loyalty Program Settings</span>

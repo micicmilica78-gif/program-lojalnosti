@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · RS Loyalty</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='course.css') }}">
+</head>
+<body>
+<header><strong>RS Loyalty</strong><span>Course database</span>
+  {% if session.get('role') %}
+  <a href="{{ url_for('home') }}">Home</a>
+  {% if session.get('role') == 'member' %}<a href="{{ url_for('member_activity') }}">Messages &amp; reviews</a>{% endif %}
+  <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><button>Sign out</button></form>
+  {% endif %}
+</header>
+<div class="layout">
+{% if session.get('role') == 'admin' %}
+<aside>
+  <h2>Manage</h2>
+  {% for key, label in [('members','Members'),('products','Products'),('stock','Inventory'),('staff','Employees'),('shifts','Assign shifts'),('tasks','Assign tasks'),('purchase','New purchase'),('refund','Refund item')] %}
+  <a href="{{ url_for('manage', kind=key) }}">{{ label }}</a>
+  {% endfor %}
+  <h2>Advanced</h2>
+  {% for key, label in [('campaigns','Campaigns'),('rules','Rule simulations'),('adjustments','Point approvals'),('payments','Payment incidents'),('reviews','Review moderation'),('messages','Messages'),('reports','Reports')] %}
+  <a href="{{ url_for('advanced', section=key) }}">{{ label }}</a>
+  {% endfor %}
+  <h2>Database tables</h2>
+  {% for t in tables %}<a href="{{ url_for('table_view', table=t) }}">{{ t|replace('_',' ')|title }}</a>{% endfor %}
+</aside>
+{% endif %}
+<main>
+  <h1>{{ title }}</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+  {% if login %}
+  <form class="panel narrow" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <label>Username or email<input name="username" autocomplete="username" required></label>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+    <button>Sign in</button>
+  </form>
+  {% endif %}
+  {% macro input(name, label, type='text', required=true) %}
+    <label>{{ label }}<input name="{{ name }}" type="{{ type }}" {% if type == 'number' %}step="1" min="0"{% endif %} {% if required %}required{% endif %}></label>
+  {% endmacro %}
+  {% macro select(name, label, items, id, display) %}
+    <label>{{ label }}<select name="{{ name }}" required><option value="">Select</option>
+      {% for item in items %}<option value="{{ item[id] }}">{{ item[id] }} · {% for k in display %}{{ item[k] }} {% endfor %}</option>{% endfor %}
+    </select></label>
+  {% endmacro %}
+  {% if form %}
+  <form method="post" class="panel narrow">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    {% if form == 'members' %}
+      {{ input('first_name','First name') }}{{ input('last_name','Last name') }}
+      {{ input('email','Email','email') }}{{ input('phone','Phone','text',false) }}
+      {{ input('address','Address','text',false) }}
+      {{ select('tier','Membership tier',choices.tiers,'membership_tier_id',['tier_name']) }}
+      {{ input('username','Username') }}{{ input('password','Password','password') }}
+    {% elif form == 'products' %}
+      {{ input('name','Product name') }}{{ input('sku','SKU') }}
+      {{ select('category','Category',choices.categories,'category_id',['category_name']) }}
+      <label>Brand<select name="brand"><option value="">None</option>{% for b in choices.brands %}<option value="{{ b.brand_id }}">{{ b.brand_name }}</option>{% endfor %}</select></label>
+      {{ input('price','Price (RSD)','number') }}
+      {{ select('channel','Initial store',choices.channels,'sales_channel_id',['channel_name']) }}
+      <label>Initial stock<input type="number" name="stock" min="0" value="0" required></label>
+      <label><input type="checkbox" name="eligible" checked> Earn points</label>
+    {% elif form == 'stock' %}
+      {{ select('product','Product',choices.products,'product_id',['product_name','sku']) }}
+      {{ select('channel','Store',choices.channels,'sales_channel_id',['channel_name']) }}
+      <label>Stock quantity<input type="number" name="stock" min="0" required></label>
+    {% elif form == 'staff' %}
+      {{ input('first_name','First name') }}{{ input('last_name','Last name') }}
+      {{ input('email','Email','email') }}{{ input('phone','Phone','text',false) }}
+      {{ input('username','Username') }}{{ input('password','Password','password') }}
+      <label>Role<select name="job_role">{% for role in staff_roles %}<option>{{ role }}</option>{% endfor %}</select></label>
+    {% elif form == 'tasks' %}
+      {{ select('staff','Employee',choices.staff,'staff_id',['first_name','last_name']) }}
+      {{ input('title','Task title') }}<label>Description<textarea name="description" required></textarea></label>
+    {% elif form == 'shifts' %}
+      {{ select('staff','Employee',choices.staff,'staff_id',['first_name','last_name']) }}
+      {{ input('starts_at','Shift starts','datetime-local') }}{{ input('ends_at','Shift ends','datetime-local') }}
+    {% elif form == 'purchase' %}
+      {{ select('member','Member',choices.members,'member_id',['member_first_name','member_last_name']) }}
+      {{ select('product','Product',choices.products,'product_id',['product_name','sku']) }}
+      {{ select('channel','Sales channel',choices.channels,'sales_channel_id',['channel_name']) }}
+      <label>Campaign<select name="campaign"><option value="">Best available offer</option>{% for c in choices.campaigns %}<option value="{{ c.offer_id }}">{{ c.name }}</option>{% endfor %}</select></label>
+      <label>Simulated payment<select name="payment_result"><option>Successful</option><option>Uncertain</option><option>Declined</option></select></label>
+      <label>Quantity<input type="number" name="quantity" min="1" max="100" value="1" required></label>
+      <p>Successful payment includes simulated delivery. Uncertain payments require independent review.</p>
+    {% elif form == 'refund' %}
+      {{ select('item','Purchased item',choices.refundable,'transaction_item_id',['unit_ref','order_ref']) }}
+      {{ input('reason','Reason') }}
+      <p>Select a delivered item to record a return.</p>
+    {% endif %}
+    <button>Save</button>
+  </form>
+  {% endif %}
+  {% if records %}
+  <div class="scroll"><table><thead><tr>{% for key in records[0] %}<th>{{ key|replace('_',' ') }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in records %}<tr>{% for value in row.values() %}<td>{{ value if value is not none else '—' }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+  {% elif table %}<p>No records on this page.</p>{% endif %}
+  {% if table %}
+  <nav>{% if page > 1 %}<a href="{{ url_for('table_view',table=table,page=page-1) }}">Previous</a>{% endif %}
+  <span>Page {{ page }}</span><a href="{{ url_for('table_view',table=table,page=page+1) }}">Next</a></nav>
+  {% endif %}
+  {% if orders %}<h2>Purchases</h2><div class="scroll"><table><thead><tr><th>ID</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+  <tbody>{% for order in orders %}<tr>{% for v in order.values() %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endif %}
+  {% if offers is defined %}<h2>Available rewards</h2>
+    {% for offer in offers %}<section class="panel"><strong>{{ offer.name }}</strong> · {{ offer.points_required }} points
+      <form method="post" action="{{ url_for('redeem_reward',offer_id=offer.offer_id) }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><button>Redeem</button></form>
+    </section>{% else %}<p>No available rewards.</p>{% endfor %}
+  {% endif %}
+  {% if tasks is defined %}<h2>Assigned tasks</h2>
+    {% for task in tasks %}<section class="panel"><strong>{{ task.title }}</strong><p>{{ task.description }}</p><p>{{ task.status }}</p>
+    {% if task.status == 'Open' %}<form method="post" action="{{ url_for('complete_task',task_id=task.task_id) }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><button>Complete</button></form>{% endif %}</section>
+    {% else %}<p>No assigned tasks.</p>{% endfor %}
+    <h2>Shifts</h2>{% for shift in shifts %}<p>{{ shift.starts_at }} – {{ shift.ends_at }}</p>{% else %}<p>No shifts assigned.</p>{% endfor %}
+  {% endif %}
+</main>
+</div>
+</body>
+</html>

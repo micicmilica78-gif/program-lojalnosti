@@ -15,7 +15,7 @@
     <article class="staff-stat-card">
         <span class="staff-stat-label">Members with roles</span>
         <strong class="staff-stat-value">{{ staff_members | length }}</strong>
-        <span class="staff-stat-caption">Based on demo team profiles</span>
+        <span class="staff-stat-caption">Based on administrator profiles</span>
     </article>
     <article class="staff-stat-card">
         <span class="staff-stat-label">Enforcement</span>
@@ -28,7 +28,7 @@
     <span class="transaction-note-icon" aria-hidden="true">i</span>
     <div>
         <strong>Simulated duties and approvals</strong>
-        <p>Program actions use demo operators. Independent approvals are checked on submission. The shared demo login can explore all roles. Inventory Associate is a sales-system simulation role with stock access only.</p>
+        <p>Administrators can select workflow roles. Independent approvals require a different administrator account.</p>
     </div>
 </aside>
 
@@ -59,9 +59,9 @@
     <header class="staff-panel-header">
         <div>
             <h2 id="permissionMatrixTitle">Program permissions</h2>
-            <p>Responsibility and approval scope in this demo.</p>
+            <p>Responsibility and approval scope in the program.</p>
         </div>
-        <span class="transaction-result-count">Read-only demo</span>
+        <span class="transaction-result-count">Read only</span>
     </header>
     <div class="staff-table-wrapper">
         <table class="staff-table staff-permission-table">
@@ -74,5 +74,5 @@
         </table>
     </div>
 </section>
-<p class="staff-footnote">A request must be reviewed by a different authorized operator. Technical access alone grants no business approvals.</p>
+<p class="staff-footnote">A request must be reviewed by a different authorized operator. Role selections describe responsibilities in this prototype.</p>
 {% endblock %}

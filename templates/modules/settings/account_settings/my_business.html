@@ -4,19 +4,18 @@
 <aside class="account-settings-notice" aria-label="Business settings prototype notice">
     <span class="transaction-note-icon" aria-hidden="true">i</span>
     <div>
-        <strong>Business details are existing demo placeholders.</strong>
-        <p>Saving here updates only this page preview. Other pages continue to use the app’s configured demo values, and changes reset on reload.</p>
+        <strong>Business settings</strong><p>Save changes to update the shared business and main branch.</p>
     </div>
 </aside>
 
-<form class="account-settings-form account-settings-panel" id="myBusinessForm">
+<form class="account-settings-form account-settings-panel" id="myBusinessForm" method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
     <header class="account-settings-panel-header">
         <div>
             <span class="account-settings-eyebrow">Business profile</span>
             <h2>My Business</h2>
             <p>Review the business identity currently represented in the prototype.</p>
         </div>
-        <span class="account-settings-status">Demo profile</span>
+        <span class="account-settings-status">Business profile</span>
     </header>
 
     <div class="account-settings-form-section">
@@ -41,7 +40,7 @@
             </div>
             <div class="account-settings-field">
                 <label for="businessCurrency">Default currency</label>
-                <input id="businessCurrency" name="businessCurrency" type="text" value="{{ currency }}">
+                <input id="businessCurrency" name="businessCurrency" readonly type="text" value="{{ currency }}">
                 <span>Currency conversion is not configured.</span>
             </div>
         </div>
@@ -73,7 +72,7 @@
 
     <footer class="account-settings-form-footer">
         <p class="account-settings-feedback" id="myBusinessFeedback" role="status" aria-live="polite" hidden></p>
-        <button type="submit" class="primary-button">Save preview</button>
+        <button type="submit" class="primary-button">Save changes</button>
     </footer>
 </form>
 

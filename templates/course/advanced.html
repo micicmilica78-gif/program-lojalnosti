@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ section|title }} · RS Loyalty</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='course.css') }}">
+</head>
+<body>
+<header><strong>RS Loyalty</strong><span>Advanced workflows</span><a href="{{ url_for('home') }}">Home</a></header>
+<div class="layout">
+<aside>
+  <h2>Advanced</h2>
+  {% for key, label in [('campaigns','Campaigns'),('rules','Rule simulations'),('adjustments','Point approvals'),('payments','Payment incidents'),('reviews','Review moderation'),('messages','Messages'),('reports','Reports')] %}
+  <a href="{{ url_for('advanced', section=key) }}">{{ label }}</a>
+  {% endfor %}
+  <h2>Manage</h2>
+  <a href="{{ url_for('manage', kind='purchase') }}">New purchase</a>
+  <a href="{{ url_for('home') }}">Dashboard</a>
+</aside>
+<main>
+  <h1>{{ {'campaigns':'Campaigns','rules':'Rule simulations','adjustments':'Point approvals','payments':'Payment incidents','reviews':'Review moderation','messages':'Messages','reports':'Activity report'}[section] }}</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+  {% macro start_form(action) %}<input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="action" value="{{ action }}">{% endmacro %}
+  {% macro tiers_select() %}<label>Membership tier<select name="tier" required>{% for t in tiers %}<option value="{{ t.membership_tier_id }}">{{ t.tier_name }}</option>{% endfor %}</select></label>{% endmacro %}
+  {% macro member_select() %}<label>Member<select name="member" required>{% for m in members %}<option value="{{ m.member_id }}">{{ m.member_id }} · {{ m.member_first_name }} {{ m.member_last_name }}</option>{% endfor %}</select></label>{% endmacro %}
+  {% if section == 'campaigns' %}
+  <form class="panel narrow" method="post">
+    {{ start_form('campaign') }}
+    <h2>Propose a campaign</h2>
+    <label>Name<input name="name" maxlength="150" required></label>{{ tiers_select() }}
+    <label>Product SKU (optional)<input name="sku" maxlength="100"></label>
+    <label>Channel<select name="channel"><option>All</option><option>Store</option><option>Online</option><option>Mobile</option></select></label>
+    <label>Discount percentage<input type="number" name="percentage" min=".01" max="100" step=".01" required></label>
+    <label>Budget (RSD)<input type="number" name="budget" min="1" step="1" required></label>
+    <label>Start<input type="date" name="start" required></label><label>End<input type="date" name="end" required></label>
+    <button>Submit for approval</button>
+  </form>
+  {% elif section == 'rules' %}
+  <form class="panel narrow" method="post">
+    {{ start_form('simulate') }}<h2>Simulate a rule</h2>
+    <p>Estimates use eligible delivered items from the last 90 days and members’ current tiers.</p>
+    {{ tiers_select() }}
+    <label>Points per RSD<input type="number" name="rate" min=".0001" max="1" step=".0001" value=".02" required></label>
+    <label>Tier spending threshold (RSD)<input type="number" name="threshold" min="0" step="1" required></label>
+    <label>Birthday points<input type="number" name="birthday" min="1" step="1" required></label>
+    <label>Reason<textarea name="reason" maxlength="1000" required></textarea></label>
+    <button>Calculate and submit</button>
+  </form>
+  {% elif section == 'adjustments' %}
+  <form class="panel narrow" method="post">
+    {{ start_form('adjustment') }}<h2>Request a points adjustment</h2>{{ member_select() }}
+    <label>Points (+ or −)<input type="number" name="points" min="-1000000" max="1000000" step="1" required></label>
+    <label>Reason<textarea name="reason" maxlength="1000" required></textarea></label><button>Submit for approval</button>
+  </form>
+  {% elif section == 'payments' %}
+  <p>Simulate an uncertain payment in New purchase, then have another administrator review it here. Stock and points are updated only after approval.</p>
+  {% elif section == 'messages' %}
+  <form class="panel narrow" method="post">
+    {{ start_form('message') }}<h2>Send an inbox message</h2>{{ member_select() }}
+    <label>Message<textarea name="body" maxlength="2000" required></textarea></label><button>Send</button>
+  </form>
+  {% elif section == 'reviews' %}<p>Review feedback submitted by members for delivered items.</p>
+  {% endif %}
+  {% if report %}
+  {% for title, data in report.items() %}
+  <section class="panel"><h2>{{ title }}</h2>
+    {% for row in data %}<p>{% for key, value in row.items() %}<strong>{{ key|replace('_',' ')|title }}</strong> {{ value }} · {% endfor %}</p>
+    {% else %}<p>No records.</p>{% endfor %}
+  </section>
+  {% endfor %}
+  {% endif %}
+  <h2>Records</h2>
+  {% if records %}
+  {% for row in records %}
+  <section class="panel">
+    <dl>{% for key, value in row.items() if value is not none %}<dt>{{ key|replace('_',' ')|title }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
+    {% if section == 'campaigns' and row.approval_status == 'Pending' and row.created_by != session.identity %}
+      <form method="post">{{ start_form('campaign_decision') }}<input type="hidden" name="id" value="{{ row.offer_id }}">
+      <button name="decision" value="Approved">Approve</button> <button name="decision" value="Rejected">Reject</button></form>
+    {% elif section in ['rules','adjustments','payments','reviews'] and row.status == 'Pending' and row.admin_id != session.identity %}
+      <form method="post">{{ start_form('review') }}<input type="hidden" name="id" value="{{ row.event_id }}">
+      <label>Decision reason<input name="reason" maxlength="1000" required></label>
+      <button name="decision" value="Approved">Approve</button> <button name="decision" value="Rejected">Reject</button></form>
+    {% endif %}
+  </section>
+  {% endfor %}
+  {% else %}<p>No records yet.</p>{% endif %}
+</main>
+</div>
+</body>
+</html>

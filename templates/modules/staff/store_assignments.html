@@ -5,7 +5,7 @@
     <article class="staff-stat-card">
         <span class="staff-stat-label">Team members</span>
         <strong class="staff-stat-value" id="assignmentMemberCount">0</strong>
-        <span class="staff-stat-caption">Listed in the demo team</span>
+        <span class="staff-stat-caption">Listed in the team</span>
     </article>
     <article class="staff-stat-card">
         <span class="staff-stat-label">Assigned to a store</span>
@@ -15,19 +15,19 @@
     <article class="staff-stat-card">
         <span class="staff-stat-label">Unassigned</span>
         <strong class="staff-stat-value" id="unassignedMemberCount">0</strong>
-        <span class="staff-stat-caption">No store recorded in demo data</span>
+        <span class="staff-stat-caption">No store recorded in recorded data</span>
     </article>
     <article class="staff-stat-card">
         <span class="staff-stat-label">Store locations</span>
         <strong class="staff-stat-value">{{ demo.stores|length }}</strong>
-        <span class="staff-stat-caption">Demo locations</span>
+        <span class="staff-stat-caption">Store locations</span>
     </article>
 </section>
 
 <aside class="staff-notice" aria-label="Store assignment prototype notice">
     <span class="transaction-note-icon" aria-hidden="true">i</span>
     <div>
-        <strong>Store assignments are read-only demo records.</strong>
+        <strong>Store assignments are read-only recorded data.</strong>
         <p>POS Checkout checks the simulated store assignment of the selected cashier.</p>
     </div>
 </aside>
@@ -61,7 +61,7 @@
 
     <div class="staff-table-wrapper">
         <table class="staff-table" id="storeAssignmentsTable">
-            <caption class="visually-hidden">Demo team member assignments to the current business branch</caption>
+            <caption class="visually-hidden">Team member assignments to the current business branch</caption>
             <thead><tr>
                 <th scope="col">Team member</th>
                 <th scope="col">Role</th>
@@ -79,5 +79,5 @@
     </div>
 </section>
 
-<p class="staff-footnote">The branch name comes from the existing business settings placeholder. Team and assignment records are illustrative and reset on reload.</p>
+<p class="staff-footnote">The primary store is the default assignment for administrators.</p>
 {% endblock %}

@@ -25,12 +25,12 @@
                 </div>
                 <h1>Inventory</h1>
                 <p class="page-description">
-                    Monitor stock levels and record simulated adjustments.
+                    Monitor stock levels and record adjustments.
                 </p>
             </div>
 
             <div class="inventory-header-actions">
-                <span class="demo-data-badge">Sales system · Simulated</span>
+                <span class="demo-data-badge">Program data</span>
                 <button type="button" class="primary-button" id="adjustStockButton">
                     <span>＋</span>
                     Adjust stock
@@ -157,7 +157,7 @@
         </section>
 
         <p class="inventory-footnote">
-            Stock is shared across sales and rewards for this demo login. <a href="{{ url_for('reservations_page',store=store) }}">View stock reservations</a>
+            Stock is shared across sales and rewards across all sessions. <a href="{{ url_for('reservations_page',store=store) }}">View stock reservations</a>
         </p>
     </main>
 </div>
@@ -175,7 +175,7 @@
                     aria-label="Close stock adjustment">&times;</button>
         </header>
 
-        <form action="{{ url_for('reservations_page') }}" method="post" id="stockAdjustmentForm">
+        <form action="{{ url_for('reservations_page') }}" method="post" id="stockAdjustmentForm"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="event_id" value="{{ token(16) }}">
             <input type="hidden" name="store" value="{{ store }}">
             <div class="inventory-form-content">
                 <label for="adjustmentItem">Inventory item <span>*</span></label>

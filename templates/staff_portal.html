@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My workspace</title>
+  <style>
+    body{font:16px system-ui,sans-serif;background:#f4f6f8;color:#182434;margin:0}
+    main{max-width:900px;margin:32px auto;padding:0 18px}section,article{background:white;border:1px solid #d9dfe5;border-radius:12px;padding:20px;margin:16px 0}
+    label{display:block;margin:10px 0}input,select,textarea,button{font:inherit;padding:8px;border:1px solid #9ba9b6;border-radius:6px;max-width:100%;box-sizing:border-box}
+    button{cursor:pointer;background:#e7eff8}a{color:#184f8e}h1,h2,h3{margin-top:0}.error{color:#a21b1b}
+  </style>
+</head>
+<body><main>
+  <h1>My workspace</h1><p><a href="{{ url_for('logout') }}">Sign out</a></p>
+  <section><h2>{{ person.first_name }} {{ person.last_name }}</h2>
+    <p>{{ person.job_role }}</p><p>{{ person.email }}</p><p>{{ person.phone }}</p>
+  </section>
+  <h2>My shifts</h2>
+  {% for shift in shifts %}<article>{{ shift.starts_at }} – {{ shift.ends_at }}</article>{% else %}<p>No assigned shifts.</p>{% endfor %}
+  <h2>My tasks</h2>
+  {% for task in tasks %}<article><h3>{{ task.title }}</h3><p>{{ task.description }}</p><p>{{ task.status }}</p>
+    {% if task.status == 'Open' %}<form method="post" action="{{ url_for('employee_complete', task_id=task.task_id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button>Mark completed</button>
+    </form>{% endif %}
+  </article>{% else %}<p>No assigned tasks.</p>{% endfor %}
+
+</main></body></html>

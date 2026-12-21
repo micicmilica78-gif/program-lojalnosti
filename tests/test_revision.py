@@ -3,14 +3,15 @@
 import unittest
 
 import app
-import workspace
+from tests import support as workspace
 from loyalty import wallet
 
 
 class RevisionTests(unittest.TestCase):
     def setUp(self):
+        workspace.setup(self)
         self.client = app.app.test_client()
-        self.client.post("/", data={"username": "demo"}, follow_redirects=True)
+        workspace.sign_in(self.client)
         with self.client.session_transaction() as session:
             self.key = session["workspace"]
         self.mid = "LM-042"
@@ -234,7 +235,7 @@ class RevisionTests(unittest.TestCase):
                 for group in info["categories"].values():
                     for title in group:
                         visible.add(url_for(links[module, title]))
-            self.assertEqual(len(visible), 73)
+            self.assertEqual(len(visible), 76)
             for path, endpoint in workspace.OLD_LINKS.items():
                 response = self.client.get("/module/" + path + "?member_id=LM-042")
                 self.assertEqual(

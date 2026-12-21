@@ -1,45 +1,59 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ table }}</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/core/components.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/program/program.css') }}">
-</head><body><main class="main-content program">
-<header class="page-header"><h1>{{ table.replace('_', ' ') }}</h1>
-<a href="{{ url_for('database_index') }}">All tables</a> · <a href="{{ url_for('logout') }}">Sign out</a></header>
-<section class="panel"><div class="scroll"><table><thead><tr>
-{% for name in names %}<th>{{ name }}</th>{% endfor %}<th>Actions</th>
-</tr></thead><tbody>
-{% for row in rows %}<tr>
-{% for name in names %}<td>{{ row[name] if row[name] is not none else '' }}</td>{% endfor %}
-<td><a href="{{ url_for('database_table', table=table, edit=row[key]) }}">Edit</a>
-<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
-<input type="hidden" name="record_id" value="{{ row[key] }}">
-<label><input type="checkbox" name="confirm" value="yes" required> Confirm</label>
-<button name="action" value="delete">Delete</button></form></td>
-</tr>{% else %}<tr><td colspan="{{ names|length + 1 }}">No records.</td></tr>{% endfor %}
-</tbody></table></div></section>
-<section class="panel"><h2>{{ 'Edit record' if record else 'Add record' }}</h2>
-<form method="post" class="fields">
-<input type="hidden" name="csrf" value="{{ csrf }}">
-{% if record %}<input type="hidden" name="record_id" value="{{ record[key] }}">{% endif %}
-{% for field in form_fields %}
-{% if field == 'password_hash' %}
-<label>Password <input type="password" name="password" minlength="8" {% if not record %}required{% endif %} autocomplete="new-password"></label>
-{% else %}
-{% set kind = metadata[field]['Type'] %}
-{% if field in options %}
-<label>{{ field }} <select name="{{ field }}" {% if metadata[field]['Null'] == 'NO' %}required{% endif %}>
-<option value="">Select</option>
-{% for value, label in options[field] %}<option value="{{ value }}" {% if record and record[field] == value %}selected{% endif %}>{{ value }} - {{ label }}</option>{% endfor %}
-</select></label>
-{% else %}
-<label>{{ field }} <input name="{{ field }}"
-type="{{ 'datetime-local' if kind.startswith('datetime') else 'date' if kind.startswith('date') else 'number' if kind.startswith(('bigint','int','decimal','smallint','tinyint')) else 'text' }}"
-{% if kind.startswith('decimal') %}step="any"{% endif %}
-value="{{ (record[field]|string|replace(' ', 'T') if record and record[field] is not none else '') }}"
-{% if metadata[field]['Null'] == 'NO' and metadata[field]['Default'] is none %}required{% endif %}></label>
+{% extends 'components/module_page.html' %}
+{% block tools %}
+    <a class="primary-button" href="{{ url_for('database_index') }}">All tables</a>
+{% endblock %}
+{% block content %}
+<section class="panel">
+    <div class="bar">
+        <h2>{{ table.replace('_', ' ') }}</h2>
+        <label class="program-search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input type="search" aria-label="Search records" placeholder="Search records…" data-filter>
+        </label>
+    </div>
+    <div class="scroll" tabindex="0" role="region" aria-label="{{ table }} records">
+        <table><thead><tr>
+        {% for name in names %}<th scope="col">{{ name }}</th>{% endfor %}<th scope="col">Actions</th>
+        </tr></thead><tbody>
+        {% for row in rows %}<tr>
+            {% for name in names %}<td>{{ row[name] if row[name] is not none else '' }}</td>{% endfor %}
+            <td class="nowrap">{% if editable %}<a href="{{ url_for('database_table', table=table, edit=row[key]) }}">Edit</a>{% if table=="Reports" %}
+                <form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+                <input type="hidden" name="record_id" value="{{ row[key] }}">
+                <label><input type="checkbox" name="confirm" value="yes" required> Confirm</label>
+                <button name="action" value="delete">Delete</button></form>{% endif %}{% else %}Read only{% endif %}</td>
+        </tr>{% else %}<tr><td colspan="{{ names|length + 1 }}">No records.</td></tr>{% endfor %}
+        </tbody></table>
+    </div>
+</section>
+{% if editable %}
+<section class="panel">
+    <div class="bar"><h2>{{ 'Edit record' if record else 'Add record' }}</h2></div>
+    <form method="post" class="fields">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        {% if record %}<input type="hidden" name="record_id" value="{{ record[key] }}">{% endif %}
+        {% for field in form_fields %}
+            {% if field == 'password_hash' %}
+                <label>Password <input type="password" name="password" minlength="8" autocomplete="new-password"></label>
+            {% else %}
+                {% set kind = metadata[field]['Type'] %}
+                {% if field in options %}
+                    <label>{{ field }} <select name="{{ field }}" {% if metadata[field]['Null'] == 'NO' %}required{% endif %}>
+                        <option value="">Select</option>
+                        {% for value, label in options[field] %}<option value="{{ value }}" {% if record and record[field] == value %}selected{% endif %}>{{ value }} - {{ label }}</option>{% endfor %}
+                    </select></label>
+                {% else %}
+                    <label>{{ field }} <input name="{{ field }}"
+                        type="{{ 'datetime-local' if kind.startswith('datetime') else 'date' if kind.startswith('date') else 'number' if kind.startswith(('bigint','int','decimal','smallint','tinyint')) else 'text' }}"
+                        {% if kind.startswith('decimal') %}step="any"{% endif %}
+                        value="{{ ((record[field]|string|replace(' ', 'T') if kind.startswith('datetime') else record[field]) if record and record[field] is not none else '') }}"
+                        {% if metadata[field]['Null'] == 'NO' and metadata[field]['Default'] is none %}required{% endif %}></label>
+                {% endif %}
+            {% endif %}
+        {% endfor %}
+        {% if table == 'Administrators' and not own %}<p class="muted">Sign-in details are set by the administrator on their own record or with provision_accounts.py.</p>{% endif %}
+        <button class="primary-button" name="action" value="save">Save</button>
+    </form>
+</section>
 {% endif %}
-{% endif %}
-{% endfor %}
-<button class="primary-button" name="action" value="save">Save</button>
-</form></section></main></body></html>
+{% endblock %}

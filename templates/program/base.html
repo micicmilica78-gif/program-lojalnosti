@@ -71,7 +71,7 @@
         <option value="">None</option>
     {% endif %}
     {% for sku,p in d.goods.items() if p.price %}
-        <option value="{{ sku }}" data-category="{{ p.category }}" {% if view in ('pos','cart') and not optional and sku=='DEMO-10K' %}selected{% endif %}>{{ p.name }} · {{ sku }} · {{ (p.online if view=='cart' else p.price)|num }} RSD</option>
+        <option value="{{ sku }}" data-category="{{ p.category }}" >{{ p.name }} · {{ sku }} · {{ (p.online if view=='cart' else p.price)|num }} RSD</option>
     {% endfor %}
     </select></label>
 {% endmacro %}
@@ -83,7 +83,7 @@
     {% endfor %}
     </select></label>
 {% endmacro %}
-{% macro member_choice(label='Select a demo member') %}
+{% macro member_choice(label='Select a member') %}
     <label>{{ label }}<select name="member_id" id="demoMember" data-change>
     {% for person in d.members.values() %}
         <option value="{{ person.id }}" {{ 'selected' if person.id==mid }}>{{ person.display_name }} · {{ person.id }}</option>
@@ -145,7 +145,7 @@
                         <p class="page-description">{{ page_description }}</p>
                     </div>
                     <div class="page-tools">
-                        <a class="demo-data-badge" href="{{ url_for('dashboard_page') }}" title="Open demo controls. Changes reset on logout or restart. No live messages or payments.">Demo · {{ d.stamp|display }}</a>
+                        <a class="demo-data-badge" href="{{ url_for('dashboard_page') }}" title="Open dashboard. Payments and messages are simulated.">Dashboard · {{ d.stamp|display }}</a>
                         {% if view=='members' %}<a class="primary-button" href="{{ url_for('register_page') }}">＋ Register member</a>{% endif %}
                     </div>
                 </header>
@@ -162,7 +162,7 @@
                 {% if view in ['inventory','pos','cart','catalog'] and not quote %}
                     <form class="fields branch-choice" method="get">
                         {% if view in ['cart','pos'] and not request.args.get('replacement') %}
-                            {{ member_choice('Demo shopper' if view=='cart' else 'Demo member') }}
+                            {{ member_choice('Shopper' if view=='cart' else 'Member') }}
                         {% else %}
                             {{ hidden('member_id',mid) }}
                         {% endif %}
@@ -171,13 +171,15 @@
                         <select name="store" data-change>
                             {% for key,name in d.stores.items() %}<option value="{{ key }}" {{ 'selected' if store==key }}>{{ name }}</option>{% endfor %}
                         </select></label>
-                        <span class="tag">Sales system · Simulated</span>
+                        <span class="tag">Payment simulation</span>
                     </form>
                 {% endif %}
                 {% if not quote and not request.args.get('replacement') and view in ['profile','student','consents','management','requests'] %}
                     <form class="fields" method="get">{{ member_choice() }}</form>
                 {% endif %}
-                {% if view in ['rules','redemption','registration','levels','fulfillment'] %}
+                {% if not d.members and view in ['profile','student','portal','consents','management','requests'] %}
+                <section class="panel"><p>No members yet.</p>{{ link('register','Register member') }}</section>
+                {% elif view in ['rules','redemption','registration','levels','fulfillment'] %}
                     {% include 'program/rules.html' %}
                 {% elif view in ['members','profile','activity','portal','consents','register','student','requests','management','reviews'] %}
                     {% include 'program/members.html' %}
@@ -189,7 +191,7 @@
                     {% include 'program/admin.html' %}
                 {% endif %}
                 {% if view in ['dashboard','cart','pos','register','portal','consents'] %}
-                    <p class="muted">Simulated data only. Signing out or restarting clears changes. No live payments or messages.</p>
+                    <p class="muted">Changes are saved. Payment processing and message delivery are simulated.</p>
                 {% endif %}
             </main>
         </div>

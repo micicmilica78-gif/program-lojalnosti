@@ -1,11 +1,22 @@
-﻿<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Loyalty database</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/core/components.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/program/program.css') }}">
-</head><body><main class="main-content program">
-<header class="page-header"><h1>Loyalty database</h1>
-<a href="{{ url_for('account_home') }}">Member directory</a> · <a href="{{ url_for('logout') }}">Sign out</a></header>
-<section class="panel"><h2>Tables</h2>
-{% for table in tables %}<p><a href="{{ url_for('database_table', table=table) }}">{{ table.replace('_', ' ') }}</a></p>{% endfor %}
-</section></main></body></html>
+﻿{% extends 'components/module_page.html' %}
+{% block content %}
+    <section class="panel">
+        <div class="bar">
+            <h2>Tables</h2>
+            <label class="program-search">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                <input type="search" aria-label="Search tables" placeholder="Search tables…" data-filter>
+            </label>
+        </div>
+        <div class="scroll" tabindex="0" role="region" aria-label="Tables">
+            <table><thead><tr><th scope="col">Table</th><th scope="col">Access</th></tr></thead><tbody>
+            {% for table in tables %}
+                <tr>
+                    <td><a href="{{ url_for('database_table', table=table) }}">{{ table.replace('_', ' ') }}</a></td>
+                    <td>{{ 'Editable' if table in ['Administrators', 'Reports'] else 'Read only' }}</td>
+                </tr>
+            {% endfor %}
+            </tbody></table>
+        </div>
+    </section>
+{% endblock %}

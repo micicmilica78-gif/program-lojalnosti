@@ -17,6 +17,7 @@
           href="{{ url_for('static', filename='css/auth/auth_theme.css') }}">
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/auth/login_theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/input_errors.css') }}">
 </head>
 
 <body>
@@ -29,7 +30,9 @@
 
             <form action="{{ url_for('login') }}" method="POST">
                 <input type="hidden" name="csrf" value="{{ csrf }}">
-                {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+                {% if error %}
+                    <p role="alert" {% if invalid_login %}data-login-error{% endif %}>{{ error }}</p>
+                {% endif %}
 
                 <!-- Username -->
                 <div class="input-group">
@@ -37,6 +40,10 @@
                         type="text"
                         id="username"
                         name="username"
+                        autocomplete="username"
+                        value="{{ request.form.get('username', '') }}"
+                        aria-label="Username or email"
+                        pattern=".*\S.*"
                         placeholder="Username or email"
                         required
                     >
@@ -49,6 +56,8 @@
                         type="password"
                         id="password"
                         name="password"
+                        autocomplete="current-password"
+                        aria-label="Password"
                         placeholder="Password"
                         required
                     >
@@ -85,6 +94,7 @@
                             type="checkbox"
                             id="remember"
                             name="remember"
+                            {% if request.form.get('remember') %}checked{% endif %}
                         >
                         <span>Keep me signed in</span>
                     </label>
@@ -143,6 +153,7 @@
 
     </script>
 
+    <script src="{{ url_for('static', filename='js/core/input_errors.js') }}"></script>
     <script src="{{ url_for('static', filename='js/auth/auth_feedback.js') }}"></script>
 
 </body>
