@@ -40,6 +40,7 @@ Python fajlovi su u korenu projekta, grupisani po nameni:
 | `operations_store.py` | Saglasnosti, zahtevi podrške, recenzije i operativni zapisi |
 | `records.py`, `relational_sections.py`, `normalized_catalog.py` | Pomoćne funkcije za redove tabela, nivoe i povraćaje, i preslikavanje kataloga na tabele |
 | **Skripte** | |
+| `pokreni.py` | Pravi bazu sa probnim podacima ako ne postoji ili je prazna, pa pokreće aplikaciju |
 | `install_v25.py` | Instalira bazu sa početnim podacima; bazu šeme 6 ili 7 nadograđuje na šemu 8 |
 | `schema_upgrade.py` | Nadogradnja sa šeme 6 ili 7 na šemu 8 (pozivaju je `install_v25.py` i `init_database.py`) |
 | `init_database.py` | Pravi praznu bazu bez početnih podataka |
@@ -49,7 +50,7 @@ Python fajlovi su u korenu projekta, grupisani po nameni:
 | **Folderi** | |
 | `templates/` | Jinja2 šabloni: `auth/` (prijava), `components/` (meni i zajednički delovi), `modules/<celina>/` (ekrani glavnog interfejsa), `program/` (ekrani programa lojalnosti), `course/` (dodatni interfejs) |
 | `static/` | `css/<celina>/` i `js/<celina>/` po istim celinama kao šabloni, `img/` za ikonice |
-| `database/` | Šema baze (`schema.sql`) i početni podaci (`loyalty_v25_r6.sql`) |
+| `database/` | Šema baze (`schema.sql`) i početni podaci (`loyalty_xampp.sql`, `loyalty_v25_r6.sql`) |
 | `tests/` | Automatizovani testovi; `fixtures/` sadrži probne podatke za testove bez baze |
 | `docs/` | Dokumentacija projekta |
 
@@ -91,13 +92,26 @@ Ako baza radi sa XAMPP podrazumevanim podešavanjima, ovaj korak se preskače. U
 | `LOYALTY_DB_NAME` | `loyalty_v25_r6` | Ime baze |
 | `LOYALTY_SESSION_SECRET` | nasumično pri svakom pokretanju | Tajni ključ za Flask sesije |
 
-### 4. Kreiranje baze i početni podaci
+### 4. Kreiranje baze i pokretanje
+
+U XAMPP Control Panelu mora da bude pokrenut **MySQL**. Zatim u korenu projekta:
 
 ```bash
-python install_v25.py
+python pokreni.py
 ```
 
-Skripta kreira bazu `loyalty_v25_r6` iz fajla [database/loyalty_v25_r6.sql](database/loyalty_v25_r6.sql) i proverava da je šema ispravna. Pre uvoza proverava SHA-256 fajla. Postojeću bazu ne prepisuje, pa je ponovno pokretanje bezbedno. Početni podaci su sačuvani u šemi 7, pa ih skripta odmah posle uvoza nadograđuje na šemu 8. Bazu instaliranu u ranijoj šemi 6 ili 7 nadograđuje na šemu 8 bez gubitka podataka (vidi [database/README.md](database/README.md)). Početni podaci su probni: 200 članova, 300 kupovina, 500 stavki i 112 povraćaja. Sve adrese e-pošte su na domenu `example.test`.
+Skripta uvozi [database/loyalty_xampp.sql](database/loyalty_xampp.sql) ako baza `loyalty_v25_r6` ne postoji ili je prazna, i zatim pokreće aplikaciju. Bazu koja već ima podatke ne menja, pa se ista komanda koristi i za svako sledeće pokretanje. Početni podaci su probni: 200 članova, 300 kupovina, 500 stavki i 112 povraćaja. Sve adrese e-pošte su na domenu `example.test`.
+
+- Glavni interfejs: http://127.0.0.1:5000/
+- Dodatni interfejs: http://127.0.0.1:5000/course/
+
+Aplikacija se zaustavlja sa Ctrl+C.
+
+### 5. Drugi načini
+
+- **phpMyAdmin:** izaberite **Import** i fajl [database/loyalty_xampp.sql](database/loyalty_xampp.sql), koji sam pravi bazu `loyalty_v25_r6` u šemi 8. Uvoz zamenjuje postojeće tabele te baze.
+- **`python install_v25.py`:** uvozi [database/loyalty_v25_r6.sql](database/loyalty_v25_r6.sql), nadograđuje ga na šemu 8 i ne prepisuje postojeću bazu. Šalje ceo fajl u jednom paketu, pa server mora da ima `max_allowed_packet` veći od veličine fajla (oko 1,3 MB). XAMPP na Windowsu podrazumevano ima 1 MB, pa tamo koristite `pokreni.py`.
+- **Samo pokretanje, bez provere baze:** `python -m flask --app app run --port 5055`, adresa http://127.0.0.1:5055/.
 
 Opciona provera veza i salda bodova u bazi:
 
@@ -105,24 +119,15 @@ Opciona provera veza i salda bodova u bazi:
 python verify_v25.py
 ```
 
-Umesto skripte, bazu možete uvesti i iz fajla [database/loyalty_xampp.sql](database/loyalty_xampp.sql): u phpMyAdmin-u (XAMPP) izaberite **Import** i taj fajl. Fajl pravi bazu `loyalty_v25_r6` u šemi 8 sa istim probnim podacima, a administrator `admin` ima lozinku `1234`.
-
-### 5. Pokretanje
-
-```bash
-python -m flask --app app run --port 5055
-```
-
-- Glavni interfejs: http://127.0.0.1:5055/
-- Dodatni interfejs: http://127.0.0.1:5055/course/
-
 Podaci ostaju sačuvani u bazi i posle ponovnog pokretanja.
 
 Na macOS računaru sa instaliranim XAMPP-om postoji i pomoćna skripta `python run_demo.py`. Ona pokreće zaseban, privatan MariaDB server, instalira bazu pri prvom pokretanju i pokreće aplikaciju. Ctrl+C zaustavlja i aplikaciju i bazu.
 
 ### 6. Probni nalozi
 
-Početni podaci sadrže naloge administratora (npr. `admin`) i članova (npr. `milica`), ali lozinke nisu navedene ovde. Lozinku za probu postavite sami. Sledeća komanda postavlja novu lozinku postojećem administratoru sa ID 1 (korisničko ime `admin`):
+Posle koraka 4 možete se prijaviti kao administrator `admin` sa probnom lozinkom `1234`.
+
+Početni podaci sadrže i naloge članova (npr. `milica`), ali njihove lozinke nisu navedene, pa ih za probu postavite sami. Kod uvoza preko `install_v25.py` to važi i za nalog `admin`. Sledeća komanda postavlja novu lozinku administratoru sa ID 1:
 
 ```bash
 python provision_accounts.py --admin-id 1 --username admin
