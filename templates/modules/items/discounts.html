@@ -24,7 +24,7 @@
                 <p class="page-description">Create and manage promotional discounts for your products and sales channels.</p>
             </div>
             <div class="discounts-header-actions">
-                <span class="demo-data-badge">Sales system · Simulated</span>
+                <span class="demo-data-badge">Program data</span>
                 <button type="button" class="primary-button" id="createDiscountButton">
                     <span>＋</span>
                     Create discount
@@ -36,7 +36,7 @@
             <article class="discount-stat-card">
                 <span class="discount-stat-label">Total discounts</span>
                 <strong class="discount-stat-value" id="totalDiscounts">0</strong>
-                <span class="discount-stat-caption">Promotional rules in this demo</span>
+                <span class="discount-stat-caption">Saved promotional rules</span>
             </article>
             <article class="discount-stat-card">
                 <span class="discount-stat-label">Active</span>
@@ -137,7 +137,7 @@
             </div>
         </section>
 
-        <p class="discounts-footnote">Save drafts for independent approval in Promotions. Approved prices apply at checkout in this demo.</p>
+        <p class="discounts-footnote">Save drafts for independent approval in Promotions. Approved prices apply at checkout.</p>
     </main>
 </div>
 
@@ -152,7 +152,7 @@
             <button type="button" class="discount-modal-close" data-close-discount-modal aria-label="Close discount form">&times;</button>
         </header>
 
-        <form id="discountForm" action="{{ url_for('promotions_page') }}" method="post" novalidate>
+        <form id="discountForm" action="{{ url_for('promotions_page') }}" method="post" novalidate><input type="hidden" name="csrf" value="{{ csrf_token() }}">
             <input type="hidden" name="action" value="discount">
             <input type="hidden" name="event_id" value="{{ token(16) }}">
             <div class="discount-modal-content">

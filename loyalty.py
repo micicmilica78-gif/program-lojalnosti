@@ -1,4 +1,4 @@
-"""In-memory V2.5 demo. All calendar decisions use the Belgrade business date."""
+"""V2.5 business rules. All calendar decisions use the Belgrade business date."""
 
 from calendar import monthrange
 from copy import deepcopy
@@ -103,9 +103,9 @@ def member(mid, name, created, status="Active"):
         created=created,
         status=status,
         channel="Online Store",
-        email=mid.lower() + "@example.test",
+        email="",
         phone="",
-        dob="1998-08-15",
+        dob="",
         terms="2.5",
         grants=[],
         debt=0,
@@ -219,7 +219,11 @@ def net_debt(m):
                     remaining -= k
 
 
-class Demo(ProgramReports):
+def severity(action):
+    return "Critical" if action in ("Escalated to IT","Close account","Debt removal","Correction flagged","Suspend","Linked duplicate") else "Info"
+
+
+class Program(ProgramReports):
     def __init__(self, today=None):
         self.today = today or datetime.now(ZONE).date()
         self.minutes = 0
@@ -236,7 +240,7 @@ class Demo(ProgramReports):
         self.done = {}
         self.stores = {"primary": "Main Branch"}
         self.inventory = {"primary": {}}
-        self.cashiers = {"TEAM-002": "primary", "TEAM-005": "primary"}
+        self.cashiers = {}
         self.rewards = {}
         self.goods = {}
         self.promos = []
@@ -246,13 +250,16 @@ class Demo(ProgramReports):
         self.levels = [dict(level) for level in LEVELS]
         self.budget = 100000
         self.cost = 0
-        self.actor = "Demo operator"
+        self.actor = "System"
+        self.operator_id = None
+        self.legacy = []
+        self.preferences = {}
         self.access = []
         self.versions = []
         self.simulations = []
         self.refunds = []
         self.drafts = {}
-        self.active_id = "LM-018"
+        self.active_id = ""
         self.pending_sync = {}
         self.decisions = {}
         self.consent_log = []
@@ -292,20 +299,9 @@ class Demo(ProgramReports):
                 id=f"A-{len(self.audit) + 1:04}",
                 date=self.now(),
                 actor=actor or self.actor,
+                operator_id=self.operator_id,
                 action=action,
-                severity=(
-                    "Critical"
-                    if action
-                    in (
-                        "Escalated to IT",
-                        "Close account",
-                        "Debt removal",
-                        "Correction flagged",
-                        "Suspend",
-                        "Linked duplicate",
-                    )
-                    else "Info"
-                ),
+                severity=severity(action),
                 ref=ref,
                 reason=reason,
                 version=self.rules["version"],
@@ -532,7 +528,16 @@ class Demo(ProgramReports):
     def volume(self, m, on=None, birthday=False):
         on = on or self.today
         start = shift(on, -12 if birthday else -24)
-        return sum(
+        opening = (
+            0
+            if birthday
+            else sum(
+                row["amount"]
+                for row in m.get("opening_spend", [])
+                if start < day_of(row["date"]) <= on
+            )
+        )
+        return opening + sum(
             u["cash"] if birthday else u["basis"]
             for o in self.orders
             if o["member_id"] in (m["id"], *m.get("linked", []))
@@ -552,6 +557,8 @@ class Demo(ProgramReports):
     def refresh(self, m, reason="Daily review"):
         s = self.volume(m)
         i = self.tier_for(s) if m["status"] in ("Active", "Suspended") else 0
+        if m.get("level_review") and m["status"] in ("Active", "Suspended"):
+            i = max(i, m["imported_tier"])
         old = m["membership_level"]
         m.update(
             spend=s,
@@ -661,7 +668,7 @@ class Demo(ProgramReports):
 
     def issue_card(self, m):
         check(m["status"] in ("Temporary", "Active"), "Card unavailable.")
-        if not m["card"] or m["card"]["until"] <= self.clock():
+        if not m.get("card") or m["card"]["until"] <= self.clock():
             m["card"] = dict(
                 token=Signer(self.secret).sign(token_urlsafe(16)).decode(),
                 until=self.clock() + 60,
@@ -752,6 +759,8 @@ class Demo(ProgramReports):
         addition=False,
         replacement="",
         store="primary",
+        *,
+        item_limit=31,
     ):
         check(store in self.stores, "Choose an available store.")
         m = self.members.get(mid)
@@ -782,7 +791,7 @@ class Demo(ProgramReports):
             "Activate membership to use points or rewards.",
         )
         check(
-            0 <= gift and 0 < len(items) + bool(reward) <= 31 and 1 <= qty <= 10,
+            0 <= gift and 0 < len(items) + bool(reward) <= item_limit and 1 <= qty <= 10,
             "Check quantities.",
         )
         check(
@@ -901,7 +910,7 @@ class Demo(ProgramReports):
                     and (
                         c["category"] == p["category"]
                         if c.get("category")
-                        else c["sku"] == sku
+                        else not c["sku"] or c["sku"] == sku
                     )
                     and sku != c.get("exclude")
                     and level >= c["tier"]
@@ -914,7 +923,7 @@ class Demo(ProgramReports):
                         if o["member_id"] in account_ids
                         for u in o["units"]
                     )
-                    amount = price * c["pct"] // 100
+                    amount = price * c.get("rate_bps", c["pct"] * 100) // 10000
                     if (
                         prior + chosen.count(c["id"]) < c["limit"]
                         and amount <= remaining
@@ -947,7 +956,7 @@ class Demo(ProgramReports):
                     discount=discount,
                     promo=label,
                     promo_name=c["name"] if c else label,
-                    promo_version=c.get("version", 1) if c else self.rules["version"],
+                    promo_version=str(c.get("version", 1) if c else self.rules["version"]),
                     reward="",
                     eligible=p["eligible"],
                     limit=(
@@ -1089,14 +1098,14 @@ class Demo(ProgramReports):
             threshold=self.rules["shipping"],
         )
 
-    def reserve(self, key, params, accepted=False, scan="", cashier="TEAM-002"):
+    def reserve(self, key, params, accepted=False, scan="", cashier="TEAM-002", *, item_limit=31):
         if key in self.done:
             check(
                 self.done[key]["params"] == params,
                 "Conflicting order reference. Review the original.",
             )
             return self.done[key]
-        q = self.quote(**params)
+        q = self.quote(**params, item_limit=item_limit)
         pos = q["channel"] == "Retail Store"
         m = self.members.get(q["member_id"])
         if pos:
@@ -1455,7 +1464,14 @@ class Demo(ProgramReports):
 
     def refund(self, o, u, reason, restock=True):
         check(
-            u["state"] == "Delivered" and reason.strip(),
+            o["payment"] == "Captured"
+            and any(unit is u for unit in o["units"])
+            and u["state"] == "Delivered"
+            and reason.strip()
+            and 0
+            <= u["paid"]
+            <= o["captured"]
+            - sum(row["cash"] for row in self.refunds if row["order"] == o["id"]),
             "Choose a delivered unit and enter a reason.",
         )
         in_window = (self.today - day_of(u["delivered"])).days <= 30
@@ -1674,7 +1690,7 @@ class Demo(ProgramReports):
                     ],
                 )
             )
-        return records
+        return records + self.legacy
 
     def sales(self):
         rows = []
@@ -1714,6 +1730,11 @@ class Demo(ProgramReports):
                             for u in units
                         ],
                     )
+                )
+        for t in self.legacy:
+            if t["status"] == "Completed":
+                rows.append(
+                    dict(t, amount_rsd=max(0, t["amount_rsd"] - t["refunded_rsd"]))
                 )
         return rows
 

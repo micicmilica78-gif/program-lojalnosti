@@ -11,19 +11,6 @@
             {% endcall %}
         {% endfor %}
     </div>
-    {% call panel('Demo clock · '+d.stamp) %}
-        <p>Advance the Belgrade business date for birthdays, expiry and returns. Advance minutes for reservation deadlines and incident checks. Reset restores all demo examples for this login.</p>
-        <div class="clock-controls">
-        <form method="post" class="fields">
-            {{ field('days','Calendar days',0,'number') }}
-            {{ field('minutes','Minutes',0,'number') }}
-            {{ submit('advance','Advance time') }}
-        </form>
-        <form method="post" onsubmit="return confirm('Restore this demo and discard your simulated changes?')">
-            {{ submit('reset','Reset demo',false) }}
-        </form>
-        </div>
-    {% endcall %}
 {% elif view=='inventory' %}
     {% call panel(d.stores[store]+' · shared inventory',true) %}
         {% set rows=[] %}
@@ -43,7 +30,7 @@
         {{ table('Product|SKU|On hand|Sale holds|Reward holds|Available|Loyalty',rows) }}
     {% endcall %}
     {% call panel('Stock adjustment') %}
-        <form method="post" class="fields">
+        <form method="post" class="fields"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
             {{ hidden('store',store) }}{{ goods() }}
             {{ field('amount','Change in units',1,'number') }}
             {{ field('reason','Reason') }}
@@ -98,7 +85,7 @@
                     {% if not member_view %}
                         <details>
                             <summary>Manage offer</summary>
-                            <form method="post">
+                            <form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                                 <div class="fields">
                                     {{ hidden('actor','Program Manager') }}
                                     {{ hidden('sku',sku) }}
@@ -113,7 +100,7 @@
                                     {{ select('channel','Channel',channels,r.channel) }}
                                     {{ field('start','Start',r.start,'date') }}
                                     {{ field('end','End',r.end,'date') }}
-                                    {{ field('match','Compatible category',r.match) }}
+                                    <label>Compatible category<input type="text" name="match" value="{{ r.match or '' }}" list="category-names" maxlength="150" required></label>
                                     {{ field('match_sku','Specific SKU · optional',r.match_sku,'text',false) }}
                                     {{ checkbox('active','Active',r.active) }}
                                     {{ field('reason','Approval reference') }}
@@ -126,8 +113,9 @@
             {% endfor %}
         </div>
         {% if not member_view %}
+            <datalist id="category-names">{% for c in d.categories %}<option value="{{ c.name }}">{% endfor %}</datalist>
             {% call panel('New reward') %}
-                <form method="post" class="fields">
+                <form method="post" class="fields"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                     {{ hidden('actor','Program Manager') }}
                     {{ goods() }}
                     {{ field('points','Points',500,'number') }}
@@ -141,7 +129,7 @@
                     {{ select('channel','Channel',channels) }}
                     {{ field('start','Start',d.stamp,'date') }}
                     {{ field('end','End','2027-12-31','date') }}
-                    {{ field('match','Compatible category') }}
+                    <label>Compatible category<input type="text" name="match" list="category-names" maxlength="150" required></label>
                     {{ field('match_sku','Specific SKU · optional','','text',false) }}
                     {{ checkbox('active','Active',true) }}
                     {{ field('reason','Approval reference') }}
@@ -156,7 +144,7 @@
         {{ link('discounts','Edit retail prices') }}
         · Approved rules apply during their scheduled period. Member campaigns have separate budgets.</p>
         {% for offer in d.discounts %}
-            <form class="fields offer-row" method="post" data-row>
+            <form class="fields offer-row" method="post" data-row><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                 {{ hidden('ref',offer.id) }}
                 <span>{{ offer.name }} · {{ offer.value|num }}{{ '%' if offer.type=='Percentage' else ' RSD' }} · {{ offer.channels|join(', ') }} · {{ offer.status }} · v{{ offer.version }}</span>
                 {{ hidden('status','Draft' if offer.status=='Active' else 'Active') }}
@@ -166,7 +154,7 @@
     {% endcall %}
     {% call panel('Member prices') %}
         <p>Choose the best permitted price. Priority then ID break ties. An active member receives 2% off the first realized online purchase. The demo bank bonus uses eligible cash above RSD 5.000 once per campaign.</p>
-        <form class="fields form-grid" method="post">
+        <form class="fields form-grid" method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
             {{ hidden('actor','Marketing') }}
             {{ field('reason','Campaign name') }}
             {{ field('description','Description','','text',false) }}
@@ -202,7 +190,7 @@
             <div data-row>
                 <h3>{{ c.name }} · {{ c.id }} · {{ d.campaign_state(c) }} · v{{ c.version }}</h3>
                 <p>{{ c.category or c.sku }} {{ "except "+c.exclude if c.exclude }} · {{ c.channel }} · {{ c.pct }}% · {{ c.start }} to {{ c.end }} · {{ c.spent|display }} RSD used + {{ c.held|display }} held / {{ c.budget|display }}</p>
-                <form method="post" class="fields">
+                <form method="post" class="fields"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                     {{ hidden('ref',c.id) }}
                     {{ hidden('actor','Program Manager') }}
                     {{ select('status','Decision',['Approved','Paused','Cancelled']) }}
@@ -222,7 +210,7 @@
         {% endfor %}
         {{ table('Product|SKU|Public sale|Channel|Hours early|Member limit|Supplier',rows) }}
         <h3>Launch settings</h3>
-        <form class="fields form-grid" method="post" data-launch>
+        <form class="fields form-grid" method="post" data-launch><input type="hidden" name="csrf" value="{{ csrf_token() }}">
             <label>Product<select name="sku">
                 {% for sku,p in d.goods.items() if p.eligible and p.price %}
                     <option value="{{ sku }}" {{ 'selected' if sku==(request.form.get('sku') or 'LAUNCH-01') }}
@@ -243,7 +231,7 @@
     {{ cards([('Recorded events',d.audit|length,'Workspace history'),('Critical changes',d.audit|selectattr('severity','equalto','Critical')|list|length,'Escalations and sensitive changes'),('Actors',d.audit|map(attribute='actor')|unique|list|length,'Distinct operators'),('Latest event',d.audit[0].date[:16] if d.audit else '—','Belgrade time')]) }}
     {% call panel('Export program totals') %}
         <p>Delivered merchandise and rewards grouped by month, store, channel, level, SKU and rules. Excludes returns, identifiers and contact details. Only Finance receives reward costs.</p>
-        <form class="fields" method="post">
+        <form class="fields" method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
             {{ select('actor','Demo role',['Analyst','Finance']) }}
             {{ field('start','From',shift(d.today,-24),'date') }}
             {{ field('end','Through',d.stamp,'date') }}
@@ -269,7 +257,7 @@
             {% if loop.index0 in d.decisions %}
                 <small>{{ d.decisions[loop.index0]|join(' · ') }}</small>
             {% else %}
-                <form class="fields" method="post">
+                <form class="fields" method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                     {{ hidden('alert',loop.index0) }}
                     {{ field('reason','Findings and decision') }}
                     {{ submit('resolve','Close review') }}
@@ -287,7 +275,7 @@
         <p class="notice">Finance alert · {{ 'Budget reached' if d.cost+held>=d.budget else '80% reached' }}. Protect acquired rights and confirmed orders.</p>
     {% endif %}
     {% call panel('Finance approval') %}
-        <form method="post" class="fields">
+        <form method="post" class="fields"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
             {{ hidden('actor','Finance') }}
             {{ field('budget','Budget RSD',d.budget,'number') }}
             {{ field('catalog_budget','Catalog limit RSD',d.catalog_budget,'number') }}
@@ -297,7 +285,7 @@
     {% endcall %}
     {% call panel('Financial simulation') %}
         <p>Estimate future use at RSD 1 per point. Enter contribution after discounts. Include projected birthday, delivery and other benefit costs separately. Leave optional fields empty to keep the current values.</p>
-        <form method="post" class="fields">
+        <form method="post" class="fields"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
             {{ select('level','Proposed level',levels) }}
             {{ field('shipping','Delivery threshold RSD',d.rules.shipping,'number') }}
             {{ select('warranty','Warranty in delivery threshold',['Include','Exclude'],'Include' if d.rules.warranty_for_shipping else 'Exclude') }}
@@ -317,7 +305,7 @@
         {% for change in d.rule_changes %}
             <p>{{ change.id }} · {{ d.levels[change.level].name }} · {{ (change.rate/100)|num }}% · Level from {{ change.threshold|display }} RSD · Birthday {{ change.birthday|display }} pts · Free delivery from {{ change.shipping|display }} RSD · Warranty {{ 'included' if change.warranty_for_shipping else 'excluded' }} · Other costs {{ change.extra|display }} RSD · {{ change.status }} {{ change.approved_at|display }} {{ change.approver }} {{ change.decision }}</p>
             {% if change.status=='Pending' and change.version==d.rules.version %}
-                <form class="fields" method="post">
+                <form class="fields" method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                     {{ hidden('actor','Program Manager') }}
                     {{ hidden('ref',change.id) }}
                     {{ field('reason','Approval reason') }}

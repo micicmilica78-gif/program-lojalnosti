@@ -1,40 +1,64 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ 'Member directory' if role == 'admin' else 'My account' }}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/components.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/core/items_standard.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/program/program.css') }}">
-</head>
-<body>
-<main class="main-content program">
-    <header class="page-header">
-        <h1>{{ 'Member directory' if role == 'admin' else 'My account' }}</h1>
-        <p>Signed in as {{ username }} · {{ 'Administrator' if role == 'admin' else 'Member' }}</p>
-        <a href="{{ url_for('logout') }}">Sign out</a>
-        {% if role == 'admin' %} · <a href="{{ url_for('welcome_page') }}">Administration menu</a>{% endif %}
-    {% if role == 'admin' and selected %}<p><a href="{{ url_for('account_home') }}">All members</a></p>{% endif %}
-    {% if role == 'admin' %}<p><a href="{{ url_for('database_index') }}">Manage loyalty database</a></p>{% endif %}
-    </header>
-    {% for member in records %}
-    <section class="panel">
-        <h2>{% if role == 'admin' and not selected %}<a href="{{ url_for('account_home', member_id=member.member_id) }}">{{ member.name }}</a>{% else %}{{ member.name }}{% endif %}</h2>
-        <p>{{ member.email }} · {{ member.phone or '—' }}</p>
-        <p>{{ member.tier }} · {{ member.status }} · {{ member.balance }} points</p>
-        {% if role == 'member' or selected %}
-        <h3>Membership cards</h3>
-        {% for card in member.cards %}<p>{{ card.card_number }} - {{ card.issue_date }}</p>{% else %}<p>No cards.</p>{% endfor %}
-        <h3>Transactions</h3>
-        {% for t in member.transactions %}<p>#{{ t.transaction_id }} - {{ t.transaction_date }} - {{ t.amount }} RSD - {{ t.transaction_status }}</p>{% else %}<p>No transactions.</p>{% endfor %}
-        <h3>Points history</h3>
-        {% for entry in member.ledger %}<p>{{ entry.change_date }} - {{ entry.change_type }} - {{ entry.points_amount }}</p>{% else %}<p>No points history.</p>{% endfor %}
-        {% endif %}
+{% extends 'components/module_page.html' %}
+{% block tools %}
+    {% if selected %}<a class="primary-button" href="{{ url_for('account_home') }}">All members</a>{% endif %}
+{% endblock %}
+{% block content %}
+{% if selected %}
+    {% set member = records[0] %}
+    <section class="cards">
+        {% for label, value, caption in [('Level', member.tier, member.status), ('Points', member.balance|num, 'Current balance'), ('Transactions', member.transactions|length, 'Recorded purchases')] %}
+            <article class="transaction-stat-card">
+                <span class="transaction-stat-label">{{ label }}</span><strong>{{ value }}</strong>
+                <small>{{ caption }}</small>
+            </article>
+        {% endfor %}
     </section>
-    {% else %}
-    <p>No members found.</p>
-    {% endfor %}
-</main>
-</body>
-</html>
+    <section class="panel">
+        <div class="bar"><h2>Membership cards</h2><a href="{{ url_for('customer_profiles_page', member_id=member.member_id) }}">Customer profile</a></div>
+        <div class="scroll"><table><thead><tr><th scope="col">Card</th><th scope="col">Issued</th><th scope="col">Expires</th></tr></thead><tbody>
+        {% for card in member.cards %}<tr><td class="nowrap">{{ card.card_number }}</td><td class="nowrap">{{ card.issue_date }}</td><td class="nowrap">{{ card.expiration_date or '—' }}</td></tr>
+        {% else %}<tr><td colspan="3">No cards.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </section>
+    <section class="panel">
+        <div class="bar"><h2>Transactions</h2></div>
+        <div class="scroll"><table><thead><tr><th scope="col">Transaction</th><th scope="col">Date</th><th scope="col" class="numeric">Amount RSD</th><th scope="col">Status</th></tr></thead><tbody>
+        {% for t in member.transactions %}<tr><td><a href="{{ url_for('transaction_details_page', transaction_id=t.transaction_id) }}">#{{ t.transaction_id }}</a></td><td class="nowrap">{{ t.transaction_date }}</td><td class="numeric">{{ t.amount|num }}</td><td>{{ t.transaction_status }}</td></tr>
+        {% else %}<tr><td colspan="4">No transactions.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </section>
+    <section class="panel">
+        <div class="bar"><h2>Points history</h2></div>
+        <div class="scroll"><table><thead><tr><th scope="col">Date</th><th scope="col">Change</th><th scope="col" class="numeric">Points</th></tr></thead><tbody>
+        {% for entry in member.ledger %}<tr><td class="nowrap">{{ entry.change_date }}</td><td>{{ entry.change_type }}</td><td class="numeric">{{ entry.points_amount|num }}</td></tr>
+        {% else %}<tr><td colspan="3">No points history.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </section>
+{% else %}
+    <section class="panel">
+        <div class="bar">
+            <h2>Members</h2>
+            <label class="program-search">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                <input type="search" aria-label="Search members" placeholder="Search members…" data-filter>
+            </label>
+        </div>
+        <div class="scroll" tabindex="0" role="region" aria-label="Members">
+            <table><thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Phone</th><th scope="col">Level</th><th scope="col">Status</th><th scope="col" class="numeric">Points</th></tr></thead><tbody>
+            {% for member in records %}
+                <tr>
+                    <td><a href="{{ url_for('account_home', member_id=member.member_id) }}">{{ member.name }}</a></td>
+                    <td>{{ member.email }}</td>
+                    <td class="nowrap">{{ member.phone or '—' }}</td>
+                    <td>{{ member.tier }}</td>
+                    <td>{{ member.status }}</td>
+                    <td class="numeric">{{ member.balance|num }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6">No members found.</td></tr>
+            {% endfor %}
+            </tbody></table>
+        </div>
+    </section>
+{% endif %}
+{% endblock %}

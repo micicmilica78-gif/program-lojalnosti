@@ -40,15 +40,15 @@
     <header class="account-settings-panel-header"><div><span class="account-settings-eyebrow">Potential data scope</span><h2 id="syncScopeTitle">Synchronization areas</h2><p>These areas are not active until their direction, ownership, and conflict behavior are defined.</p></div></header>
     <div class="sync-scope-grid">
         <article><span class="sync-scope-index">01</span><div><strong>Product catalog</strong><small>Catalog source and field mapping not defined</small></div><span class="integration-status-pill">Not configured</span></article>
-        <article><span class="sync-scope-index">02</span><div><strong>Prices and availability</strong><small>Items → Price Lists and Channel Listings remain the local settings</small></div><span class="integration-status-pill">Not configured</span></article>
+        <article><span class="sync-scope-index">02</span><div><strong>Prices and availability</strong><small>Items → Discounts and Item Library remain the local settings</small></div><span class="integration-status-pill">Not configured</span></article>
         <article><span class="sync-scope-index">03</span><div><strong>Orders</strong><small>Import rules and order ownership not defined</small></div><span class="integration-status-pill">Not configured</span></article>
         <article><span class="sync-scope-index">04</span><div><strong>Inventory</strong><small>Stock synchronization rules not defined</small></div><span class="integration-status-pill">Not configured</span></article>
     </div>
 </section>
 
 <div class="integration-related-links integration-related-links-two">
-    <a href="{{ url_for('channel_listings_page') }}"><span>Sales system · Simulation</span><strong>Channel Listings</strong><small>Controls local product availability by channel</small></a>
-    <a href="{{ url_for('price_lists_page') }}"><span>Sales system · Simulation</span><strong>Price Lists</strong><small>Controls local channel-specific prices</small></a>
+    <a href="{{ url_for('item_library') }}"><span>Sales system · Simulation</span><strong>Item Library</strong><small>Controls local product availability by channel</small></a>
+    <a href="{{ url_for('discounts_page') }}"><span>Sales system · Simulation</span><strong>Discounts</strong><small>Review active discounts</small></a>
 </div>
 
 <dialog class="integration-dialog" id="addEcommerceIntegrationDialog" aria-labelledby="addEcommerceIntegrationTitle">

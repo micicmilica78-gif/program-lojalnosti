@@ -1013,6 +1013,33 @@ main.item-library-content #addItemButton:hover {
     box-shadow: none;
 }
 
+/* Keep the points option inline, independent of the full-width text fields. */
+#itemModal label:has(> #eligible) {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 9px;
+    min-height: 32px;
+    cursor: pointer;
+}
+
+#itemModal #eligible {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    margin: 0;
+    padding: 0;
+    border-radius: 4px;
+    accent-color: #287d16;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+#itemModal #eligible:focus-visible {
+    outline: 2px solid #2f7fe0;
+    outline-offset: 3px;
+}
+
 @media (prefers-reduced-motion: reduce) {
     #itemModal.modal-overlay,
     #itemModal .item-modal {

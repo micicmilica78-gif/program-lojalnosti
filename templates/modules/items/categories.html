@@ -233,9 +233,9 @@
         </div>
 
 
-        <form id="categoryForm">
+        <form method="post" id="categoryForm"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="archive" value="">
 
-            <input type="hidden" id="categoryEditId">
+            <input type="hidden" id="categoryEditId" name="categoryEditId">
 
 
             <div class="form-field">
@@ -246,9 +246,9 @@
 
                 <input
                     type="text"
-                    id="categoryName"
+                    id="categoryName" name="categoryName"
                     placeholder="e.g. Smartphones"
-                    maxlength="60"
+                    maxlength="{{ category_name_limit }}"
                     required
                 >
 
@@ -262,7 +262,7 @@
                 </label>
 
                 <textarea
-                    id="categoryDescription"
+                    id="categoryDescription" name="categoryDescription"
                     rows="3"
                     maxlength="180"
                     placeholder="Describe this category..."></textarea>
@@ -278,7 +278,7 @@
                         Category Icon
                     </label>
 
-                    <select id="categoryIcon">
+                    <select id="categoryIcon" name="categoryIcon">
                         <option value="📱">📱 Smartphones</option>
                         <option value="💻">💻 Computers</option>
                         <option value="🎧">🎧 Audio</option>
@@ -299,7 +299,7 @@
                         Status
                     </label>
 
-                    <select id="categoryStatus">
+                    <select id="categoryStatus" name="categoryStatus">
                         <option value="Active">Active</option>
                         <option value="Inactive">Inactive</option>
                     </select>

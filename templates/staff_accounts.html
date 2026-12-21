@@ -1,0 +1,66 @@
+{% extends 'components/module_page.html' %}
+{% block content %}
+<section class="panel">
+    <div class="bar"><h2>Create employee</h2></div>
+    <form method="post" class="fields">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="create">
+        {% for field, label in [('first_name','First name'),('last_name','Last name'),('email','Email'),('phone','Phone'),('username','Username')] %}
+            <label>{{ label }} <input name="{{ field }}" {{ 'required' if field != 'phone' }}></label>
+        {% endfor %}
+        <label>Password <input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+        <label>Role <select name="job_role">{% for role in roles %}<option>{{ role }}</option>{% endfor %}</select></label>
+        <button class="primary-button">Create account</button>
+    </form>
+</section>
+<section class="panel">
+    <div class="bar">
+        <h2>Employees</h2>
+        <label class="program-search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input type="search" aria-label="Search employees" placeholder="Search employees…" data-filter>
+        </label>
+    </div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Employees">
+        <table><thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Username</th><th scope="col">Email</th><th scope="col">Phone</th><th scope="col">Status</th><th scope="col">Account</th></tr></thead><tbody>
+        {% for p in staff %}
+            <tr>
+                <td>{{ p.first_name }} {{ p.last_name }}</td>
+                <td>{{ p.job_role }}</td>
+                <td>{{ p.username }}</td>
+                <td>{{ p.email }}</td>
+                <td class="nowrap">{{ p.phone or '—' }}</td>
+                <td>{{ 'Active' if p.active else 'Inactive' }}</td>
+                <td>
+                    <form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="staff_id" value="{{ p.staff_id }}">
+                        <button name="action" value="{{ 'disable' if p.active else 'enable' }}">{{ 'Disable' if p.active else 'Enable' }}</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7">No employees yet.</td></tr>
+        {% endfor %}
+        </tbody></table>
+    </div>
+</section>
+{% if staff %}
+<section class="panel">
+    <div class="bar"><h2>Reset password</h2></div>
+    <form method="post" class="fields">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="password">
+        <label>Employee <select name="staff_id" required>{% for p in staff %}<option value="{{ p.staff_id }}">{{ p.first_name }} {{ p.last_name }} · {{ p.username }}</option>{% endfor %}</select></label>
+        <label>New password <input type="password" name="password" minlength="8" autocomplete="new-password" required></label>
+        <button class="primary-button">Reset password</button>
+    </form>
+</section>
+<section class="panel">
+    <div class="bar"><h2>Assign task</h2></div>
+    <form method="post" class="fields">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="task">
+        <label>Employee <select name="staff_id" required>{% for p in staff %}<option value="{{ p.staff_id }}">{{ p.first_name }} {{ p.last_name }} · {{ p.job_role }}</option>{% endfor %}</select></label>
+        <label>Task title <input name="title" maxlength="150" required></label>
+        <label>Task details <textarea name="description" maxlength="2000"></textarea></label>
+        <button class="primary-button">Assign task</button>
+    </form>
+</section>
+{% endif %}
+{% endblock %}

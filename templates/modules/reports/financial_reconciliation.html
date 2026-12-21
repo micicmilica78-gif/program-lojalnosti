@@ -4,7 +4,7 @@
 {% set issues=demo.reconcile() %}
 <section class="transactions-section sales-summary-section">
 <header class="transactions-section-heading sales-summary-heading"><div><h2>Internal reconciliation · {{ issues|length }} exceptions</h2><p>Fiscal documents, purchase awards, stock and point reservations</p></div><a href="{{ url_for('incidents_page') }}">Payment incidents</a></header>
-{% for ref,reason in issues %}<p class="reconciliation-result">{{ ref }} · {{ reason }}</p>{% else %}<p class="reconciliation-result">Current demo records agree.</p>{% endfor %}
+{% for ref,reason in issues %}<p class="reconciliation-result">{{ ref }} · {{ reason }}</p>{% else %}<p class="reconciliation-result">Current recorded data agree.</p>{% endfor %}
 <details class="reconciliation-history"><summary>Daily checks</summary><table class="transactions-table"><thead><tr><th>Date</th><th>Exceptions</th><th>Orders</th><th>Point events</th></tr></thead><tbody>{% for row in demo.reconciliations[:30] %}<tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></details>
 </section>
 <section class="transaction-statistics sales-summary-statistics" aria-label="Reconciliation metrics">
@@ -26,5 +26,5 @@
         <div class="transactions-empty-state" id="reconciliationEmptyState"><h3>No settlement records available</h3><p>Settlement batches and statement totals will appear after those records are added.</p></div>
     </div>
 </section>
-<p class="transactions-footnote">Read-only demo report. External bank settlement requires a processor statement.</p>
+<p class="transactions-footnote">Read only report. External bank settlement requires a processor statement.</p>
 {% endblock %}

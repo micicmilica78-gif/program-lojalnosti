@@ -10,6 +10,9 @@
         {% for r in d.refunds %}
             {% set _=rows.append([r.id,r.order,r.date[:10],r.unit,r.cash,r.gift,r.reason,'Within 30 days' if r.window else 'Level only']) %}
         {% endfor %}
+        {% for t in d.legacy if t.refunded_rsd %}
+            {% set _=rows.append(['Imported',t.reference,t.refunded_at[:10],'—',t.refunded_rsd,'—',t.refund_reason,'Legacy ledger']) %}
+        {% endfor %}
         {{ table('Return|Original|Accepted|Unit|Cash RSD|Gift RSD|Reason|Loyalty',rows) }}
         <p>Open a delivered unit to accept a return or record an exchange. Statutory rights are independent of the 30-day point window.</p>
         {{ link('all_orders','Select an order') }}
@@ -37,7 +40,7 @@
         {% if view=='incidents' %}
             {% call panel('Fiscal receipts awaiting points') %}
                 {% for uid,job in d.pending_sync.items() %}
-                    <form method="post" class="fields">
+                    <form method="post" class="fields"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                         {{ hidden('order',job.order) }}
                         {{ hidden('unit',uid) }}
                         <span>{{ uid }} · {{ job.checks }} checks · {{ 'Synchronized' if job.done else 'Escalated' if job.escalated else 'Waiting for connection' }}</span>
@@ -60,7 +63,7 @@
             {{ link('pos','POS Checkout') }}
             {{ link('cart','Online Cart') }}
             {{ link('incidents','Payment checks') }}
-            {{ link('dashboard','Demo clock') }}
+            {{ link('dashboard','Dashboard') }}
         </div>
         {% endif %}
         {% call panel(active_item,true) %}
@@ -120,7 +123,7 @@
                     <p>Delivery overdue · escalated after 14 days. Confirm cancellation before release.</p>
                 {% endif %}
                 {% if o.reservation in ['Reserved','Checking'] %}
-                    <form class="fields" method="post">
+                    <form class="fields" method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                         {{ act(o) }}
                         {% if o.deadline and o.reservation=='Reserved' %}
                             <span>{{ ((o.deadline-d.clock())/60)|round(1) }} min left</span>
@@ -133,13 +136,13 @@
                     </form>
                 {% endif %}
                 {% if o.reservation in ['Reserved','Confirmed'] %}
-                    <form class="fields" method="post">
+                    <form class="fields" method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                         {{ act(o) }}
                         {{ field('reason','Reason for cancellation') }}
                         {{ submit('cancel','Cancel all remaining units',false) }}
                     </form>
                     {% if o.member_id and o.channel!='Retail Store' and not o.units|selectattr('sent','defined')|list and not o.units|selectattr('delivered','defined')|list %}
-                        <form class="fields" method="post">
+                        <form class="fields" method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                             {{ act(o) }}
                             {{ rewards(o.store) }}
                             {% for sku,r in d.rewards.items() %}
@@ -157,7 +160,7 @@
                     {{ table('List RSD|Offer|Saving|Points used|Gift|Cash paid or due|Level basis|Points earned or expected',[[u.price,u.promo_name or u.promo,u.discount,u.points,u.gift,u.paid,u.basis,u.earn+u.extra]]) }}
                     {% if u.state=='Pending' and o.reservation!='Checking' %}
                         {% if o.payment=='Captured' or o.method=='COD' %}
-                            <form class="fields" method="post">
+                            <form class="fields" method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                                 {{ act(o,u) }}
                                 {% if not u.sent %}
                                     {{ submit('send','Mark dispatched',false) }}
@@ -170,7 +173,7 @@
                             {% set remaining=remaining|selectattr('state','equalto','Delivered')|list %}
                         {% endif %}
                         {% set newfee=shipping(o.level,remaining|sum(attribute='shipping_base'),o.delivery,o.threshold) if remaining and not o.units|selectattr('sent','defined')|list and not o.units|selectattr('delivered','defined')|list else o.fee if remaining else 0 %}
-                        <form method="post" class="fields">
+                        <form method="post" class="fields"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                             {{ act(o,u) }}
                             {{ hidden('revision',o.revision) }}
                             {{ field('reason','Cancellation reason') }}
@@ -180,13 +183,13 @@
                         </form>
                     {% elif u.state=='Delivered' %}
                         {% if u.sync_pending %}
-                            <form method="post" class="fields">
+                            <form method="post" class="fields"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                                 {{ act(o,u) }}
                                 <span>Receipt recorded · awaiting points</span>
                                 {{ submit('sync','Restore connection and retry') }}
                             </form>
                         {% endif %}
-                        <form method="post" class="fields">
+                        <form method="post" class="fields"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                             {{ act(o,u) }}
                             {{ field('reason','Return or exchange reason') }}
                             {{ checkbox('restock','Resellable',true) }}

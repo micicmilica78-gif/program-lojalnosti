@@ -119,7 +119,7 @@ if (checkout) {
         for (const input of [controls.simulate, controls.scan, controls.bank]) {
             if (!input) continue;
             input.closest('label').hidden = !member;
-            input.disabled = !member || (input === controls.scan && controls.simulate.checked);
+            input.disabled = !member || (input === controls.scan && controls.simulate?.checked);
         }
         const pickup = member && !!controls.pickup_only?.checked;
         checkout.querySelectorAll('[data-products]').forEach(group => {
@@ -166,7 +166,7 @@ if (manual) {
 }
 
 const launch = document.querySelector('[data-launch]');
-if (launch) {
+if (launch?.elements.sku?.selectedOptions.length) {
     function loadTerms() {
         const fields = launch.elements;
         const values = fields.sku.selectedOptions[0].dataset;

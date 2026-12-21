@@ -4,12 +4,11 @@
 <aside class="account-settings-notice" aria-label="Notification settings prototype notice">
     <span class="transaction-note-icon" aria-hidden="true">i</span>
     <div>
-        <strong>Notification preferences are a visual demo.</strong>
-        <p>No emails, alerts, or messages are sent. Toggle states are not saved and reset when this page is reloaded.</p>
+        <strong>Account notifications</strong><p>Preferences are saved for this account. External delivery is not connected.</p>
     </div>
 </aside>
 
-<form class="account-settings-panel account-notifications-panel" id="notificationPreferencesForm">
+<form class="account-settings-panel account-notifications-panel" id="notificationPreferencesForm" method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
     <header class="account-settings-panel-header">
         <div>
             <span class="account-settings-eyebrow">Account preferences</span>
@@ -26,7 +25,7 @@
                 <span>Example notices for new or updated order activity.</span>
             </span>
             <span class="notification-toggle">
-                <input id="notifySales" name="sales" type="checkbox" checked>
+                <input id="notifySales" name="sales" type="checkbox" {% if "sales" in notifications %}checked{% endif %}>
                 <span class="notification-toggle-track" aria-hidden="true"></span>
                 <span class="notification-toggle-state" data-toggle-state>On</span>
             </span>
@@ -37,7 +36,7 @@
                 <span>Example notices when an item needs stock attention.</span>
             </span>
             <span class="notification-toggle">
-                <input id="notifyInventory" name="inventory" type="checkbox">
+                <input id="notifyInventory" name="inventory" type="checkbox" {% if "inventory" in notifications %}checked{% endif %}>
                 <span class="notification-toggle-track" aria-hidden="true"></span>
                 <span class="notification-toggle-state" data-toggle-state>Off</span>
             </span>
@@ -48,7 +47,7 @@
                 <span>Example notices about points and reward activity.</span>
             </span>
             <span class="notification-toggle">
-                <input id="notifyLoyalty" name="loyalty" type="checkbox">
+                <input id="notifyLoyalty" name="loyalty" type="checkbox" {% if "loyalty" in notifications %}checked{% endif %}>
                 <span class="notification-toggle-track" aria-hidden="true"></span>
                 <span class="notification-toggle-state" data-toggle-state>Off</span>
             </span>
@@ -59,7 +58,7 @@
                 <span>Example notices about sign-in and account changes.</span>
             </span>
             <span class="notification-toggle">
-                <input id="notifySecurity" name="security" type="checkbox" checked>
+                <input id="notifySecurity" name="security" type="checkbox" {% if "security" in notifications %}checked{% endif %}>
                 <span class="notification-toggle-track" aria-hidden="true"></span>
                 <span class="notification-toggle-state" data-toggle-state>On</span>
             </span>
@@ -68,7 +67,7 @@
 
     <footer class="account-settings-form-footer">
         <p class="account-settings-feedback" id="notificationPreferencesFeedback" role="status" aria-live="polite" hidden></p>
-        <button type="submit" class="primary-button">Save preview</button>
+        <button type="submit" class="primary-button">Save changes</button>
     </footer>
 </form>
 {% endblock %}

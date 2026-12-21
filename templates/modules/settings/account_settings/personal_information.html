@@ -4,8 +4,7 @@
 <aside class="account-settings-notice" aria-label="Profile settings prototype notice">
     <span class="transaction-note-icon" aria-hidden="true">i</span>
     <div>
-        <strong>Profile changes are a page-only preview.</strong>
-        <p>Saving updates the preview in this page only. It does not change the demo login or persist after reloading.</p>
+        <strong>Account preferences</strong><p>These changes leave your sign-in credentials unchanged.</p>
     </div>
 </aside>
 
@@ -14,40 +13,40 @@
         <div class="account-profile-heading">
             <span class="account-profile-avatar" aria-hidden="true">{{ username[:1] | upper }}</span>
             <div>
-                <span class="account-settings-eyebrow">Demo account profile</span>
+                <span class="account-settings-eyebrow">Administrator profile</span>
                 <h2 id="personalProfileTitle">Personal Information</h2>
                 <p>Manage the profile details shown in the prototype.</p>
             </div>
         </div>
-        <span class="account-settings-status">Demo login</span>
+        <span class="account-settings-status">Signed in</span>
     </header>
 
-    <form class="account-settings-form" id="personalInformationForm">
+    <form class="account-settings-form" id="personalInformationForm" method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
         <div class="account-settings-form-grid">
             <div class="account-settings-field">
                 <label for="profileDisplayName">Display name</label>
-                <input id="profileDisplayName" name="displayName" type="text" value="{{ username }}" autocomplete="name" required>
-                <span>Used only in this profile preview.</span>
+                <input id="profileDisplayName" name="displayName" type="text" value="{{ profile.get('displayName', username) }}" autocomplete="name" required>
+                <span>Shown in your profile.</span>
             </div>
             <div class="account-settings-field">
                 <label for="profileEmail">Email address</label>
-                <input id="profileEmail" name="email" type="email" placeholder="Not configured" autocomplete="email">
-                <span>No email address is linked to the demo account.</span>
+                <input id="profileEmail" name="email" type="email" value="{{ profile.get('email','') }}" placeholder="Not configured" autocomplete="email">
+                <span>Contact email for your profile.</span>
             </div>
             <div class="account-settings-field">
                 <label for="profilePhone">Phone number</label>
-                <input id="profilePhone" name="phone" type="tel" placeholder="Not configured" autocomplete="tel">
+                <input id="profilePhone" name="phone" type="tel" value="{{ profile.get('phone','') }}" placeholder="Not configured" autocomplete="tel">
                 <span>Optional profile detail for the future account setup.</span>
             </div>
             <div class="account-settings-field">
                 <label for="profileRole">Account type</label>
-                <input id="profileRole" type="text" value="Demo account" readonly>
+                <input id="profileRole" type="text" value="Administrator" readonly>
                 <span>Role and access are not configurable here.</span>
             </div>
         </div>
         <footer class="account-settings-form-footer">
             <p class="account-settings-feedback" id="personalInformationFeedback" role="status" aria-live="polite" hidden></p>
-            <button type="submit" class="primary-button">Save preview</button>
+            <button type="submit" class="primary-button">Save changes</button>
         </footer>
     </form>
 </section>
@@ -58,10 +57,10 @@
         <p>Information used by this prototype session.</p>
     </div>
     <dl class="account-settings-detail-grid">
-        <div><dt>Display name</dt><dd id="profileSummaryName">{{ username }}</dd></div>
+        <div><dt>Display name</dt><dd id="profileSummaryName">{{ profile.get('displayName', username) }}</dd></div>
         <div><dt>Sign-in name</dt><dd>{{ username }}</dd></div>
-        <div><dt>Authentication</dt><dd>Existing demo login</dd></div>
-        <div><dt>Profile persistence</dt><dd>Not enabled</dd></div>
+        <div><dt>Authentication</dt><dd>Administrator login</dd></div>
+        <div><dt>Profile persistence</dt><dd>Enabled</dd></div>
     </dl>
 </section>
 {% endblock %}

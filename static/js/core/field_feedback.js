@@ -94,6 +94,9 @@
             form.querySelector('input:invalid, select:invalid, textarea:invalid') === field) {
             reveal(field);
         }
+        if (!form?.matches('[data-preview]')) {
+            window.inputErrors.show(field);
+        }
         flash(visibleControl(field), shakeTargetFor(field));
     }, true);
 

@@ -72,8 +72,15 @@
 .program input[type=number] { width: 142px; }
 .program button { font-family: inherit; }
 .program .secondary-button { display: inline-flex; align-items: center; justify-content: center; font-weight: 550; }
-.program label.check { flex-direction: row; align-items: center; min-height: 39px; gap: 9px; cursor: pointer; }
-.program .check input[type=checkbox] {
+.program label.check,
+.program label:has(> input[type=checkbox]) {
+    flex-direction: row;
+    align-items: center;
+    min-height: 39px;
+    gap: 9px;
+    cursor: pointer;
+}
+.program label > input[type=checkbox] {
     flex: 0 0 16px;
     width: 16px;
     height: 16px;

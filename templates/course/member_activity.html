@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messages &amp; reviews · RS Loyalty</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='course.css') }}"></head>
+<body>
+<header><strong>RS Loyalty</strong><a href="{{ url_for('home') }}">Home</a></header>
+<main>
+<h1>Messages &amp; reviews</h1>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% for message in get_flashed_messages() %}<p class="notice">{{ message }}</p>{% endfor %}
+<h2>Inbox</h2>
+{% for message in messages %}<section class="panel"><strong>{{ message.kind }}</strong><p>{{ message.body }}</p><small>{{ message.created_at }}</small></section>
+{% else %}<p>No messages.</p>{% endfor %}
+<h2>Submit a product review</h2>
+{% if items %}
+<form class="panel narrow" method="post">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <label>Delivered item<select name="item" required>{% for i in items %}<option value="{{ i.transaction_item_id }}">{{ i.product_name }} · {{ i.transaction_item_id }}</option>{% endfor %}</select></label>
+  <label>Rating<input name="rating" type="number" min="1" max="5" required></label>
+  <label>Review<textarea name="body" maxlength="2000" required></textarea></label><button>Submit</button>
+</form>
+{% else %}<p>No unreviewed delivered items.</p>{% endif %}
+<h2>Your reviews</h2>
+{% for review in reviews %}<section class="panel"><strong>{{ review.review_rating }}/5 · {{ review.status }}</strong><p>{{ review.review_text }}</p></section>
+{% else %}<p>No reviews yet.</p>{% endfor %}
+</main>
+</body></html>

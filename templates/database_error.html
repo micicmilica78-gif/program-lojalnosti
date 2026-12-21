@@ -1,3 +1,4 @@
-﻿<!doctype html><html lang="en"><meta charset="utf-8"><title>Unable to save</title>
-<p role="alert">{{ error }}</p><a href="{{ url_for('database_table', table=table) }}">Return to table</a>
-</html>
+﻿{% extends 'components/module_page.html' %}
+{% block tools %}
+    <a class="primary-button" href="{{ url_for('database_table', table=table) }}">Return to table</a>
+{% endblock %}

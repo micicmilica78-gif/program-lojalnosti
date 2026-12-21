@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const pointValueRsd = Math.max(0, Number(window.LOYALTY_POINT_VALUE_RSD) || 0);
 
     if (!transaction) {
-        container.innerHTML = '<p class="transaction-detail-empty">No transaction is available in this demo.</p>';
+        container.innerHTML = '<p class="transaction-detail-empty">No transaction is available yet.</p>';
         return;
     }
 
@@ -60,10 +60,10 @@ document.addEventListener('DOMContentLoaded', () => {
         : '';
 
     const statusNotes = {
-        Completed: 'Completed is an illustrative demo status. No live payment was processed.',
-        Pending: 'Pending is an illustrative demo status. No payment processor is connected.',
-        Refunded: 'This demo transaction has a recorded refund. See the order and points ledger for unit adjustments.',
-        Voided: 'Voided is an illustrative demo status. No payment authorization or loyalty balance was changed.'
+        Completed: 'Sale recorded. Payment processing is simulated.',
+        Pending: 'Payment or delivery is pending.',
+        Refunded: 'This transaction has a recorded refund. See the order and points ledger for unit adjustments.',
+        Voided: 'Voided order. Check its history and any released reservations.'
     };
 
     container.innerHTML = `
@@ -126,7 +126,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </section>
             <aside class="transaction-status-note" role="note">
                 <span class="transaction-note-icon" aria-hidden="true">i</span>
-                <p>${escapeHTML(statusNotes[transaction.status] || 'This is a read-only demo transaction record.')}</p>
+                <p>${escapeHTML(statusNotes[transaction.status] || 'This is a read-only transaction record.')}</p>
             </aside>
         </aside>
     `;

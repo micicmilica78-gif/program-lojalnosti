@@ -253,6 +253,8 @@ function openModal(mode, product = null) {
         document.getElementById('productCategory').value = product.category;
         document.getElementById('productPrice').value = product.price;
         document.getElementById('productStock').value = product.stock;
+        document.getElementById('onlinePrice').value = product.online_price;
+        document.getElementById('eligible').checked = product.eligible;
         document.getElementById('productStatus').value = product.status;
 
         modalTitle.textContent =
@@ -338,33 +340,7 @@ itemForm.addEventListener('submit', event => {
         return;
     }
 
-    if (productId) {
-
-        const index = products.findIndex(
-            product => Number(product.id) === Number(productId)
-        );
-
-        if (index !== -1) {
-            products[index] = {
-                ...products[index],
-                ...productData
-            };
-        }
-
-    } else {
-
-        const newId = products.length
-            ? Math.max(...products.map(product => Number(product.id))) + 1
-            : 1;
-
-        products.push({
-            id: newId,
-            ...productData
-        });
-    }
-
-    closeModal();
-    renderProducts();
+    itemForm.submit();
 });
 
 // ==========================================
@@ -415,13 +391,11 @@ tableBody.addEventListener('click', event => {
 
     if (action === 'delete') {
 
-        if (confirm(`Are you sure you want to delete ${product.name}?`)) {
+        if (confirm(`Are you sure you want to archive ${product.name}?`)) {
 
-            products = products.filter(
-                item => Number(item.id) !== productId
-            );
-
-            renderProducts();
+            itemForm.elements.productId.value = productId;
+            itemForm.elements.archive.value = '1';
+            itemForm.submit();
         }
     }
 });

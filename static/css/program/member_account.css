@@ -1,0 +1,17 @@
+main.main-content.member-account {
+    margin: 0;
+    padding: clamp(18px, 4vw, 48px) max(16px, (100vw - 1100px) / 2);
+}
+.member-account .member-columns {
+    display: grid;
+    grid-template-columns: minmax(255px, 1fr) minmax(0, 2.5fr);
+    gap: 20px;
+}
+.member-account .member-pass { text-align: center; }
+.member-account .member-pass img { display: block; margin: 10px auto; }
+.member-account .member-pass p:last-child { margin: 0; }
+.member-account .member-columns .scroll { max-height: 340px; }
+.member-account .scroll { overflow: auto; }
+@media (max-width: 850px) {
+    .member-account .member-columns { display: block; }
+}

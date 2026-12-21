@@ -5,7 +5,7 @@
     <article class="transaction-stat-card"><span class="transaction-stat-label">Daily active customers</span><strong class="transaction-stat-value customer-analytics-placeholder" id="activityDau">Not available</strong><span class="transaction-stat-caption">Identified buyers today</span></article>
     <article class="transaction-stat-card"><span class="transaction-stat-label">Monthly active customers</span><strong class="transaction-stat-value customer-analytics-placeholder" id="activityMau">Not available</strong><span class="transaction-stat-caption">Unique buyers this calendar month</span></article>
     <article class="transaction-stat-card"><span class="transaction-stat-label">Identified purchasers</span><strong class="transaction-stat-value" id="activityKnownMembers">0</strong><span class="transaction-stat-caption">Unique member IDs in completed demo purchases</span></article>
-    <article class="transaction-stat-card"><span class="transaction-stat-label">Completed orders</span><strong class="transaction-stat-value" id="activityCompletedOrders">0</strong><span class="transaction-stat-caption">All recorded channels in the demo data</span></article>
+    <article class="transaction-stat-card"><span class="transaction-stat-label">Completed orders</span><strong class="transaction-stat-value" id="activityCompletedOrders">0</strong><span class="transaction-stat-caption">All recorded channels in the recorded data</span></article>
 </section>
 
 <aside class="transaction-loyalty-note sales-summary-note" aria-label="Activity calculation note">
@@ -18,5 +18,5 @@
     <div class="customer-heatmap-scroll"><table class="customer-heatmap" id="customerActivityHeatmap"><caption class="visually-hidden">Completed purchase events by weekday and hour in Belgrade local time</caption><thead id="customerActivityHeatmapHead"></thead><tbody id="customerActivityHeatmapBody"></tbody></table></div>
     <div class="customer-analytics-chart-caption" id="customerActivityHeatmapNote">Each cell shows completed purchase events recorded for that weekday and hour.</div>
 </section>
-<p class="sales-summary-footnote">Purchase activity is based on the small in-memory demo transaction list and is not a customer-count heatmap.</p>
+<p class="sales-summary-footnote">Purchase activity is based on the recorded transaction list and is not a customer-count heatmap.</p>
 {% endblock %}

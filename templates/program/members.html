@@ -6,8 +6,8 @@
     {{ hidden('member_id',p.id) }}
 {% endmacro %}
 {% macro registration(edit=false) %}
-    <p>Use sample details only. Contact data is used for identity checks, purchase history, service and support. Marketing is optional. Nothing is sent outside this demo.</p>
-    <form method="post">
+    <p>Use test details during demonstrations. Contact data is used for identity checks, purchase history, service and support. Marketing is optional. Nothing is sent outside this demo.</p>
+    <form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
         {% if edit %}{{ record(m) }}{% endif %}
         <div class="fields">
             {{ field('email','Email',m.email if edit else '','email') }}
@@ -31,7 +31,7 @@
             <details class="code-hint"><summary>Demo SMS code</summary><b>123456</b></details>
         </div>
         <div class="fields">
-            {{ checkbox('access','Secure access created in demo') }}
+            {{ checkbox('access','Account access will be provisioned separately') }}
             {{ checkbox('terms','I am 18+ and accept program terms V'+d.rules.version) }}
         </div>
         <div class="fields">
@@ -40,7 +40,7 @@
     </form>
 {% endmacro %}
 {% macro request_form() %}
-    <form method="post">
+    <form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
         {{ record(m) }}
         <div class="fields">
             {{ select('kind','Request',['Unauthorized spending','Account recovery','Date of birth','Close account','Access or correction','Suspension appeal']) }}
@@ -63,7 +63,7 @@
     {% endcall %}
 {% endmacro %}
 {% macro choices() %}
-    <form method="post">
+    <form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
         {{ record(m) }}
         {{ hidden('actor','Member') }}
         <p>Service notifications include receipts, point spending, level changes, account security and expiry reminders 7 and 1 day before expiry. Promotional choices are optional.</p>
@@ -106,6 +106,7 @@
         {% endcall %}
     {% endif %}
 {% elif view in ['profile','portal'] %}
+    {% if m.level_review %}<p class="notice">Imported tier protected. Verify eligible delivery history before recalculating the level.</p>{% endif %}
     {% set portal=view=='portal' %}
     {% if not portal %}
         <div class="links">
@@ -119,7 +120,7 @@
         <details class="panel">
             <summary>Digital card · Single use, valid for 60 seconds</summary>
             <p>Revoke an exposed code before the next scan. The member card refreshes in Member Portal.</p>
-            <form method="post" class="fields">{{ record(m) }}{{ submit('revoke','Revoke current token',false) }}{{ link('pos','POS Checkout',mid) }}</form>
+            <form method="post" class="fields"><input type="hidden" name="csrf" value="{{ csrf_token() }}">{{ record(m) }}{{ submit('revoke','Revoke current token',false) }}{{ link('pos','POS Checkout',mid) }}</form>
         </details>
     {% endif %}
     {% if m.status in ['Temporary','Active'] %}
@@ -141,7 +142,7 @@
                 </div>
                 {% if portal %}
                     <div>
-                        <img class="card-image" src="/demo/card/{{ mid }}" data-card="/demo/card/{{ mid }}" alt="One-time digital member card">
+                        <img class="card-image" src="/card/{{ mid }}" data-card="/card/{{ mid }}" alt="One-time digital member card">
                         <small>Refreshes after use or 60 seconds</small>
                     </div>
                 {% endif %}
@@ -199,7 +200,7 @@
                             {% if portal and u.state=='Delivered' and not u.reward %}
                                 <details>
                                     <summary>Write a review</summary>
-                                    <form data-review method="post">
+                                    <form data-review method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                                         {{ record(m) }}
                                         {{ hidden('unit',u.id) }}
                                         <div class="fields">
@@ -235,7 +236,7 @@
                     {% for r in d.reviews if r.member==mid or r.member in m.get("linked",[]) %}
                         <p>{{ r.sku }} · {{ r.text }} · {{ r.status }} · Verified purchase · {{ r.awarded|display }} pts awarded {{ "· Reversed" if r.reversed }}</p>
                         {% if r.status!='Removed' %}
-                            <form method="post" class="fields">
+                            <form method="post" class="fields"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                                 {{ record(m) }}
                                 {{ hidden('review',r.id) }}
                                 {{ field('reason','Edit or explain removal',r.text) }}
@@ -258,7 +259,7 @@
                 {% if m.verified %}
                     <details>
                         <summary>Recover access</summary>
-                        <form method="post" class="fields">
+                        <form method="post" class="fields"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                             {{ record(m) }}
                             {{ field('code','One-time demo code · leave blank to request','','text',false) }}
                             {{ submit('recovery','Request code or reset demo access') }}
@@ -278,7 +279,7 @@
             {{ request_form() }}
             {% if m.status!="Suspended" %}
                 <p>Closing membership forfeits points after outstanding obligations are resolved. Export your records before requesting closure.</p>
-                <form method="post">
+                <form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                     {{ record(m) }}
                     {{ submit('export','Download my data',false) }}
                 </form>
@@ -295,7 +296,7 @@
     <div id="manualRequest">
         {% call panel('Manual request') %}
             <p>Independent approval for adjustments of 1.000 points or more, all debt removals and merges. Smaller adjustments post immediately with follow-up review. Use the same evidence reference for related adjustments. Splitting requests is prohibited.</p>
-            <form method="post" class="fields form-grid" data-manual>
+            <form method="post" class="fields form-grid" data-manual><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                 {{ record(m) }}
                 {{ hidden('actor','Customer Support') }}
                 {{ select('kind','Action',['Correction','Debt removal','Suspend','Reactivate','Merge','Restore verified debt']) }}
@@ -339,7 +340,7 @@
     {% call panel('Student status') %}
         <span class="tag">{{ ('Valid through ' if m.student_until>=d.stamp else 'Expired on ')+m.student_until if m.student_until else 'Not verified' }}</span>
         <p>First verification awards 2.000 points. Renew annually. Eligible laptops earn twice the regular points in September.</p>
-        <form class="fields" method="post">
+        <form class="fields" method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
             {{ record(m) }}
             {{ hidden('actor','Customer Support') }}
             {{ select('reason','Evidence checked',['Student index','Enrollment certificate']) }}
@@ -357,7 +358,7 @@
         {% for r in d.requests %}
             <p><b>{{ r.id }} · {{ r.kind }} · {{ r.status }}</b> · {{ r.mid }} · {{ r.reason }} · {{ r.amount|display }} pts · {{ r.proof }} · {{ r.actor }} · {{ r.employee }} · {{ r.opened|display }} · {{ r.target }} {{ r.deadline }} {{ r.reviewer }} {{ r.decision_reason }} {{ r.decided|display }}</p>
             {% if r.status in ['Open','Posted'] %}
-                <form method="post" class="fields">
+                <form method="post" class="fields"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                     {{ hidden('ref',r.id) }}
                     {{ select('actor','Follow-up reviewer' if r.status=='Posted' else 'Designated supervisor' if r.kind=='Merge' else 'Approver',approvers[r.kind]) }}
                     {% if r.kind in ['Suspend','Reactivate'] %}
@@ -382,7 +383,7 @@
     {% call panel('Member choices') %}
         <p>{{ m.choices|length }} active choices. Only the member can change marketing preferences.</p>
         {{ link('portal','Open member view',mid) }}
-        <form method="post" class="fields">
+        <form method="post" class="fields"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
             {{ record(m) }}
             {{ select('kind','Category',['Offers','Birthday offers','Review reminders','Newsletter']) }}
             {{ select('channel','Channel',['Email','SMS','Push']) }}
@@ -406,7 +407,7 @@
         {% endfor %}
         {{ table('Time|Template|Channel|Event|Status|Attempts|Message',rows) }}
         {% for n in d.messages if n.member==mid and n.status!='Sent' %}
-            <form class="fields" method="post">
+            <form class="fields" method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                 {{ record(m) }}{{ hidden('ref',n.message_id) }}
                 <span>{{ n.ref }} · {{ n.channel }} · {{ n.status }}</span>
                 {{ select('outcome','Demo outcome',['Sent','Failed']) }}{{ submit('retry','Process delivery',false) }}
@@ -423,7 +424,7 @@
                 <span class="tag">Verified purchase</span>
                 <p>{{ r.text }} · {{ r.member }} · {{ r.date }} · {{ r.bonus }} proposed · {{ r.awarded|display }} awarded · {{ r.accepted or 'Standard' }} · Due {{ r.due }} {{ "· Bonus reversed" if r.reversed }}</p>
                 {% if r.status!='Removed' %}
-                    <form class="fields" method="post">
+                    <form class="fields" method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                         {{ hidden('member_id',r.member) }}
                         {{ hidden('review',r.id) }}
                         {{ hidden('actor','Moderator') }}
@@ -433,7 +434,7 @@
                     </form>
                 {% endif %}
                 {% if r.status=='Rejected' %}
-                    <form class="fields" method="post">
+                    <form class="fields" method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
                         {{ record(d.members[r.member]) }}
                         {{ hidden('review',r.id) }}
                         {{ field('reason','Exception reason') }}

@@ -1,34 +1,89 @@
-﻿"""Initialize the XAMPP MariaDB schema without inserting sample records."""
+"""Create or upgrade the selected schema. No sample data is loaded."""
 
-import os
-from pathlib import Path
-
-import pymysql
-from pymysql.constants import CLIENT
+import re
+from sql_access import Query
+from database import transaction, schema_path, database_name, connect
+from schema_upgrade import TARGET_VERSION, UPGRADABLE, upgrade
+from loyalty import LEVELS
 
 
 def initialize():
-    # The schema explicitly creates and selects loyalty_rs.
-    connection = pymysql.connect(
-        host=os.getenv("LOYALTY_DB_HOST", "127.0.0.1"),
-        port=int(os.getenv("LOYALTY_DB_PORT", "3306")),
-        user=os.getenv("LOYALTY_DB_USER", "root"),
-        password=os.getenv("LOYALTY_DB_PASSWORD", ""),
-        charset="utf8mb4",
-        client_flag=CLIENT.MULTI_STATEMENTS,
-        connect_timeout=5,
-    )
+    name = database_name()
+    if not re.fullmatch(r"[a-zA-Z0-9_]{1,64}", name):
+        raise ValueError("Invalid database name")
+    conn = connect("information_schema", multi=True)
     try:
-        sql = (Path(__file__).parent / "database" / "schema.sql").read_text(encoding="utf-8-sig")
-        with connection.cursor() as cursor:
-            cursor.execute(sql)
-            while cursor.nextset():
-                pass
-        connection.commit()
+        c = Query(conn)
+        c.execute(
+            "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=%s "
+            "AND TABLE_NAME IN ('program_records','loyalty_schema_version')",
+            (name,),
+        )
+        tables = {row["TABLE_NAME"] for row in c.fetchall()}
+        if "loyalty_schema_version" in tables:
+            c.execute(
+                f"SELECT MAX(version_no) AS v FROM `{name}`.loyalty_schema_version"
+            )
+            version = c.fetchone()["v"]
+            if version in UPGRADABLE:
+                upgrade(c, name)
+            elif version != TARGET_VERSION:
+                raise RuntimeError(
+                    "Use a fresh database. Existing schema left unchanged."
+                )
+        else:
+            c.execute(
+                "SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA=%s LIMIT 1",
+                (name,),
+            )
+            if c.fetchone():
+                raise RuntimeError(
+                    "Existing database left unchanged. Choose a new name."
+                )
+        c.execute_script(
+            schema_path()
+            .read_text(encoding="utf-8-sig")
+            .replace("loyalty_v25_r6", f"`{name}`")
+        )
+        conn.commit()
     finally:
-        connection.close()
+        conn.close()
+    with transaction() as db:
+        tiers = db.list("Membership_Tiers")
+        if tiers and len(tiers) != 3:
+            raise ValueError("Review the three membership tiers before upgrading.")
+        for i, level in enumerate(LEVELS):
+            amount = level["spend_threshold_rsd"]
+            values = dict(
+                minimum_spend=amount,
+                birthday_bonus=level["birthday"],
+            )
+            if tiers:
+                tid = tiers[i]["membership_tier_id"]
+                if tiers[i]["minimum_spend"] is None:
+                    db.update("Membership_Tiers", tid, values)
+            else:
+                tid = db.insert(
+                    "Membership_Tiers", dict(values, tier_name=level["name"])
+                )
+            if not db.list("Calculation_Rules", dict(membership_tier_id=tid)):
+                db.insert(
+                    "Calculation_Rules",
+                    dict(
+                        membership_tier_id=tid,
+                        points_per_unit=level["rate_bps"] / 10000,
+                    ),
+                )
+        types = {row["channel_type"] for row in db.list("Sales_Channels")}
+        for kind, title in [
+            ("Store", "Main Branch"),
+            ("Online", "Online Store"),
+            ("Mobile", "Mobile"),
+        ]:
+            if kind not in types:
+                db.insert("Sales_Channels", dict(channel_type=kind, channel_name=title))
 
 
 if __name__ == "__main__":
     initialize()
-    print("loyalty_rs schema is ready.")
+    print("Schema is ready.")

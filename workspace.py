@@ -1,14 +1,19 @@
-"""Per-login demo workspaces. The session holds the username and workspace key."""
+"""Shared routes and request-scoped MariaDB transactions."""
 
+from flask import current_app
+from database import transaction
+from loyalty_service import ProgramStore
+from account_auth import csrf_token
+from loyalty import member
 import re
-from collections import OrderedDict
+
 from copy import deepcopy
 from decimal import Decimal
 from functools import partial
 from hashlib import sha256
 from io import BytesIO
 from secrets import token_urlsafe
-from threading import RLock
+
 
 from flask import (
     Response,
@@ -21,7 +26,7 @@ from flask import (
     url_for,
 )
 
-from demo_access import APPROVERS, EMPLOYEES, operator
+from access import APPROVERS, EMPLOYEES, operator
 from loyalty import (
     ROLES,
     check,
@@ -97,23 +102,34 @@ PAGES = {
         ("availability", "Stock Reservations", "reservations", "inventory"),
     ],
 }
-MAX_WORKSPACES = 48
-spaces = OrderedDict()
-lock = RLock()
 
 
 def current():
-    """Load and tick the current login once per request under the workspace lock."""
     if "demo" not in g:
-        key = session.setdefault("workspace", token_urlsafe(18))
-        if key not in spaces:
-            if len(spaces) >= MAX_WORKSPACES:
-                spaces.popitem(last=False)
-            spaces[key] = factory()
-        spaces.move_to_end(key)
-        g.demo = spaces[key]
-        g.demo.tick()
+        fixture = (
+            current_app.config.get("TEST_PROGRAM") if current_app.testing else None
+        )
+        if fixture:
+            g.demo = fixture()
+        else:
+            tx = transaction()
+            db = tx.__enter__()
+            g.tx = tx
+            g.store = ProgramStore(
+                db, session["identity_id"] if session.get("role") == "admin" else None
+            )
+            g.demo = g.store.load()
     return g.demo
+
+
+def selected(d, mid):
+    if mid in d.members:
+        return d.members[mid]
+    if not mid and not d.members:
+        empty = member("", "Guest", d.stamp, "Guest")
+        empty.update(level="", tier=0, expected=0)
+        return empty
+    abort(404)
 
 
 OLD_LINKS = {
@@ -152,9 +168,9 @@ PAGE_DESCRIPTIONS = {
     "reviews": "Moderate verified reviews and track reward decisions.",
     "activity": "Search point changes and purchases across members.",
     "catalog": "Manage reward offers, compatibility and availability.",
-    "dashboard": "Monitor the loyalty program and explore demo workflows.",
+    "dashboard": "Monitor the loyalty program and explore program workflows.",
     "budgets": "Monitor benefit costs and simulate future program rules.",
-    "audit": "Trace business events, access and decisions in this demo.",
+    "audit": "Trace business events, access and decisions in the program.",
     "campaigns": "Compare campaign costs and review outcomes.",
     "inventory": "Check sale and reward holds against physical stock.",
     "launch": "Manage release dates and early purchasing for Special Tier members.",
@@ -191,9 +207,30 @@ def display_value(value):
     return number_text(value)
 
 
-def install(app, modules, business, create, page_links):
-    global factory
-    factory = create
+NAVIGATION = {}
+
+
+def module_context(module, item, description=""):
+    """Sidebar and page header context for pages outside the shared program views."""
+    info = NAVIGATION["modules"][module]
+    return dict(
+        module=module,
+        module_name=info["name"],
+        categories=info["categories"],
+        active_item=item,
+        page_title=item,
+        group_title=next(
+            group for group, pages in info["categories"].items() if item in pages
+        ),
+        page_description=description,
+        username=session.get("username", ""),
+        **dict(NAVIGATION["business"], **current().preferences.get("business", {})),
+    )
+
+
+def install(app, modules, business, page_links):
+    NAVIGATION.update(modules=modules, business=business)
+    app.jinja_env.globals["csrf_token"] = csrf_token
     links = dict(page_links)
     for path, endpoint in OLD_LINKS.items():
         app.add_url_rule(
@@ -231,26 +268,40 @@ def install(app, modules, business, create, page_links):
     )
     app.jinja_env.filters.update(num=number_text, display=display_value)
 
-    @app.before_request
-    def lock_demo():
-        if request.endpoint != "static":
-            lock.acquire()
-            g.locked = True
+    @app.after_request
+    def commit_changes(response):
+        if "tx" in g and response.status_code < 400:
+            g.store.save(g.demo)
+            g.pop("tx").__exit__(None, None, None)
+        return response
 
     @app.teardown_request
-    def unlock_demo(error):
-        if g.pop("locked", False):
-            lock.release()
+    def rollback_changes(error):
+        if "tx" in g:
+            failure = error or RuntimeError("Request cancelled")
+            g.pop("tx").__exit__(type(failure), failure, None)
 
     @app.context_processor
     def demo_context():
-        return {"demo": current()} if session.get("role") == "admin" and request.endpoint not in {"account_home", "login", "database_index", "database_table", "welcome_page"} else {}
+        if "demo" not in g:
+            return {}
+        return {
+            "demo": g.demo,
+            "employees": {"Customer Support": [f"ADMIN-{g.demo.operator_id}"]}
+            if g.demo.operator_id
+            else EMPLOYEES,
+        }
 
-    @app.get("/demo/card/<mid>")
+    @app.get("/card/<mid>")
     def qr_image(mid):
         if "username" not in session:
             abort(403)
         d = current()
+        if (
+            session.get("role") == "member"
+            and g.store.ids.get(mid) != session["identity_id"]
+        ):
+            abort(403)
         m = d.members.get(mid)
         if not m or m["status"] not in ("Temporary", "Active"):
             abort(404)
@@ -269,11 +320,6 @@ def install(app, modules, business, create, page_links):
             mimetype="image/svg+xml",
             headers={"Cache-Control": "no-store"},
         )
-
-
-def discard_workspace():
-    """Forget this login's workspace on sign-out."""
-    spaces.pop(session.get("workspace"), None)
 
 
 def _retain_failed_attempt(original, attempt):
@@ -295,8 +341,9 @@ def render_work(module, title, view, categories, business):
         return redirect(url_for("login"))
     d = current()
     mid = request.form.get("member_id") or request.args.get("member_id", d.active_id)
-    if mid not in d.members:
-        abort(404)
+    if mid.isdigit() and "store" in g:
+        mid = g.store.by_id.get(int(mid), {}).get("id") or abort(404)
+    selected(d, mid)
     if any(value not in d.stores for value in request.values.getlist("store")):
         abort(400)
     context = {}
@@ -309,9 +356,22 @@ def render_work(module, title, view, categories, business):
                 "Member catalog is read-only.",
             )
             nonce = request.form.get("event_id")
+            if "store" in g:
+                check(
+                    nonce and len(nonce) <= 100, "Missing or invalid event identifier."
+                )
+                nonce = str(d.operator_id) + "-" + nonce
             if nonce:
                 digest = sha256(
-                    repr((view, mid, sorted(request.form.lists()))).encode()
+                    repr(
+                        (
+                            view,
+                            mid,
+                            sorted(
+                                (k, v) for k, v in request.form.lists() if k != "csrf"
+                            ),
+                        )
+                    ).encode()
                 ).hexdigest()
                 if nonce in d.used_forms:
                     saved, location = d.used_forms[nonce]
@@ -340,22 +400,37 @@ def render_work(module, title, view, categories, business):
                         )
                     return redirect(location)
             if request.form["action"] == "reserve":
+                if d.operator_id:
+                    check(
+                        d.preferences.get("checkout_owners", {}).get(
+                            request.form["key"]
+                        )
+                        == d.operator_id,
+                        "Reopen checkout under your own account.",
+                    )
                 params = d.drafts[request.form["key"]][0]
                 check(
                     (view == "pos") == (params["location"] == "Retail Store")
                     and (not params["mid"] or params["mid"] == mid),
                     "Reopen checkout for this customer and channel.",
                 )
-            if request.form.get("action") == "reset":
-                spaces[session["workspace"]] = factory()
-                return redirect(url_for("dashboard_page"))
-            result = perform(clone, clone.members[mid], request.form, context)
+            result = perform(clone, selected(clone, mid), request.form, context)
+            if (
+                d.operator_id
+                and context.get("key")
+                and request.form["action"] in ("quote", "quote_points")
+            ):
+                clone.preferences.setdefault("checkout_owners", {})[context["key"]] = (
+                    d.operator_id
+                )
             if nonce and not isinstance(result, Response):
                 clone.used_forms[nonce] = (
                     digest,
                     context.get("key") or context.get("redirect", request.full_path),
                 )
-            spaces[session["workspace"]] = g.demo = d = clone
+            g.demo = d = clone
+            if "test_commit" in g:
+                g.test_commit(d)
             if isinstance(result, Response):
                 return result
             if context.get("redirect"):
@@ -381,7 +456,7 @@ def render_work(module, title, view, categories, business):
 
 
 def render_page(d, module, title, view, categories, business, mid, context):
-    m = d.members[mid]
+    m = selected(d, mid)
     store = request.form.get("store") or request.args.get("store", "primary")
     if (
         view in ("pos", "cart")
@@ -432,6 +507,6 @@ def render_page(d, module, title, view, categories, business, mid, context):
         w=wallet(m),
         d=d,
         orders=[o for o in d.orders if o["member_id"] in (mid, *m.get("linked", []))],
-        **business,
+        **dict(business, **d.preferences.get("business", {})),
         **context,
     )

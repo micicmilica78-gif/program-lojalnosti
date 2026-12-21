@@ -5,12 +5,13 @@ import unittest
 from datetime import timedelta
 
 import app
-import workspace
+from tests import support as workspace
 from loyalty import earnings, shipping, spend, tier, wallet
 
 
 class ProgramTest(unittest.TestCase):
     def setUp(self):
+        workspace.setup(self)
         self.d = workspace.factory()
         self.mid = "LM-042"
         self.m = self.d.members[self.mid]
@@ -116,9 +117,14 @@ class ProgramTest(unittest.TestCase):
 
     def test_all_static_pages(self):
         c = app.app.test_client()
-        c.post("/", data={"username": "demo"})
+        workspace.sign_in(c)
         for rule in app.app.url_map.iter_rules():
-            if "<" not in rule.rule and rule.rule != "/logout":
+            if "<" not in rule.rule and rule.rule not in (
+                "/logout",
+                "/account",
+                "/manage",
+                "/employee",
+            ):
                 with self.subTest(path=rule.rule):
                     with c.get(rule.rule, follow_redirects=True) as response:
                         self.assertEqual(response.status_code, 200)
@@ -131,8 +137,8 @@ class ProgramTest(unittest.TestCase):
 
     def test_pos(self):
         c = app.app.test_client()
-        c.post("/", data={"username": "demo"})
-        self.assertIn(b"<path", c.get("/demo/card/LM-018").data)
+        workspace.sign_in(c)
+        self.assertIn(b"<path", c.get("/card/LM-018").data)
         url = "/module/payments/pos"
         r = c.post(
             url,
@@ -157,7 +163,7 @@ class ProgramTest(unittest.TestCase):
         )
         self.assertIn("Settled", r.text)
         c.get("/logout")
-        self.assertEqual(c.get("/demo/card/LM-018").status_code, 403)
+        self.assertEqual(c.get("/card/LM-018").status_code, 403)
 
     def test_expiry_during_hold(self):
         self.d.grant(self.m, 500, "Birthday", "expiry", 1)

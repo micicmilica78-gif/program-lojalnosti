@@ -4,46 +4,30 @@ from functools import wraps
 import os
 import secrets
 
+from sqlalchemy import exc as sa_exc
+from werkzeug.middleware.dispatcher import DispatcherMiddleware
+from course_app import app as course_app
+from db_management import install_management
 from account_auth import install_auth, login_view
 
 from flask import Flask, redirect, render_template, request, session, url_for
 
-from demo_fixtures import (
-    BUSINESS_DATA,
-    DEMO_API_CONNECTIONS,
-    DEMO_BRANDS,
-    DEMO_CATEGORIES,
-    DEMO_CHANNEL_LISTINGS,
-    DEMO_CUSTOM_ATTRIBUTES,
-    DEMO_DEVICE_CODES,
-    DEMO_DEVICES,
-    DEMO_ECOMMERCE_INTEGRATIONS,
-    DEMO_IMAGE_LIBRARY,
-    DEMO_INVENTORY_SETTINGS,
-    DEMO_KIOSKS,
-    DEMO_MODIFIERS,
-    DEMO_POS_INTEGRATIONS,
-    DEMO_PRICE_LISTS,
-    DEMO_PRINTER_PROFILES,
-    DEMO_PRODUCTS,
-    DEMO_STAFF_ACTIVITY,
-    DEMO_STAFF_AVAILABILITY,
-    DEMO_STAFF_MEMBERS,
-    DEMO_STAFF_PERMISSION_MATRIX,
-    DEMO_STAFF_ROLES,
-    DEMO_STAFF_SCHEDULE,
-    DEMO_STAFF_TIME_OFF,
-    DEMO_STAFF_TIMECARDS,
-    DEMO_STORE_LOCATIONS,
-    DEMO_UNITS,
-    DEMO_VARIANTS,
-    create_demo,
-)
-from demo_fixtures import DEMO_DISCOUNTS as DEMO_DISCOUNTS
-from demo_fixtures import DEMO_TRANSACTIONS as DEMO_TRANSACTIONS
-from workspace import current, discard_workspace, install
-from workspace import spaces as spaces
+from workspace import current, install
+from loyalty import ROLES
+from catalog import CATEGORY_NAME_LIMIT, save_catalog
+from settings_service import account_settings
+from staff_accounts import install_staff
 
+BUSINESS_DATA = dict(
+    business_name="Business name",
+    business_id="BUS-001",
+    business_type="Electronics Retail",
+    country="Serbia",
+    currency="RSD",
+    branch_name="Main Branch",
+    branch_city="",
+    branch_address="",
+)
 app = Flask(__name__)
 app.add_url_rule(
     "/favicon.ico", endpoint="static", defaults={"filename": "favicon.ico"}
@@ -134,6 +118,7 @@ MODULES = {
                 "Team Members",
                 "Roles & Permissions",
                 "Store Assignments",
+                "Employee Accounts",
             ],
             "Activity": ["Staff Activity"],
         },
@@ -142,6 +127,7 @@ MODULES = {
         "name": "Customers",
         "categories": {
             "Members": [
+                "Member Directory",
                 "Customer Directory",
                 "Customer Profiles",
                 "Customer Groups",
@@ -179,6 +165,7 @@ MODULES = {
                 "E-commerce Integration",
                 "API & Connections",
             ],
+            "Database": ["Database Tables"],
         },
     },
 }
@@ -226,9 +213,12 @@ PAGE_LINKS = {
     ("reports", "Custom Reports"): "custom_reports_page",
     ("reports", "Reporting Timeframes"): "reporting_timeframes_page",
     ("payments", "Transaction Details"): "transaction_details_page",
+    ("customers", "Member Directory"): "account_home",
+    ("staff", "Employee Accounts"): "staff_accounts_admin",
+    ("settings", "Database Tables"): "database_index",
 }
 
-install(app, MODULES, BUSINESS_DATA, create_demo, PAGE_LINKS)
+install(app, MODULES, BUSINESS_DATA, PAGE_LINKS)
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -276,7 +266,7 @@ def _render_module(template, module, active_item, **context):
         categories=info["categories"],
         active_item=active_item,
         **context,
-        **BUSINESS_DATA,
+        **dict(BUSINESS_DATA, **current().preferences.get("business", {})),
     )
 
 
@@ -302,8 +292,8 @@ def _render_sales_report(report_page, page_title, page_description):
         page_title,
         page_description,
         transactions=current().sales(),
-        products=current().catalog(DEMO_PRODUCTS),
-        product_categories=DEMO_CATEGORIES,
+        products=current().catalog(current().products),
+        product_categories=current().categories,
     )
 
 
@@ -321,7 +311,7 @@ def sales_trends_page():
     return _render_sales_report(
         "sales_trends",
         "Sales Trends",
-        "Explore daily completed sales across the available demo records.",
+        "Explore daily completed sales across the available records.",
     )
 
 
@@ -447,7 +437,7 @@ def financial_refunds_report_page():
     return _render_financial_report(
         "financial_refunds",
         "Refunds",
-        "Analyze recorded refund amounts and rates across demo transactions.",
+        "Analyze recorded refund amounts and rates across transactions.",
     )
 
 
@@ -469,7 +459,7 @@ def _render_operations_report(report_page, page_title, page_description):
         transactions=current().transactions(),
         point_events=current().events,
         customers=current().public_members(),
-        products=current().catalog(DEMO_PRODUCTS),
+        products=current().catalog(current().products),
     )
 
 
@@ -478,7 +468,7 @@ def custom_reports_page():
     return _render_operations_report(
         "custom_reports",
         "Custom Reports",
-        "Build a read-only report from the available demo data.",
+        "Build a read-only report from the available data.",
     )
 
 
@@ -505,7 +495,7 @@ def customer_activity_report_page():
     return _render_customer_analytics_report(
         "customer_activity_analytics",
         "Customer Activity",
-        "Review purchase activity by weekday and hour in completed demo transactions.",
+        "Review purchase activity by weekday and hour in completed transactions.",
     )
 
 
@@ -523,7 +513,7 @@ def repeat_purchase_rate_report_page():
     return _render_customer_analytics_report(
         "repeat_purchase_rate",
         "Repeat Purchase Rate",
-        "Review repeated purchases among identified members in available demo history.",
+        "Review repeated purchases among identified members in available history.",
     )
 
 
@@ -532,7 +522,7 @@ def membership_growth_report_page():
     return _render_customer_analytics_report(
         "membership_growth",
         "Membership Growth",
-        "Review member totals and registration growth represented in demo data.",
+        "Review member totals and registration growth represented in data.",
     )
 
 
@@ -548,86 +538,31 @@ def membership_distribution_report_page():
 # Items
 
 
-@app.route("/module/items/item-library")
+@app.route("/module/items/item-library", methods=["GET", "POST"])
 @login_required
 def item_library():
+    if request.method == "POST":
+        return save_catalog(current(), "item-library")
     return _render_module(
         "modules/items/item_library.html",
         "items",
         "Item Library",
-        products=current().catalog(DEMO_PRODUCTS),
+        products=current().catalog(current().products),
     )
 
 
-@app.route("/module/items/categories")
+@app.route("/module/items/categories", methods=["GET", "POST"])
 @login_required
 def categories_page():
+    if request.method == "POST":
+        return save_catalog(current(), "categories")
     return _render_module(
         "modules/items/categories.html",
         "items",
         "Categories",
-        product_categories=DEMO_CATEGORIES,
-        products=current().catalog(DEMO_PRODUCTS),
-    )
-
-
-@app.route("/module/items/brands")
-@login_required
-def brands_page():
-    return _render_module(
-        "modules/items/brands.html",
-        "items",
-        "Brands",
-        brands=DEMO_BRANDS,
-        products=current().catalog(DEMO_PRODUCTS),
-    )
-
-
-@app.route("/module/items/product-variants")
-@login_required
-def product_variants_page():
-    return _render_module(
-        "modules/items/product_variants.html",
-        "items",
-        "Product Variants",
-        variants=current().catalog(DEMO_VARIANTS),
-        products=current().catalog(DEMO_PRODUCTS),
-    )
-
-
-@app.route("/module/items/units")
-@login_required
-def units_page():
-    return _render_module(
-        "modules/items/units.html",
-        "items",
-        "Units",
-        units=DEMO_UNITS,
-        products=current().catalog(DEMO_PRODUCTS),
-    )
-
-
-@app.route("/module/items/modifiers")
-@login_required
-def modifiers_page():
-    return _render_module(
-        "modules/items/modifiers.html",
-        "items",
-        "Modifiers",
-        modifiers=DEMO_MODIFIERS,
-        products=current().catalog(DEMO_PRODUCTS),
-    )
-
-
-@app.route("/module/items/custom-attributes")
-@login_required
-def custom_attributes_page():
-    return _render_module(
-        "modules/items/custom_attributes.html",
-        "items",
-        "Custom Attributes",
-        custom_attributes=DEMO_CUSTOM_ATTRIBUTES,
-        products=current().catalog(DEMO_PRODUCTS),
+        category_name_limit=CATEGORY_NAME_LIMIT,
+        product_categories=current().categories,
+        products=current().catalog(current().products),
     )
 
 
@@ -642,25 +577,11 @@ def inventory_page():
         "items",
         "Inventory",
         store=store,
-        products=current().catalog(DEMO_PRODUCTS, store),
-        variants=current().catalog(DEMO_VARIANTS, store),
-        product_categories=DEMO_CATEGORIES,
-        units=DEMO_UNITS,
-        inventory_settings=DEMO_INVENTORY_SETTINGS,
-    )
-
-
-@app.route("/module/items/price-lists")
-@login_required
-def price_lists_page():
-    return _render_module(
-        "modules/items/price_lists.html",
-        "items",
-        "Price Lists",
-        products=current().catalog(DEMO_PRODUCTS),
-        variants=current().catalog(DEMO_VARIANTS),
-        product_categories=DEMO_CATEGORIES,
-        price_lists=DEMO_PRICE_LISTS,
+        products=current().catalog(current().products, store),
+        variants=current().catalog([], store),
+        product_categories=current().categories,
+        units=[dict(id="unit", name="Unit", abbreviation="pc")],
+        inventory_settings=dict(low_stock_threshold=3),
     )
 
 
@@ -672,40 +593,9 @@ def discounts_page():
         "items",
         "Discounts",
         discounts=current().discounts,
-        products=current().catalog(DEMO_PRODUCTS),
-        product_categories=DEMO_CATEGORIES,
+        products=current().catalog(current().products),
+        product_categories=current().categories,
     )
-
-
-@app.route("/module/items/channel-listings")
-@login_required
-def channel_listings_page():
-    return _render_module(
-        "modules/items/channel_listings.html",
-        "items",
-        "Channel Listings",
-        products=current().catalog(DEMO_PRODUCTS),
-        variants=current().catalog(DEMO_VARIANTS),
-        product_categories=DEMO_CATEGORIES,
-        price_lists=DEMO_PRICE_LISTS,
-        channel_listings=DEMO_CHANNEL_LISTINGS,
-    )
-
-
-@app.route("/module/items/image-library")
-@login_required
-def image_library_page():
-    return _render_module(
-        "modules/items/image_library.html",
-        "items",
-        "Image Library",
-        products=current().catalog(DEMO_PRODUCTS),
-        product_categories=DEMO_CATEGORIES,
-        images=DEMO_IMAGE_LIBRARY,
-    )
-
-
-# Payments
 
 
 @app.route("/module/payments/transactions")
@@ -725,6 +615,19 @@ def all_transactions_page():
 def transaction_details_page():
     requested_id = request.args.get("transaction_id", "").strip()
     transactions = current().transactions()
+    if requested_id.isdigit():
+        from flask import g
+
+        requested_id = next(
+            (
+                key.replace("ORD-", "TXN-")
+                for key, r in g.store.orders.items()
+                if r["transaction_id"] == int(requested_id)
+            ),
+            "SQL-" + requested_id,
+        )
+    if not transactions and not requested_id:
+        return all_transactions_page()
     transaction = next(
         (item for item in transactions if item["id"] == requested_id),
         None if requested_id else transactions[0],
@@ -743,58 +646,15 @@ def transaction_details_page():
 
 
 @login_required
-def _render_payment_finance_page(
-    active_item, template_name, page_key, page_description
-):
-    return _render_module(
-        f"modules/payments/finance/{template_name}.html",
-        "payments",
-        active_item,
-        page_key=page_key,
-        page_title=active_item,
-        page_description=page_description,
-        transactions=current().transactions(),
-        invoices=[],
-        disputes=[],
-        loyalty_rules=current().rules,
-    )
-
-
-@app.route("/module/payments/invoices")
-def invoices_page():
-    return _render_payment_finance_page(
-        "Invoices",
-        "invoices",
-        "invoices",
-        "Review invoice setup and records represented in the prototype.",
-    )
-
-
-@app.route("/module/payments/payment-methods")
-def payment_methods_page():
-    return _render_payment_finance_page(
-        "Payment Methods",
-        "payment_methods",
-        "payment-methods",
-        "Review payment methods observed in demo transaction records.",
-    )
-
-
-@app.route("/module/payments/disputes")
-def disputes_page():
-    return _render_payment_finance_page(
-        "Disputes",
-        "disputes",
-        "disputes",
-        "Review dispute setup and any records represented in the prototype.",
-    )
-
-
-# Staff
-
-
-@login_required
 def _render_staff_page(active_item, template_name, page_key, page_description):
+    roles = [
+        dict(
+            name=k,
+            description=v,
+            assigned_count=sum(person["role"] == k for person in current().staff),
+        )
+        for k, v in ROLES.items()
+    ]
     return _render_module(
         f"modules/staff/{template_name}.html",
         "staff",
@@ -802,14 +662,25 @@ def _render_staff_page(active_item, template_name, page_key, page_description):
         page_key=page_key,
         page_title=active_item,
         page_description=page_description,
-        staff_members=DEMO_STAFF_MEMBERS,
-        staff_roles=DEMO_STAFF_ROLES,
-        permission_matrix=DEMO_STAFF_PERMISSION_MATRIX,
-        staff_schedule=DEMO_STAFF_SCHEDULE,
-        staff_availability=DEMO_STAFF_AVAILABILITY,
-        staff_time_off=DEMO_STAFF_TIME_OFF,
-        staff_timecards=DEMO_STAFF_TIMECARDS,
-        staff_activity=DEMO_STAFF_ACTIVITY,
+        staff_members=current().staff,
+        staff_roles=roles,
+        permission_matrix=roles,
+        staff_activity=[
+            dict(
+                id=r["id"],
+                occurred_at=r["date"],
+                event=r["action"],
+                area=r["actor"],
+                reference=r["ref"],
+                member_id="ADMIN-" + str(r.get("operator_id")),
+                team_member_id="ADMIN-" + str(r.get("operator_id")),
+                action=r["action"],
+                description=r["reason"],
+                store_name=current().stores["primary"],
+                type=r["action"],
+            )
+            for r in current().audit
+        ],
     )
 
 
@@ -843,63 +714,13 @@ def store_assignments_page():
     )
 
 
-@app.route("/module/staff/schedule")
-def schedule_page():
-    return _render_staff_page(
-        "Schedule",
-        "schedule",
-        "schedule",
-        "Review the illustrative weekly staff schedule for the current branch.",
-    )
-
-
-@app.route("/module/staff/availability")
-def availability_page():
-    return _render_staff_page(
-        "Availability",
-        "availability",
-        "availability",
-        "Review demo availability windows by team member and day of the week.",
-    )
-
-
-@app.route("/module/staff/time-off")
-def time_off_page():
-    return _render_staff_page(
-        "Time Off",
-        "time_off",
-        "time-off",
-        "Review example time off requests and their placeholder statuses.",
-    )
-
-
-@app.route("/module/staff/workday")
-def workday_page():
-    return _render_staff_page(
-        "Workday",
-        "workday",
-        "workday",
-        "Review the demo time clock and a team member’s current workday.",
-    )
-
-
-@app.route("/module/staff/timecards")
-def timecards_page():
-    return _render_staff_page(
-        "Timecards",
-        "timecards",
-        "timecards",
-        "Review clock-in and clock-out records from the time tracking prototype.",
-    )
-
-
 @app.route("/module/staff/activity")
 def staff_activity_page():
     return _render_staff_page(
         "Staff Activity",
         "staff_activity",
         "staff-activity",
-        "Review sample events related to staff schedules and time tracking.",
+        "Review actions recorded under administrator accounts.",
     )
 
 
@@ -910,27 +731,32 @@ def staff_activity_page():
 def _render_account_settings_page(
     active_item, template_name, page_key, page_description
 ):
+    prefs = account_settings(current(), page_key)
+    if request.method == "POST":
+        return prefs
     return _render_module(
         f"modules/settings/account_settings/{template_name}.html",
         "settings",
         active_item,
+        profile=prefs.get("profile", {}),
+        notifications=prefs.get("notifications", ["sales", "security"]),
         page_key=page_key,
         page_title=active_item,
         page_description=page_description,
     )
 
 
-@app.route("/module/settings/personal-information")
+@app.route("/module/settings/personal-information", methods=["GET", "POST"])
 def personal_information_page():
     return _render_account_settings_page(
         "Personal Information",
         "personal_information",
         "personal-information",
-        "Review the profile details shown in the current demo account.",
+        "Review the profile details shown in the current account.",
     )
 
 
-@app.route("/module/settings/my-business")
+@app.route("/module/settings/my-business", methods=["GET", "POST"])
 def my_business_page():
     return _render_account_settings_page(
         "My Business",
@@ -940,13 +766,13 @@ def my_business_page():
     )
 
 
-@app.route("/module/settings/notifications")
+@app.route("/module/settings/notifications", methods=["GET", "POST"])
 def notifications_settings_page():
     return _render_account_settings_page(
         "Notifications",
         "notifications",
         "notifications",
-        "Preview notification preference controls for the demo account.",
+        "Manage notification preferences for the account.",
     )
 
 
@@ -956,7 +782,7 @@ def security_settings_page():
         "Security",
         "security",
         "security",
-        "Review security controls available in the current demo login.",
+        "Review security controls available in the current login.",
     )
 
 
@@ -974,7 +800,7 @@ def _render_store_management_page(
         page_key=page_key,
         page_title=active_item,
         page_description=page_description,
-        store_locations=DEMO_STORE_LOCATIONS,
+        store_locations=current().locations,
     )
 
 
@@ -1004,73 +830,11 @@ def sales_channels_settings_page():
         "Sales Channels",
         "sales_channels",
         "sales-channels",
-        "Review demo sales channels and the configuration details still to be defined.",
+        "Review sales channels and the configuration details still to be defined.",
     )
 
 
 # Device management settings
-
-
-@login_required
-def _render_device_management_page(
-    active_item, template_name, page_key, page_description
-):
-    return _render_module(
-        f"modules/settings/device_management/{template_name}.html",
-        "settings",
-        active_item,
-        page_key=page_key,
-        page_title=active_item,
-        page_description=page_description,
-        devices=DEMO_DEVICES,
-        device_codes=DEMO_DEVICE_CODES,
-        printer_profiles=DEMO_PRINTER_PROFILES,
-        kiosks=DEMO_KIOSKS,
-        device_locations=DEMO_STORE_LOCATIONS,
-    )
-
-
-@app.route("/module/settings/devices")
-def devices_settings_page():
-    return _render_device_management_page(
-        "Devices",
-        "devices",
-        "devices",
-        "Review hardware registered for the business and its store locations.",
-    )
-
-
-@app.route("/module/settings/device-codes")
-def device_codes_settings_page():
-    return _render_device_management_page(
-        "Device Codes",
-        "device_codes",
-        "device-codes",
-        "Review the prototype device pairing workflow and code policy placeholders.",
-    )
-
-
-@app.route("/module/settings/printer-profiles")
-def printer_profiles_settings_page():
-    return _render_device_management_page(
-        "Printer Profiles",
-        "printer_profiles",
-        "printer-profiles",
-        "Review receipt printer profiles and hardware-dependent settings.",
-    )
-
-
-@app.route("/module/settings/kiosk")
-def kiosk_settings_page():
-    return _render_device_management_page(
-        "Kiosk",
-        "kiosk",
-        "kiosk",
-        "Review the kiosk setup preview and customer-facing loyalty identification rules.",
-    )
-
-
-# Integration settings
 
 
 @login_required
@@ -1084,10 +848,10 @@ def _render_integration_settings_page(
         page_key=page_key,
         page_title=active_item,
         page_description=page_description,
-        pos_integrations=DEMO_POS_INTEGRATIONS,
-        ecommerce_integrations=DEMO_ECOMMERCE_INTEGRATIONS,
-        api_connections=DEMO_API_CONNECTIONS,
-        integration_locations=DEMO_STORE_LOCATIONS,
+        pos_integrations=[],
+        ecommerce_integrations=[],
+        api_connections=[],
+        integration_locations=current().locations,
     )
 
 
@@ -1131,14 +895,35 @@ def settings():
 
 @app.route("/logout")
 def logout():
-    discard_workspace()
     session.clear()
     return redirect(url_for("login"))
 
 
 install_auth(app)
-from db_management import install_management
 install_management(app)
+install_staff(app)
+
+
+# Database errors never reach the user as an unexplained 500 page. Any 4xx/5xx
+# response rolls back the request transaction, so nothing is saved partially.
+
+
+@app.errorhandler(sa_exc.IntegrityError)
+def database_conflict(error):
+    app.logger.warning("Database constraint rejected a change: %s", error.orig.args[0])
+    return "The change conflicts with related records. Nothing was saved.", 409
+
+
+@app.errorhandler(sa_exc.DBAPIError)
+def database_unavailable(error):
+    app.logger.error("Database error: %s", type(error).__name__)
+    return "Database unavailable. Check that MariaDB is running.", 503
+
+
+# Both interfaces use the same repository and loyalty rules.
+
+course_app.config.update(SESSION_COOKIE_NAME="course_session", SESSION_COOKIE_PATH="/course")
+app.wsgi_app = DispatcherMiddleware(app.wsgi_app, {"/course": course_app})
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="127.0.0.1", debug=False)
