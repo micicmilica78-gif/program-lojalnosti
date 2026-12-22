@@ -5,19 +5,7 @@ import secrets
 from datetime import datetime
 from decimal import Decimal
 from functools import wraps
-from database import Repository
-from loyalty import wallet
-from course_service import (
-    inventory_channel,
-    program,
-    purchase,
-    refund,
-    redeem,
-    register,
-)
-from staff_accounts import STAFF_ROLES, create_staff
 
-import pymysql
 from flask import (
     Flask,
     abort,
@@ -28,7 +16,10 @@ from flask import (
     session,
     url_for,
 )
+from sqlalchemy import exc as sa_exc
+from sqlalchemy import func, select
 from werkzeug.security import check_password_hash, generate_password_hash
+
 from course_data import (
     TABLES,
     connection,
@@ -36,9 +27,39 @@ from course_data import (
     insert,
     lock_program,
     number,
-    one,
-    rows,
 )
+from course_service import (
+    inventory_channel,
+    program,
+    purchase,
+    redeem,
+    refund,
+    register,
+)
+from database import Repository
+from loyalty import wallet
+from models import (
+    MODELS,
+    Administrator,
+    Brand,
+    Campaign,
+    Member,
+    MembershipCard,
+    MembershipTier,
+    Product,
+    ProductCategory,
+    ProductInventory,
+    Refund,
+    SalesChannel,
+    Staff,
+    StaffShift,
+    StaffTask,
+    Transaction,
+    TransactionItem,
+    UserAccount,
+)
+from orm import attributes, one, rows
+from staff_accounts import STAFF_ROLES, assignments, create_staff, finish_task
 
 
 def password_hash():
@@ -49,14 +70,19 @@ def password_hash():
 
 
 def ensure_login_available(c, username, email):
-    if one(
-        c,
-        """SELECT admin_id FROM administrators WHERE username IN (%s,%s) OR admin_email IN (%s,%s)
-        UNION ALL SELECT staff_id FROM staff WHERE username IN (%s,%s) OR email IN (%s,%s)
-        UNION ALL SELECT member_id FROM members LEFT JOIN user_accounts USING(member_id) WHERE username IN (%s,%s) OR member_email IN (%s,%s)
-        LIMIT 1""",
-        (username, email, username, email) * 3,
-    ):
+    values = (username, email)
+    admins = select(Administrator.admin_id).where(
+        Administrator.username.in_(values) | Administrator.admin_email.in_(values)
+    )
+    staff = select(Staff.staff_id).where(
+        Staff.username.in_(values) | Staff.email.in_(values)
+    )
+    members = (
+        select(Member.member_id)
+        .outerjoin(UserAccount, UserAccount.member_id == Member.member_id)
+        .where(UserAccount.username.in_(values) | Member.member_email.in_(values))
+    )
+    if c.scalar(admins.union_all(staff, members).limit(1)) is not None:
         raise ValueError("This username or email is already in use.")
 
 
@@ -94,20 +120,28 @@ def create_course_app():
                     if role == "admin":
                         valid = one(
                             c,
-                            "SELECT password_hash FROM administrators WHERE admin_id=%s AND password_hash IS NOT NULL",
-                            (ident,),
+                            select(Administrator.password_hash).where(
+                                Administrator.admin_id == ident,
+                                Administrator.password_hash.is_not(None),
+                            ),
                         )
                     elif role == "staff":
                         valid = one(
                             c,
-                            "SELECT password_hash FROM staff WHERE staff_id=%s AND status='Active'",
-                            (ident,),
+                            select(Staff.password_hash).where(
+                                Staff.staff_id == ident, Staff.status == "Active"
+                            ),
                         )
                     else:
                         valid = one(
                             c,
-                            "SELECT password_hash FROM members JOIN user_accounts USING(member_id) WHERE member_id=%s AND member_status='Active' AND password_hash IS NOT NULL",
-                            (ident,),
+                            select(UserAccount.password_hash)
+                            .join(UserAccount.member)
+                            .where(
+                                Member.member_id == ident,
+                                Member.member_status == "Active",
+                                UserAccount.password_hash.is_not(None),
+                            ),
                         )
                     if valid and not secrets.compare_digest(
                         session.get("revision", ""), revision(valid["password_hash"])
@@ -127,7 +161,7 @@ def create_course_app():
 
         return sha256((value or "").encode()).hexdigest()
 
-    @app.errorhandler(pymysql.MySQLError)
+    @app.errorhandler(sa_exc.DBAPIError)
     def database_error(error):
         app.logger.error("Course database error: %s", type(error).__name__)
         return (
@@ -139,9 +173,11 @@ def create_course_app():
             503,
         )
 
-    @app.errorhandler(pymysql.IntegrityError)
+    @app.errorhandler(sa_exc.IntegrityError)
     def database_conflict(error):
-        app.logger.warning("Course change rejected by a constraint: %s", error.args[0])
+        app.logger.warning(
+            "Course change rejected by a constraint: %s", error.orig.args[0]
+        )
         return (
             render_template(
                 "course/page.html",
@@ -164,24 +200,49 @@ def create_course_app():
                             "admin",
                             one(
                                 c,
-                                "SELECT admin_id AS id,username,password_hash FROM administrators WHERE username=%s OR admin_email=%s LIMIT 1",
-                                (username, username),
+                                select(
+                                    Administrator.admin_id.label("id"),
+                                    Administrator.username,
+                                    Administrator.password_hash,
+                                )
+                                .where(
+                                    (Administrator.username == username)
+                                    | (Administrator.admin_email == username)
+                                )
+                                .limit(1),
                             ),
                         ),
                         (
                             "staff",
                             one(
                                 c,
-                                "SELECT staff_id AS id,username,password_hash FROM staff WHERE username=%s AND status='Active' LIMIT 1",
-                                (username,),
+                                select(
+                                    Staff.staff_id.label("id"),
+                                    Staff.username,
+                                    Staff.password_hash,
+                                )
+                                .where(
+                                    Staff.username == username, Staff.status == "Active"
+                                )
+                                .limit(1),
                             ),
                         ),
                         (
                             "member",
                             one(
                                 c,
-                                "SELECT member_id AS id,username,password_hash FROM members JOIN user_accounts USING(member_id) WHERE (username=%s OR member_email=%s) AND member_status='Active' LIMIT 1",
-                                (username, username),
+                                select(
+                                    Member.member_id.label("id"),
+                                    UserAccount.username,
+                                    UserAccount.password_hash,
+                                )
+                                .join(UserAccount.member)
+                                .where(
+                                    (UserAccount.username == username)
+                                    | (Member.member_email == username),
+                                    Member.member_status == "Active",
+                                )
+                                .limit(1),
                             ),
                         ),
                     )
@@ -217,10 +278,18 @@ def create_course_app():
             if role == "member":
                 profile = one(
                     c,
-                    """SELECT m.member_first_name,m.member_last_name,m.member_email,
-                    t.tier_name,k.card_number FROM members m JOIN membership_tiers t USING(membership_tier_id)
-                    LEFT JOIN membership_cards k USING(member_id) WHERE m.member_id=%s""",
-                    (ident,),
+                    select(
+                        Member.member_first_name,
+                        Member.member_last_name,
+                        Member.member_email,
+                        MembershipTier.tier_name,
+                        MembershipCard.card_number,
+                    )
+                    .join(Member.membership_tier)
+                    .outerjoin(
+                        MembershipCard, MembershipCard.member_id == Member.member_id
+                    )
+                    .where(Member.member_id == ident),
                 )
                 with program(c) as (store, d):
                     account = store.by_id[ident]
@@ -239,8 +308,14 @@ def create_course_app():
                     ]
                 orders = rows(
                     c,
-                    "SELECT transaction_id,transaction_date,amount,transaction_status FROM transactions WHERE member_id=%s ORDER BY transaction_id DESC",
-                    (ident,),
+                    select(
+                        Transaction.transaction_id,
+                        Transaction.transaction_date,
+                        Transaction.amount,
+                        Transaction.transaction_status,
+                    )
+                    .where(Transaction.member_id == ident)
+                    .order_by(Transaction.transaction_id.desc()),
                 )
                 return render_template(
                     "course/page.html",
@@ -250,16 +325,7 @@ def create_course_app():
                     offers=offers,
                 )
             if role == "staff":
-                tasks = rows(
-                    c,
-                    "SELECT task_id,title,description,status FROM staff_tasks WHERE staff_id=%s ORDER BY task_id DESC",
-                    (ident,),
-                )
-                shifts = rows(
-                    c,
-                    "SELECT starts_at,ends_at FROM staff_shifts WHERE staff_id=%s ORDER BY starts_at DESC",
-                    (ident,),
-                )
+                tasks, shifts = assignments(c, ident)
                 return render_template(
                     "course/page.html",
                     title="Employee account",
@@ -267,7 +333,10 @@ def create_course_app():
                     shifts=shifts,
                 )
             counts = [
-                {"table": t, "count": one(c, f"SELECT COUNT(*) AS n FROM `{t}`")["n"]}
+                {
+                    "table": t,
+                    "count": c.scalar(select(func.count()).select_from(MODELS[t])),
+                }
                 for t in (
                     "members",
                     "products",
@@ -285,11 +354,7 @@ def create_course_app():
     @roles("staff")
     def complete_task(task_id):
         with connection() as c:
-            c.execute(
-                "UPDATE staff_tasks SET status='Completed' WHERE task_id=%s AND staff_id=%s AND status='Open'",
-                (task_id, session["identity"]),
-            )
-            if not c.rowcount:
+            if not finish_task(c, task_id, session["identity"]):
                 abort(404)
         return redirect(url_for("home"))
 
@@ -312,25 +377,17 @@ def create_course_app():
             abort(404)
         page = max(1, request.args.get("page", 1, type=int))
         with connection() as c:
-            columns = rows(
-                c,
-                """SELECT COLUMN_NAME FROM information_schema.COLUMNS
-                WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s ORDER BY ORDINAL_POSITION""",
-                (table,),
-            )
             hidden = ("password", "secret", "token", "recovery", "hash")
-            names = [
-                r["COLUMN_NAME"]
-                for r in columns
-                if not any(h in r["COLUMN_NAME"].lower() for h in hidden)
+            columns = [
+                attr
+                for attr in attributes(MODELS[table])
+                if not any(h in attr.key.lower() for h in hidden)
             ]
-            if not names:
+            if not columns:
                 abort(404)
-            projection = ",".join("`" + n + "`" for n in names)
             records = rows(
                 c,
-                f"SELECT {projection} FROM `{table}` ORDER BY `{names[0]}` LIMIT 50 OFFSET %s",
-                ((page - 1) * 50,),
+                select(*columns).order_by(columns[0]).limit(50).offset((page - 1) * 50),
             )
         return render_template(
             "course/page.html", title=table, records=records, page=page, table=table
@@ -357,11 +414,7 @@ def create_course_app():
                     lock_program(c)
                     if kind == "members":
                         tier = number("tier")
-                        if not one(
-                            c,
-                            "SELECT membership_tier_id FROM membership_tiers WHERE membership_tier_id=%s",
-                            (tier,),
-                        ):
+                        if c.get(MembershipTier, tier) is None:
                             raise ValueError("Unknown membership tier.")
                         username = field("username")
                         email = field("email", 254)
@@ -369,21 +422,15 @@ def create_course_app():
                         register(c, username, email, password_hash())
                     elif kind == "products":
                         category = number("category")
-                        if not one(
-                            c,
-                            "SELECT category_id FROM product_categories WHERE category_id=%s",
-                            (category,),
-                        ):
+                        if c.get(ProductCategory, category) is None:
                             raise ValueError("Unknown category.")
                         price = money("price")
                         brand = request.form.get("brand", type=int)
-                        if brand and not one(
-                            c, "SELECT brand_id FROM brands WHERE brand_id=%s", (brand,)
-                        ):
+                        if brand and c.get(Brand, brand) is None:
                             raise ValueError("Unknown brand.")
                         pid = insert(
                             c,
-                            "products",
+                            Product,
                             dict(
                                 category_id=category,
                                 brand_id=brand or None,
@@ -398,7 +445,7 @@ def create_course_app():
                         channel = inventory_channel(c, number("channel"))
                         insert(
                             c,
-                            "product_inventory",
+                            ProductInventory,
                             dict(
                                 product_id=pid,
                                 sales_channel_id=channel,
@@ -423,13 +470,11 @@ def create_course_app():
                         )
                     elif kind == "tasks":
                         staff = number("staff")
-                        if not one(
-                            c, "SELECT staff_id FROM staff WHERE staff_id=%s", (staff,)
-                        ):
+                        if c.get(Staff, staff) is None:
                             raise ValueError("Unknown employee.")
                         insert(
                             c,
-                            "staff_tasks",
+                            StaffTask,
                             dict(
                                 staff_id=staff,
                                 title=field("title"),
@@ -439,9 +484,7 @@ def create_course_app():
                         )
                     elif kind == "shifts":
                         staff = number("staff")
-                        if not one(
-                            c, "SELECT staff_id FROM staff WHERE staff_id=%s", (staff,)
-                        ):
+                        if c.get(Staff, staff) is None:
                             raise ValueError("Unknown employee.")
                         try:
                             start = datetime.fromisoformat(field("starts_at"))
@@ -452,13 +495,16 @@ def create_course_app():
                             raise ValueError("Shift end must follow its start.")
                         if one(
                             c,
-                            "SELECT shift_id FROM staff_shifts WHERE staff_id=%s AND starts_at<%s AND ends_at>%s",
-                            (staff, end, start),
+                            select(StaffShift.shift_id).where(
+                                StaffShift.staff_id == staff,
+                                StaffShift.starts_at < end,
+                                StaffShift.ends_at > start,
+                            ),
                         ):
                             raise ValueError("This shift overlaps an existing shift.")
                         insert(
                             c,
-                            "staff_shifts",
+                            StaffShift,
                             dict(staff_id=staff, starts_at=start, ends_at=end),
                         )
                     elif kind == "stock":
@@ -490,7 +536,7 @@ def create_course_app():
                         refund(c)
                 flash("Saved successfully.")
                 return redirect(url_for("manage", kind=kind))
-            except (ValueError, pymysql.IntegrityError) as exc:
+            except (ValueError, sa_exc.IntegrityError) as exc:
                 error = (
                     str(exc)
                     if isinstance(exc, ValueError)
@@ -500,39 +546,66 @@ def create_course_app():
             choices = dict(
                 members=rows(
                     c,
-                    "SELECT member_id,member_first_name,member_last_name FROM members WHERE member_status='Active' ORDER BY member_id",
+                    select(
+                        Member.member_id,
+                        Member.member_first_name,
+                        Member.member_last_name,
+                    )
+                    .where(Member.member_status == "Active")
+                    .order_by(Member.member_id),
                 ),
                 products=rows(
                     c,
-                    "SELECT product_id,product_name,sku FROM products WHERE status='Active' ORDER BY product_id",
+                    select(Product.product_id, Product.product_name, Product.sku)
+                    .where(Product.status == "Active")
+                    .order_by(Product.product_id),
                 ),
                 channels=rows(
                     c,
-                    "SELECT sales_channel_id,channel_name FROM sales_channels WHERE channel_type='Store' OR %s ORDER BY sales_channel_id",
-                    (kind == "purchase",),
+                    select(SalesChannel.sales_channel_id, SalesChannel.channel_name)
+                    .where(
+                        (SalesChannel.channel_type == "Store") | (kind == "purchase")
+                    )
+                    .order_by(SalesChannel.sales_channel_id),
                 ),
                 tiers=rows(
                     c,
-                    "SELECT membership_tier_id,tier_name FROM membership_tiers ORDER BY minimum_spend LIMIT 1",
+                    select(MembershipTier.membership_tier_id, MembershipTier.tier_name)
+                    .order_by(MembershipTier.minimum_spend)
+                    .limit(1),
                 ),
                 categories=rows(
                     c,
-                    "SELECT category_id,category_name FROM product_categories ORDER BY category_id",
+                    select(
+                        ProductCategory.category_id, ProductCategory.category_name
+                    ).order_by(ProductCategory.category_id),
                 ),
                 brands=rows(
-                    c, "SELECT brand_id,brand_name FROM brands ORDER BY brand_id"
+                    c, select(Brand.brand_id, Brand.brand_name).order_by(Brand.brand_id)
                 ),
                 staff=rows(
                     c,
-                    "SELECT staff_id,first_name,last_name FROM staff ORDER BY staff_id",
+                    select(Staff.staff_id, Staff.first_name, Staff.last_name).order_by(
+                        Staff.staff_id
+                    ),
                 ),
                 campaigns=campaign_choices(c),
                 refundable=rows(
                     c,
-                    """SELECT i.transaction_item_id,i.unit_ref,t.order_ref FROM transaction_items i
-                    JOIN transactions t ON t.transaction_id=i.transaction_id
-                    LEFT JOIN refunds f ON f.unit_ref=i.unit_ref WHERE t.order_ref IS NOT NULL AND i.unit_state='Delivered'
-                    AND f.refund_id IS NULL ORDER BY i.transaction_item_id DESC LIMIT 200""",
+                    select(
+                        TransactionItem.transaction_item_id,
+                        TransactionItem.unit_ref,
+                        Transaction.order_ref,
+                    )
+                    .join(TransactionItem.transaction)
+                    .outerjoin(Refund, Refund.unit_ref == TransactionItem.unit_ref)
+                    .where(
+                        Transaction.order_ref.is_not(None),
+                        TransactionItem.unit_state == "Delivered",
+                        Refund.refund_id.is_(None),
+                    )
+                    .order_by(TransactionItem.transaction_item_id.desc())
+                    .limit(200),
                 ),
             )
         return render_template(
@@ -567,13 +640,13 @@ def create_course_app():
         return quantity
 
     def campaign_choices(c):
-        from records import rows
-
         return [
             dict(offer_id=x["id"], name=x["name"])
             for x in rows(
                 c,
-                "SELECT campaign_code AS id,name,status FROM campaigns WHERE archive_position IS NULL",
+                select(
+                    Campaign.campaign_code.label("id"), Campaign.name, Campaign.status
+                ).where(Campaign.archive_position.is_(None)),
             )
             if x["status"] == "Approved"
         ]

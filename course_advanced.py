@@ -1,14 +1,32 @@
 """Supplementary approvals and reports backed by the shared V2.5 program."""
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 from uuid import uuid4
 
-import pymysql
 from flask import abort, flash, redirect, render_template, request, session, url_for
-from course_data import connection, field, insert, number, one, rows
+from sqlalchemy import exc as sa_exc
+from sqlalchemy import exists, func, select, update
+
+from course_data import connection, field, insert, number
 from course_service import complete, program, selected
 from loyalty import check
+from models import (
+    EventDetails,
+    ItemAmounts,
+    Member,
+    MembershipTier,
+    PointsLedger,
+    Product,
+    ProductVariant,
+    Refund,
+    Review,
+    SalesChannel,
+    Transaction,
+    TransactionItem,
+    WorkflowEvent,
+)
+from orm import one, projection, rows
 from program_actions import (
     _apply_rule,
     _approve_promotion,
@@ -86,8 +104,12 @@ def campaign(d, tier):
 def review(c, store, d, section):
     event = one(
         c,
-        "SELECT * FROM event_details WHERE event_id=%s AND event_type=%s FOR UPDATE",
-        (number("id"), EVENTS[section]),
+        projection(EventDetails)
+        .where(
+            EventDetails.event_id == number("id"),
+            EventDetails.event_type == EVENTS[section],
+        )
+        .with_for_update(),
     )
     check(
         event and event["status"] == "Pending" and event["admin_id"] != d.operator_id,
@@ -122,9 +144,14 @@ def review(c, store, d, section):
             dict(id=ref, amount=event["requested_points"], reason=event["reason"]),
         )
     c.execute(
-        """UPDATE workflow_events SET status=%s,reviewed_by=%s,reviewed_at=%s,decision_reason=%s
-                 WHERE event_id=%s""",
-        (decision, d.operator_id, d.now()[:19], reason, event["event_id"]),
+        update(WorkflowEvent)
+        .where(WorkflowEvent.event_id == event["event_id"])
+        .values(
+            status=decision,
+            reviewed_by=d.operator_id,
+            reviewed_at=d.now()[:19],
+            decision_reason=reason,
+        )
     )
     d.log("Request " + decision, ref, reason)
 
@@ -152,16 +179,34 @@ def submit(c, store, d, section):
             return campaign(d, store.tier_index[tid])
         rate, reason = decimal_field("rate", 1, 4), field("reason", 1000)
         # Apply the model's rounding once per eligible basket.
+        cutoff = date.fromisoformat(d.stamp) - timedelta(days=90)
+        baskets = (
+            select(
+                ItemAmounts.transaction_id,
+                func.count().label("n"),
+                func.sum(ItemAmounts.eligible).label("amount"),
+            )
+            .select_from(ItemAmounts)
+            .join(Transaction, Transaction.transaction_id == ItemAmounts.transaction_id)
+            .join(Transaction.member)
+            .where(
+                Member.membership_tier_id == tid,
+                ItemAmounts.unit_state == "Delivered",
+                ItemAmounts.eligible > 0,
+                ItemAmounts.delivered_at >= cutoff,
+            )
+            .group_by(ItemAmounts.transaction_id)
+            .subquery()
+        )
         sample = one(
             c,
-            """SELECT COALESCE(SUM(n),0) AS n,COALESCE(SUM(amount),0) AS volume,
-                COALESCE(SUM(FLOOR(amount*%s)),0) AS points FROM (
-                SELECT i.transaction_id, COUNT(*) AS n, SUM(i.eligible) AS amount
-                FROM item_amounts i JOIN transactions t USING(transaction_id) JOIN members m USING(member_id)
-                WHERE m.membership_tier_id=%s AND i.unit_state='Delivered' AND i.eligible>0
-                AND i.delivered_at >= DATE_SUB(%s,INTERVAL 90 DAY)
-                GROUP BY i.transaction_id) AS baskets""",
-            (rate, tid, d.stamp),
+            select(
+                func.coalesce(func.sum(baskets.c.n), 0).label("n"),
+                func.coalesce(func.sum(baskets.c.amount), 0).label("volume"),
+                func.coalesce(func.sum(func.floor(baskets.c.amount * rate)), 0).label(
+                    "points"
+                ),
+            ),
         )
         _simulate_rule(
             d,
@@ -181,7 +226,7 @@ def submit(c, store, d, section):
         save_versions(store.ref, d, lambda *keys: "rule_changes" in keys)
         insert(
             c,
-            "workflow_events",
+            WorkflowEvent,
             dict(
                 base,
                 event_type="rule_change",
@@ -204,7 +249,7 @@ def submit(c, store, d, section):
             check(0 < abs(points) <= 1000000, "Enter a valid whole point amount.")
             insert(
                 c,
-                "workflow_events",
+                WorkflowEvent,
                 dict(
                     base,
                     event_type="point_adjustment",
@@ -253,17 +298,28 @@ def overview(c, d, section):
     if section == "reports":
         return rows(
             c,
-            "SELECT event_type,COUNT(*) AS total FROM workflow_events GROUP BY event_type ORDER BY total DESC",
+            select(WorkflowEvent.event_type, func.count().label("total"))
+            .group_by(WorkflowEvent.event_type)
+            .order_by(func.count().desc()),
         ), {
             "Sales by channel": rows(
                 c,
-                """SELECT s.channel_name,COUNT(*) AS purchases,COALESCE(SUM(t.amount),0) AS amount
-                  FROM transactions t JOIN sales_channels s USING(sales_channel_id)
-                  WHERE t.transaction_status='Completed' GROUP BY s.sales_channel_id,s.channel_name""",
+                select(
+                    SalesChannel.channel_name,
+                    func.count().label("purchases"),
+                    func.coalesce(func.sum(Transaction.amount), 0).label("amount"),
+                )
+                .join(Transaction.sales_channel)
+                .where(Transaction.transaction_status == "Completed")
+                .group_by(SalesChannel.sales_channel_id, SalesChannel.channel_name),
             ),
             "Points movements": rows(
                 c,
-                "SELECT change_type,COUNT(*) AS entries,SUM(points_amount) AS points FROM points_ledger GROUP BY change_type",
+                select(
+                    PointsLedger.change_type,
+                    func.count().label("entries"),
+                    func.sum(PointsLedger.points_amount).label("points"),
+                ).group_by(PointsLedger.change_type),
             ),
             "Campaign spending": [
                 dict(name=x["name"], budget_limit=x["budget"], spent=x["spent"])
@@ -271,7 +327,10 @@ def overview(c, d, section):
             ],
             "Refunds": rows(
                 c,
-                "SELECT COUNT(*) AS refunds,COALESCE(SUM(refund_amount),0) AS amount FROM refunds",
+                select(
+                    func.count().label("refunds"),
+                    func.coalesce(func.sum(Refund.refund_amount), 0).label("amount"),
+                ),
             ),
         }
     kinds = (
@@ -279,13 +338,31 @@ def overview(c, d, section):
         if section == "payments"
         else (EVENTS[section],)
     )
+    e = EventDetails
     records = rows(
         c,
-        """SELECT event_id,admin_id,related_member AS member_id,related_transaction AS transaction_id,
-        transaction_item_id,membership_tier_id,status,requested_points,proposed_rate,proposed_threshold,
-        proposed_birthday,sample_count,estimated_points,estimated_cost,reason,reviewed_by,decision_reason,source_ref
-        FROM event_details WHERE event_type IN %s ORDER BY event_id DESC""",
-        (kinds,),
+        select(
+            e.event_id,
+            e.admin_id,
+            e.related_member.label("member_id"),
+            e.related_transaction.label("transaction_id"),
+            e.transaction_item_id,
+            e.membership_tier_id,
+            e.status,
+            e.requested_points,
+            e.proposed_rate,
+            e.proposed_threshold,
+            e.proposed_birthday,
+            e.sample_count,
+            e.estimated_points,
+            e.estimated_cost,
+            e.reason,
+            e.reviewed_by,
+            e.decision_reason,
+            e.source_ref,
+        )
+        .where(e.event_type.in_(kinds))
+        .order_by(e.event_id.desc()),
     )
     details = {
         x["id"]: x for x in (d.reviews if section == "reviews" else d.rule_changes)
@@ -314,7 +391,7 @@ def install(app, roles):
                     submit(c, store, d, section)
                 flash("Saved successfully.")
                 return redirect(url_for("advanced", section=section))
-            except (ValueError, pymysql.IntegrityError) as exc:
+            except (ValueError, sa_exc.IntegrityError) as exc:
                 error = (
                     str(exc)
                     if isinstance(exc, ValueError)
@@ -323,11 +400,15 @@ def install(app, roles):
         with connection() as c, program(c, save=False) as (_, d):
             tiers = rows(
                 c,
-                "SELECT membership_tier_id,tier_name FROM membership_tiers ORDER BY membership_tier_id",
+                select(
+                    MembershipTier.membership_tier_id, MembershipTier.tier_name
+                ).order_by(MembershipTier.membership_tier_id),
             )
             members = rows(
                 c,
-                "SELECT member_id,member_first_name,member_last_name FROM members ORDER BY member_id",
+                select(
+                    Member.member_id, Member.member_first_name, Member.member_last_name
+                ).order_by(Member.member_id),
             )
             records, report = overview(c, d, section)
         return render_template(
@@ -351,9 +432,12 @@ def install(app, roles):
                     iid = number("item")
                     row = one(
                         c,
-                        """SELECT i.unit_ref,t.order_ref FROM transaction_items i
-                             JOIN transactions t USING(transaction_id) WHERE i.transaction_item_id=%s AND t.member_id=%s""",
-                        (iid, mid),
+                        select(TransactionItem.unit_ref, Transaction.order_ref)
+                        .join(TransactionItem.transaction)
+                        .where(
+                            TransactionItem.transaction_item_id == iid,
+                            Transaction.member_id == mid,
+                        ),
                     )
                     check(row, "Choose an item from your purchases.")
                     order = selected(d.orders, "id", row["order_ref"])
@@ -375,7 +459,7 @@ def install(app, roles):
                     save_reviews(c, [d.reviews[0]])
                     insert(
                         c,
-                        "workflow_events",
+                        WorkflowEvent,
                         dict(
                             event_type="product_review",
                             review_code=d.reviews[0]["id"],
@@ -385,7 +469,7 @@ def install(app, roles):
                     )
                 flash("Review submitted.")
                 return redirect(url_for("member_activity"))
-            except (ValueError, pymysql.IntegrityError) as exc:
+            except (ValueError, sa_exc.IntegrityError) as exc:
                 error = (
                     str(exc)
                     if isinstance(exc, ValueError)
@@ -400,13 +484,18 @@ def install(app, roles):
             ]
             items = rows(
                 c,
-                """SELECT i.transaction_item_id,p.product_name FROM transaction_items i
-                  JOIN transactions t USING(transaction_id) JOIN product_variants v USING(variant_id)
-                  JOIN products p USING(product_id)
-                  WHERE t.member_id=%s AND i.unit_state='Delivered' AND i.unit_ref IS NOT NULL
-                  AND i.reward_revision IS NULL AND NOT EXISTS (SELECT 1 FROM reviews r WHERE r.unit_ref=i.unit_ref)
-                  ORDER BY i.transaction_item_id DESC""",
-                (mid,),
+                select(TransactionItem.transaction_item_id, Product.product_name)
+                .join(TransactionItem.transaction)
+                .join(TransactionItem.variant)
+                .join(ProductVariant.product)
+                .where(
+                    Transaction.member_id == mid,
+                    TransactionItem.unit_state == "Delivered",
+                    TransactionItem.unit_ref.is_not(None),
+                    TransactionItem.reward_revision.is_(None),
+                    ~exists().where(Review.unit_ref == TransactionItem.unit_ref),
+                )
+                .order_by(TransactionItem.transaction_item_id.desc()),
             )
             reviews = [
                 dict(

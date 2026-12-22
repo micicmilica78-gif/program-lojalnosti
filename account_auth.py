@@ -4,11 +4,14 @@ import hmac
 import secrets
 from datetime import datetime
 
-import pymysql
 from flask import abort, redirect, render_template, request, session, url_for
+from sqlalchemy import exc as sa_exc
+from sqlalchemy import func, select
 from werkzeug.security import check_password_hash
 
 from database import transaction
+from models import Administrator, PointsLedger
+from orm import one
 from staff_accounts import authenticate_staff, valid_staff
 
 
@@ -27,12 +30,19 @@ def authenticate():
     if not username or len(username) > 254 or len(password) > 1024:
         return None
     with transaction() as db:
-        db.cursor.execute(
-            "SELECT admin_id, username, password_hash FROM administrators "
-            "WHERE (username=%s OR admin_email=%s) AND username IS NOT NULL AND password_hash IS NOT NULL",
-            (username, username),
+        admin = one(
+            db.session,
+            select(
+                Administrator.admin_id,
+                Administrator.username,
+                Administrator.password_hash,
+            ).where(
+                (Administrator.username == username)
+                | (Administrator.admin_email == username),
+                Administrator.username.is_not(None),
+                Administrator.password_hash.is_not(None),
+            ),
         )
-        admin = db.cursor.fetchone()
         if admin and check_password_hash(admin["password_hash"], password):
             return dict(role="admin", id=admin["admin_id"], username=admin["username"])
         accounts = db.list("User_Accounts", {"username": username})
@@ -65,10 +75,13 @@ def login_view():
     if request.method == "POST":
         try:
             identity = authenticate()
-        except pymysql.MySQLError:
-            return render_template(
-                "auth/login.html", error="Database unavailable.", csrf=csrf_token()
-            ), 503
+        except sa_exc.DBAPIError:
+            return (
+                render_template(
+                    "auth/login.html", error="Database unavailable.", csrf=csrf_token()
+                ),
+                503,
+            )
         if identity:
             session.clear()
             session.update(
@@ -80,7 +93,11 @@ def login_view():
                 session["staff_revision"] = identity["revision"]
             csrf_token()
             session.permanent = bool(request.form.get("remember"))
-            destination = {"admin": "welcome_page", "member": "account_home", "staff": "employee_home"}
+            destination = {
+                "admin": "welcome_page",
+                "member": "account_home",
+                "staff": "employee_home",
+            }
             return redirect(url_for(destination[identity["role"]]))
         error = "Invalid username or password."
     return render_template(
@@ -112,17 +129,22 @@ def install_auth(app):
         try:
             with transaction() as db:
                 if role == "admin":
-                    db.cursor.execute(
-                        "SELECT admin_id FROM administrators WHERE admin_id=%s AND username IS NOT NULL AND password_hash IS NOT NULL",
-                        (ident,),
+                    valid = (
+                        db.session.scalar(
+                            select(Administrator.admin_id).where(
+                                Administrator.admin_id == ident,
+                                Administrator.username.is_not(None),
+                                Administrator.password_hash.is_not(None),
+                            )
+                        )
+                        is not None
                     )
-                    valid = db.cursor.fetchone() is not None
                 elif role == "staff":
                     valid = valid_staff(db, ident)
                 else:
                     member = db.get("Members", ident)
                     valid = bool(member and member["member_status"] == "Active")
-        except pymysql.MySQLError:
+        except sa_exc.DBAPIError:
             return "Database unavailable.", 503
         if not valid:
             session.clear()
@@ -136,9 +158,10 @@ def install_auth(app):
     def account_home():
         role = session["role"]
         if role == "member":
-            from workspace import current
             from flask import g
+
             from loyalty import wallet
+            from workspace import current
 
             d = current()
             m = g.store.by_id[session["identity_id"]]
@@ -170,10 +193,13 @@ def install_auth(app):
                 t["membership_tier_id"]: t["tier_name"]
                 for t in db.list("Membership_Tiers")
             }
-            db.cursor.execute(
-                "SELECT member_id, SUM(points_amount) AS balance FROM points_ledger GROUP BY member_id"
+            balances = dict(
+                db.session.execute(
+                    select(
+                        PointsLedger.member_id, func.sum(PointsLedger.points_amount)
+                    ).group_by(PointsLedger.member_id)
+                ).all()
             )
-            balances = {r["member_id"]: r["balance"] for r in db.cursor.fetchall()}
             records = []
             for member in members:
                 records.append(
@@ -187,21 +213,23 @@ def install_auth(app):
                         status=member["member_status"],
                         member_id=member["member_id"],
                         balance=balances.get(member["member_id"], 0),
-                        transactions=db.list(
-                            "Transactions", {"member_id": member["member_id"]}
-                        )
-                        if role == "member" or selected is not None
-                        else [],
-                        cards=db.list(
-                            "Membership_Cards", {"member_id": member["member_id"]}
-                        )
-                        if role == "member" or selected is not None
-                        else [],
-                        ledger=db.list(
-                            "Points_Ledger", {"member_id": member["member_id"]}
-                        )
-                        if role == "member" or selected is not None
-                        else [],
+                        transactions=(
+                            db.list("Transactions", {"member_id": member["member_id"]})
+                            if role == "member" or selected is not None
+                            else []
+                        ),
+                        cards=(
+                            db.list(
+                                "Membership_Cards", {"member_id": member["member_id"]}
+                            )
+                            if role == "member" or selected is not None
+                            else []
+                        ),
+                        ledger=(
+                            db.list("Points_Ledger", {"member_id": member["member_id"]})
+                            if role == "member" or selected is not None
+                            else []
+                        ),
                     )
                 )
         from workspace import module_context

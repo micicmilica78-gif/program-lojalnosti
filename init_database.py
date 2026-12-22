@@ -1,6 +1,7 @@
 """Create or upgrade the selected schema. No sample data is loaded."""
 
 import re
+from sql_access import Query
 from database import transaction, schema_path, database_name, connect
 from schema_upgrade import TARGET_VERSION, UPGRADABLE, upgrade
 from loyalty import LEVELS
@@ -12,40 +13,38 @@ def initialize():
         raise ValueError("Invalid database name")
     conn = connect("information_schema", multi=True)
     try:
-        with conn.cursor() as c:
+        c = Query(conn)
+        c.execute(
+            "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=%s "
+            "AND TABLE_NAME IN ('program_records','loyalty_schema_version')",
+            (name,),
+        )
+        tables = {row["TABLE_NAME"] for row in c.fetchall()}
+        if "loyalty_schema_version" in tables:
             c.execute(
-                "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=%s "
-                "AND TABLE_NAME IN ('program_records','loyalty_schema_version')",
+                f"SELECT MAX(version_no) AS v FROM `{name}`.loyalty_schema_version"
+            )
+            version = c.fetchone()["v"]
+            if version in UPGRADABLE:
+                upgrade(c, name)
+            elif version != TARGET_VERSION:
+                raise RuntimeError(
+                    "Use a fresh database. Existing schema left unchanged."
+                )
+        else:
+            c.execute(
+                "SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA=%s LIMIT 1",
                 (name,),
             )
-            tables = {row["TABLE_NAME"] for row in c.fetchall()}
-            if "loyalty_schema_version" in tables:
-                c.execute(
-                    f"SELECT MAX(version_no) AS v FROM `{name}`.loyalty_schema_version"
+            if c.fetchone():
+                raise RuntimeError(
+                    "Existing database left unchanged. Choose a new name."
                 )
-                version = c.fetchone()["v"]
-                if version in UPGRADABLE:
-                    upgrade(c, name)
-                elif version != TARGET_VERSION:
-                    raise RuntimeError(
-                        "Use a fresh database. Existing schema left unchanged."
-                    )
-            else:
-                c.execute(
-                    "SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA=%s LIMIT 1",
-                    (name,),
-                )
-                if c.fetchone():
-                    raise RuntimeError(
-                        "Existing database left unchanged. Choose a new name."
-                    )
-            c.execute(
-                schema_path()
-                .read_text(encoding="utf-8-sig")
-                .replace("loyalty_v25_r6", f"`{name}`")
-            )
-            while c.nextset():
-                pass
+        c.execute_script(
+            schema_path()
+            .read_text(encoding="utf-8-sig")
+            .replace("loyalty_v25_r6", f"`{name}`")
+        )
         conn.commit()
     finally:
         conn.close()

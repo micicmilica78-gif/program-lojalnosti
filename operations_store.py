@@ -1,20 +1,24 @@
 """Operations, consent decisions, support requests and feedback."""
 
+import sqlalchemy as sa
+
+import models as m
 from loyalty import severity
-from records import (
-    rows,
-    grouped,
-    put,
-    update,
-    replace_rows,
-    fields,
-    project,
-    stamp,
-    dt,
-    clock,
-    new_due,
-)
 from membership_store import bools
+from orm import projection, rows
+from records import (
+    clock,
+    dt,
+    fields,
+    grouped,
+    new_due,
+    project,
+    put,
+    replace_rows,
+    sequence_number,
+    stamp,
+    update,
+)
 from sales_store import save_quotes
 
 AUDIT = dict(
@@ -83,16 +87,15 @@ STOCK = dict(
 HISTORIES = ("audit", "access", "consent_log", "stock_history")
 
 
-def numbered(c, table, code):
-    return rows(
-        c,
-        f"SELECT * FROM {table} ORDER BY CAST(SUBSTRING_INDEX({code},'-',-1) AS UNSIGNED) DESC",
-    )
+def numbered(c, model, code):
+    return rows(c, projection(model).order_by(sequence_number(code).desc()))
 
 
 def load(ref, d):
     c = ref.c
-    for r in rows(c, "SELECT * FROM activity_log ORDER BY record_no DESC"):
+    for r in rows(
+        c, projection(m.ActivityLog).order_by(m.ActivityLog.record_no.desc())
+    ):
         d.audit.append(
             dict(
                 project(r, AUDIT),
@@ -100,16 +103,18 @@ def load(ref, d):
                 operator_id=r["admin_id"],
             )
         )
-    for r in numbered(c, "messages", "message_code"):
+    for r in numbered(c, m.Message, m.Message.message_code):
         x = bools(project(r, MESSAGE), "promo")
         x["key"] = tuple(x[k] for k in ("member", "kind", "ref", "channel"))
         d.messages.append(x)
     ref.messages = {x["message_id"]: x.copy() for x in d.messages}
     d.access = [
         [stamp(r["occurred_at"]), r["viewer_name"], r["member_code"] or "", r["page"]]
-        for r in rows(c, "SELECT * FROM member_access ORDER BY access_id DESC")
+        for r in rows(
+            c, projection(m.MemberAccess).order_by(m.MemberAccess.access_id.desc())
+        )
     ]
-    for i, r in enumerate(rows(c, "SELECT * FROM alerts ORDER BY alert_id")):
+    for i, r in enumerate(rows(c, projection(m.Alert).order_by(m.Alert.alert_id))):
         d.alarms.append(
             [stamp(r["raised_on"]), r["raised_by"], r["issue"], r["subject_reference"]]
         )
@@ -127,16 +132,19 @@ def load(ref, d):
             r["change_count"],
         ]
         for r in rows(
-            c, "SELECT * FROM daily_reconciliations ORDER BY business_day DESC"
+            c,
+            projection(m.DailyReconciliation).order_by(
+                m.DailyReconciliation.business_day.desc()
+            ),
         )
     ]
     d.birthday_checks = {
         (r["member_code"], r["check_year"])
-        for r in rows(c, "SELECT * FROM birthday_checks")
+        for r in rows(c, projection(m.BirthdayCheck))
     }
     d.budget_warnings = {
         (r["budget_name"], r["threshold_percent"])
-        for r in rows(c, "SELECT * FROM budget_warnings")
+        for r in rows(c, projection(m.BudgetWarning))
     }
     d.consent_log = [
         [
@@ -149,25 +157,30 @@ def load(ref, d):
             r["rule_version"],
         ]
         for r in rows(
-            c, "SELECT * FROM communication_consents ORDER BY decision_id DESC"
+            c,
+            projection(m.CommunicationConsent).order_by(
+                m.CommunicationConsent.decision_id.desc()
+            ),
         )
     ]
     d.stock_history = [
         dict(project(r, STOCK), store=ref.store[r["store_id"]])
-        for r in rows(c, "SELECT * FROM stock_movements ORDER BY movement_id DESC")
+        for r in rows(
+            c, projection(m.StockMovement).order_by(m.StockMovement.movement_id.desc())
+        )
     ]
     d.scans = {
         (r["scan_token"], r["checkout_key"], r["cashier_label"]): r["member_code"]
-        for r in rows(c, "SELECT * FROM card_scans")
+        for r in rows(c, projection(m.CardScan))
     }
     d.used_forms = {
         r["submission_code"]: (r["request_hash"], r["quote_code"] or r["redirect_url"])
-        for r in rows(c, "SELECT * FROM form_submissions")
+        for r in rows(c, projection(m.FormSubmission))
     }
     ref.form_keys = set(d.used_forms)
     ref.scan_keys = set(d.scans)
     ref.counts = {k: len(getattr(d, k)) for k in HISTORIES}
-    for r in numbered(c, "service_requests", "request_code"):
+    for r in numbered(c, m.ServiceRequest, m.ServiceRequest.request_code):
         x = bools(project(r, REQUEST), "identity_verified")
         x.update(
             date=x["opened"][:10],
@@ -208,15 +221,19 @@ def save_requests(ref, d):
                 previous_welcome=old["welcome"],
                 restored_to=old.get("applied"),
             )
-        put(ref.c, "service_requests", data, True)
+        put(ref.c, m.ServiceRequest, data, True)
         ref.requests.add(x["id"])
 
 
 def load_reviews(ref, d):
     notes = grouped(
-        ref.c, "review_notes", "review_code", "sequence_no", lambda x: x["note"]
+        ref.c,
+        m.ReviewNote,
+        m.ReviewNote.review_code,
+        m.ReviewNote.sequence_no,
+        lambda x: x["note"],
     )
-    for r in numbered(ref.c, "reviews", "review_code"):
+    for r in numbered(ref.c, m.Review, m.Review.review_code):
         x = bools(project(r, REVIEW), "rewarded", "exception", "reversed")
         order, sku, cash = ref.by_unit[x["unit"]]
         bonus = min(100, cash // 100) if x["rewarded"] else 0
@@ -234,11 +251,11 @@ def load_reviews(ref, d):
 
 def save_reviews(c, items):
     for x in items:
-        put(c, "reviews", fields(x, REVIEW, ("accepted", "date", "award_date")), True)
+        put(c, m.Review, fields(x, REVIEW, ("accepted", "date", "award_date")), True)
         replace_rows(
             c,
-            "review_notes",
-            "review_code",
+            m.ReviewNote,
+            m.ReviewNote.review_code,
             x["id"],
             [
                 dict(review_code=x["id"], sequence_no=i, note=note)
@@ -259,12 +276,12 @@ def save(ref, d, changed):
 
     put(
         c,
-        "activity_log",
+        m.ActivityLog,
         [dict(fields(x, AUDIT, ("date",)), record_no=i) for i, x in added("audit")],
     )
     put(
         c,
-        "messages",
+        m.Message,
         [
             fields(x, MESSAGE, ("date", "last_attempt"))
             for x in d.messages
@@ -274,7 +291,7 @@ def save(ref, d, changed):
     )
     put(
         c,
-        "member_access",
+        m.MemberAccess,
         [
             dict(
                 access_id=i,
@@ -288,7 +305,7 @@ def save(ref, d, changed):
     )
     put(
         c,
-        "communication_consents",
+        m.CommunicationConsent,
         [
             dict(
                 decision_id=i,
@@ -305,7 +322,7 @@ def save(ref, d, changed):
     )
     put(
         c,
-        "stock_movements",
+        m.StockMovement,
         [
             dict(
                 fields(x, STOCK, ("createdAt",)),
@@ -320,7 +337,7 @@ def save(ref, d, changed):
             at, actor, why = d.decisions.get(i, (None, None, None))
             put(
                 c,
-                "alerts",
+                m.Alert,
                 dict(
                     alert_id=i + 1,
                     raised_on=day,
@@ -336,7 +353,7 @@ def save(ref, d, changed):
     if changed("reconciliations"):
         put(
             c,
-            "daily_reconciliations",
+            m.DailyReconciliation,
             [
                 dict(
                     business_day=day,
@@ -351,15 +368,15 @@ def save(ref, d, changed):
     if changed("birthday_checks"):
         put(
             c,
-            "birthday_checks",
+            m.BirthdayCheck,
             [dict(member_code=mid, check_year=y) for mid, y in d.birthday_checks],
             True,
         )
     if changed("budget_warnings"):
-        c.execute("DELETE FROM budget_warnings")
+        c.execute(sa.delete(m.BudgetWarning))
         put(
             c,
-            "budget_warnings",
+            m.BudgetWarning,
             [
                 dict(budget_name=label, threshold_percent=n)
                 for label, n in d.budget_warnings
@@ -369,8 +386,8 @@ def save(ref, d, changed):
         for unit, x in d.pending_sync.items():
             update(
                 c,
-                "transaction_items",
-                "unit_ref",
+                m.TransactionItem,
+                m.TransactionItem.unit_ref,
                 unit,
                 dict(
                     sync_started_at=clock(x["started"]),
@@ -383,7 +400,7 @@ def save(ref, d, changed):
         save_reviews(c, d.reviews)
     put(
         c,
-        "card_scans",
+        m.CardScan,
         [
             dict(
                 scan_token=k[0], checkout_key=k[1], cashier_label=k[2], member_code=mid
@@ -395,7 +412,7 @@ def save(ref, d, changed):
     save_quotes(ref, d)
     put(
         c,
-        "form_submissions",
+        m.FormSubmission,
         [
             dict(
                 submission_code=key,

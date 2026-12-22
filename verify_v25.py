@@ -1,9 +1,14 @@
 """Reconcile a stable snapshot. No business changes are saved."""
 
 from collections import Counter, defaultdict
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
 from database import Repository, connect
 from loyalty import wallet
 from loyalty_service import ProgramStore
+from models import PointGrant, PointsLedger
 
 
 def foreign_keys(cursor):
@@ -29,22 +34,37 @@ def foreign_keys(cursor):
     return len(links)
 
 
-def verify(cursor):
-    count = foreign_keys(cursor)
-    cursor.execute("SELECT 1 FROM points_ledger WHERE member_id IS NULL LIMIT 1")
-    if cursor.fetchone():
+def verify(db):
+    # Audit the server's actual constraints independently of the ORM definitions.
+    count = foreign_keys(db.cursor)
+    session = db.session
+    if (
+        session.scalar(
+            select(PointsLedger.change_id)
+            .where(PointsLedger.member_id.is_(None))
+            .limit(1)
+        )
+        is not None
+    ):
         raise ValueError("Unassigned point change.")
-    cursor.execute(
-        "SELECT 1 FROM point_grants WHERE source='Purchase' AND expires_on IS NOT NULL LIMIT 1"
-    )
-    if cursor.fetchone():
+    if (
+        session.scalar(
+            select(PointGrant.grant_code)
+            .where(PointGrant.source == "Purchase", PointGrant.expires_on.is_not(None))
+            .limit(1)
+        )
+        is not None
+    ):
         raise ValueError("A purchase grant has an expiry date.")
-    store = ProgramStore(Repository(cursor), None)
+    store = ProgramStore(db, None)
     domain = store.load()
-    cursor.execute(
-        "SELECT member_id, SUM(points_amount) AS net FROM points_ledger GROUP BY member_id"
+    ledger = dict(
+        session.execute(
+            select(
+                PointsLedger.member_id, func.sum(PointsLedger.points_amount)
+            ).group_by(PointsLedger.member_id)
+        ).all()
     )
-    ledger = {r["member_id"]: r["net"] for r in cursor.fetchall()}
     # Account for time-based events from today's unsaved business-day check.
     for change in domain.events[: len(domain.events) - store.event_count]:
         mid = store.ids[change["member_id"]]
@@ -63,14 +83,12 @@ def verify(cursor):
 
 
 def main():
-    with connect() as db:
-        try:
-            with db.cursor() as cursor:
-                cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
-                cursor.execute("START TRANSACTION WITH CONSISTENT SNAPSHOT")
-                verify(cursor)
-        finally:
-            db.rollback()
+    with connect() as conn, Session(conn) as session:
+        db = Repository(session)
+        db.cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+        db.cursor.execute("START TRANSACTION WITH CONSISTENT SNAPSHOT")
+        verify(db)
+        # Closing the session rolls the verification snapshot back.
 
 
 if __name__ == "__main__":

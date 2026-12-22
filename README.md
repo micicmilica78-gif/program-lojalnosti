@@ -1,163 +1,158 @@
-# Program lojalnosti za maloprodaju (V2.5)
+# Program lojalnosti za maloprodaju
 
-Flask aplikacija za vođenje programa lojalnosti u maloprodaji. Prati članove, kupovine, bodove, popuste, nagrade i povraćaje. Podaci se čuvaju u relacionoj bazi MariaDB (MySQL).
+Flask aplikacija povezuje članove, katalog, kupovine, povraćaje i bodove. Na osnovu stavki računa može se pratiti koliko je bodova član dobio, koliko je iskoristio i zašto se stanje promenilo. Glavni i dodatni interfejs koriste istu MariaDB bazu i isti skup poslovnih pravila V2.5.
 
-- Članovi tima: Božidar Radovanović i Milica Mićić.
-- Tehnologije: Python, Flask, Jinja2, HTML, CSS, vanilla JavaScript, MariaDB preko biblioteke PyMySQL.
-- Opis problema, korisnika, izabranog obima i veze sa modelima: [docs/PROJEKAT.md](docs/PROJEKAT.md).
-- Model baze (tabele, ključevi, veze): [docs/DATABASE_MODEL.md](docs/DATABASE_MODEL.md) i [database/schema.sql](database/schema.sql).
-- Evidencija provera i graničnih slučajeva: [docs/PROVERE.md](docs/PROVERE.md).
-- Doprinos članova i lista zadataka: [docs/DOPRINOS.md](docs/DOPRINOS.md).
+Članovi tima: Božidar Radovanović i Milica Mićić.
 
-## Struktura
+- [Opis projekta](docs/PROJEKAT.md) objašnjava korisnike, obim, poslovne tokove, ekrane i tehnologije.
+- [Doprinos članova](docs/DOPRINOS.md) navodi podelu rada.
+- [Evidencija provera](docs/PROVERE.md) sadrži ulaze, očekivane i stvarne rezultate, promene u bazi i ponovljene provere.
+- [Instalacija i nadogradnja baze](database/README.md) i [opis tabela i ključeva](docs/DATABASE_MODEL.md) dopunjuju uputstvo za pokretanje.
+- [Arhitektura](docs/ARCHITECTURE.md) i [stilovi interfejsa](docs/DESIGN_SYSTEM.md) opisuju organizaciju koda.
 
-Python fajlovi su u korenu projekta, grupisani po nameni:
+## Pokretanje iz svežeg klona
 
-| Putanja | Sadržaj |
-|---|---|
-| **Aplikacija i pristup** | |
-| `app.py` | Ulazna tačka: konfiguracija, navigacija modula i rute administratorskog interfejsa. Na `/course/` uključuje dodatni interfejs. |
-| `workspace.py` | Zajedničke rute i forme (kasa, članovi, porudžbine) i jedna transakcija baze po zahtevu |
-| `account_auth.py` | Prijava administratora i članova, CSRF zaštita i nalog člana |
-| `staff_accounts.py` | Nalozi zaposlenih i dodeljeni zadaci |
-| `access.py` | Uloge operatera i radnje koje svaka uloga sme da izvrši |
-| `settings_service.py` | Podešavanja naloga administratora |
-| `db_management.py` | Pregled tabela baze na `/manage` (izmena samo za administratore i izveštaje; korisničko ime i lozinku administrator menja samo na svom nalogu) |
-| **Dodatni interfejs `/course/`** | |
-| `course_app.py` | Ekrani za članove, zaposlene i administratora |
-| `course_service.py`, `course_advanced.py` | Radnje, odobravanja i izveštaji dodatnog interfejsa nad istim programom |
-| `course_data.py` | Veza sa bazom i pomoćne funkcije za forme dodatnog interfejsa |
-| **Poslovna pravila** | |
-| `loyalty.py` | Pravila V2.5: bodovi, nivoi članstva, popusti, nagrade i povraćaji |
-| `program_actions.py` | Obrada formi programa lojalnosti |
-| `program_reports.py` | Izveštaji i poslovne kontrole |
-| `catalog.py` | Katalog proizvoda i kategorije (CRUD) |
-| **Rad sa bazom** | |
-| `database.py` | Povezivanje na bazu i spisak dozvoljenih tabela |
-| `loyalty_service.py` | Učitava program iz baze i čuva sve izmene u jednoj transakciji |
-| `membership_store.py` | Članovi, dodele bodova i knjiga bodova |
-| `sales_store.py` | Kupovine, stavke i ponude na kasi |
-| `offers_store.py` | Kampanje, ponude, nagrade i podešavanja programa |
-| `operations_store.py` | Saglasnosti, zahtevi podrške, recenzije i operativni zapisi |
-| `records.py`, `relational_sections.py`, `normalized_catalog.py` | Pomoćne funkcije za redove tabela, nivoe i povraćaje, i preslikavanje kataloga na tabele |
-| **Skripte** | |
-| `pokreni.py` | Pravi bazu sa probnim podacima ako ne postoji ili je prazna, pa pokreće aplikaciju |
-| `install_v25.py` | Instalira bazu sa početnim podacima; bazu šeme 6 ili 7 nadograđuje na šemu 8 |
-| `schema_upgrade.py` | Nadogradnja sa šeme 6 ili 7 na šemu 8 (pozivaju je `install_v25.py` i `init_database.py`) |
-| `init_database.py` | Pravi praznu bazu bez početnih podataka |
-| `verify_v25.py` | Proverava strane ključeve i salda bodova |
-| `provision_accounts.py` | Postavlja lozinku ili pravi nalog administratora ili člana |
-| `run_demo.py` | macOS: pokreće privatni MariaDB iz XAMPP-a i aplikaciju |
-| **Folderi** | |
-| `templates/` | Jinja2 šabloni: `auth/` (prijava), `components/` (meni i zajednički delovi), `modules/<celina>/` (ekrani glavnog interfejsa), `program/` (ekrani programa lojalnosti), `course/` (dodatni interfejs) |
-| `static/` | `css/<celina>/` i `js/<celina>/` po istim celinama kao šabloni, `img/` za ikonice |
-| `database/` | Šema baze (`schema.sql`) i početni podaci (`loyalty_xampp.sql`, `loyalty_v25_r6.sql`) |
-| `tests/` | Automatizovani testovi; `fixtures/` sadrži probne podatke za testove bez baze |
-| `docs/` | Dokumentacija projekta |
+Za lokalnu proveru potrebni su Git, Python sa modulom `venv` i pokrenut MariaDB server. Preporučuje se Python 3.11 ili noviji. Proverena kombinacija je Python 3.14.6 i MariaDB 10.11.19 na macOS-u. Uz XAMPP pokrenite servis **MySQL** ako je to vaša instalacija MariaDB. Aplikacija koristi serverske šablone i običan JavaScript pa nema posebnog koraka za pravljenje interfejsa.
 
-## Pokretanje iz novog foldera
+### 1. Preuzmite radnu kopiju
 
-### 1. Preduslovi
+Iz korena lokalnog Git repozitorijuma pokrenite sledeće komande. Ciljni direktorijum treba da bude nov. Ako već imate svež klon, otvorite terminal u folderu sa `app.py` i nastavite od koraka 2.
 
-- Python 3.11 ili noviji.
-- MariaDB 10.6+ ili MySQL 8. Najjednostavnije je instalirati [XAMPP](https://www.apachefriends.org/) i u XAMPP Control Panelu pokrenuti modul **MySQL**. XAMPP podrazumevano koristi korisnika `root` bez lozinke na portu 3306, što su i podrazumevana podešavanja aplikacije.
+```sh
+git clone --no-local . ../Program-lojalnosti
+cd ../Program-lojalnosti
+git status --short
+```
 
-### 2. Virtuelno okruženje i zavisnosti
+### 2. Instalirajte zavisnosti
 
-macOS / Linux:
+Na macOS-u i Linuxu koristite sledeće komande.
 
-```bash
+```sh
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
 ```
 
-Windows (PowerShell):
+U Windows PowerShell-u koristite sledeće komande.
 
 ```powershell
-py -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
 ```
 
-### 3. Konfiguracija
+Posle aktivacije okruženja na oba sistema proverite verziju Pythona i instalirajte pakete iz [requirements.txt](requirements.txt).
 
-Ako baza radi sa XAMPP podrazumevanim podešavanjima, ovaj korak se preskače. U suprotnom postavite promenljive okruženja pre sledećih koraka:
+```sh
+python --version
+python -m pip install -r requirements.txt
+python -m pip check
+```
 
-| Promenljiva | Podrazumevano | Značenje |
+### 3. Izaberite zasebnu bazu
+
+**Za prvu probu izaberite novo ime baze.** Instalaciona skripta sama pravi bazu. Korisnik MariaDB mora imati dozvole za kreiranje baze, tabela, pogleda i upis podataka. Ako `loyalty_demo` već postoji, izaberite drugo slobodno ime. Koristite isti terminal do kraja pokretanja.
+
+Na macOS-u i Linuxu postavite ime ovako.
+
+```sh
+export LOYALTY_DB_NAME=loyalty_demo
+```
+
+U PowerShell-u postavite ime ovako.
+
+```powershell
+$env:LOYALTY_DB_NAME = "loyalty_demo"
+```
+
+Ostale promenljive postavite na isti način ako se lokalna podešavanja razlikuju od podrazumevanih. Promenljive čita Python iz okruženja procesa. Lozinka za MariaDB i lozinka za prijavu u aplikaciju imaju različite namene.
+
+| Promenljiva | Podrazumevana vrednost | Namena |
 |---|---|---|
-| `LOYALTY_DB_HOST` | `127.0.0.1` | Adresa servera baze |
-| `LOYALTY_DB_PORT` | `3306` | Port servera baze |
-| `LOYALTY_DB_USER` | `root` | Korisnik baze |
-| `LOYALTY_DB_PASSWORD` | prazno | Lozinka korisnika baze |
-| `LOYALTY_DB_NAME` | `loyalty_v25_r6` | Ime baze |
-| `LOYALTY_SESSION_SECRET` | nasumično pri svakom pokretanju | Tajni ključ za Flask sesije |
+| `LOYALTY_DB_NAME` | `loyalty_v25_r6` | Baza koju koriste aplikacija i skripte |
+| `LOYALTY_DB_HOST` | `127.0.0.1` | Adresa MariaDB servera |
+| `LOYALTY_DB_PORT` | `3306` | TCP port |
+| `LOYALTY_DB_USER` | `root` | Lokalni korisnik MariaDB |
+| `LOYALTY_DB_PASSWORD` | prazna | Lozinka za MariaDB ako je postavljena |
+| `LOYALTY_DB_SOCKET` | bez vrednosti | Putanja do Unix soketa za vezu bez TCP-a |
+| `LOYALTY_SESSION_SECRET` | nasumičan pri pokretanju | Ključ sesije. Bez stalnog ključa prijavite se ponovo posle restarta. |
 
-### 4. Kreiranje baze i pokretanje
+### 4. Instalirajte probne podatke i aktivirajte naloge
 
-U XAMPP Control Panelu mora da bude pokrenut **MySQL**. Zatim u korenu projekta:
-
-```bash
-python pokreni.py
-```
-
-Skripta uvozi [database/loyalty_xampp.sql](database/loyalty_xampp.sql) ako baza `loyalty_v25_r6` ne postoji ili je prazna, i zatim pokreće aplikaciju. Bazu koja već ima podatke ne menja, pa se ista komanda koristi i za svako sledeće pokretanje. Početni podaci su probni: 200 članova, 300 kupovina, 500 stavki i 112 povraćaja. Sve adrese e-pošte su na domenu `example.test`.
-
-- Glavni interfejs: http://127.0.0.1:5000/
-- Dodatni interfejs: http://127.0.0.1:5000/course/
-
-Aplikacija se zaustavlja sa Ctrl+C.
-
-### 5. Drugi načini
-
-- **phpMyAdmin:** izaberite **Import** i fajl [database/loyalty_xampp.sql](database/loyalty_xampp.sql), koji sam pravi bazu `loyalty_v25_r6` u šemi 8. Uvoz zamenjuje postojeće tabele te baze.
-- **`python install_v25.py`:** uvozi [database/loyalty_v25_r6.sql](database/loyalty_v25_r6.sql), nadograđuje ga na šemu 8 i ne prepisuje postojeću bazu. Šalje ceo fajl u jednom paketu, pa server mora da ima `max_allowed_packet` veći od veličine fajla (oko 1,3 MB). XAMPP na Windowsu podrazumevano ima 1 MB, pa tamo koristite `pokreni.py`.
-- **Samo pokretanje, bez provere baze:** `python -m flask --app app run --port 5055`, adresa http://127.0.0.1:5055/.
-
-Opciona provera veza i salda bodova u bazi:
-
-```bash
+```sh
+python install_v25.py
 python verify_v25.py
-```
-
-Podaci ostaju sačuvani u bazi i posle ponovnog pokretanja.
-
-Na macOS računaru sa instaliranim XAMPP-om postoji i pomoćna skripta `python run_demo.py`. Ona pokreće zaseban, privatan MariaDB server, instalira bazu pri prvom pokretanju i pokreće aplikaciju. Ctrl+C zaustavlja i aplikaciju i bazu.
-
-### 6. Probni nalozi
-
-Posle koraka 4 možete se prijaviti kao administrator `admin` sa probnom lozinkom `1234`.
-
-Početni podaci sadrže i naloge članova (npr. `milica`), ali njihove lozinke nisu navedene, pa ih za probu postavite sami. Kod uvoza preko `install_v25.py` to važi i za nalog `admin`. Sledeća komanda postavlja novu lozinku administratoru sa ID 1:
-
-```bash
 python provision_accounts.py --admin-id 1 --username admin
 ```
 
-Novi administrator se dodaje ovako:
+Prva komanda proverava kontrolnu sumu [probnih podataka](database/loyalty_v25_r6.sql), uvozi šemu 7 i nadograđuje je na šemu 8. U početnom skupu je 107 kategorija, 200 članova, 300 kupovina, 500 stavki i 112 povraćaja. Provera prolazi kroz 128 stranih ključeva i poredi salda sa promenama bodova. Ponovni poziv instalacije zadržava podatke. Za postojeću bazu prethodno pročitajte [uputstvo o nadogradnji](database/README.md).
 
-```bash
-python provision_accounts.py --username proba --email proba@example.test
+Probni nalozi nemaju aktivne lozinke u repozitorijumu. Za korisnika `admin` unesite istu lozinku dva puta, najmanje osam znakova. Unos se ne prikazuje u terminalu. Za pristup u ulozi člana postavite zasebnu lozinku sledećom komandom.
+
+```sh
+python provision_accounts.py --member-id 1 --username milica
 ```
 
-Lozinka se unosi dva puta i mora imati bar 8 znakova. Za nalog člana koristite `--member-id <ID> --username <ime>`.
+Ove komande menjaju pristup izabranom nalogu u trenutno odabranoj bazi. Potrebne su samo za prvo podešavanje ili namernu promenu lozinke. Za proveru zaposlenog administrator može da napravi nalog na `/staff-accounts`. Za instalaciju bez probnih članova i kupovina postoji [poseban postupak](database/README.md#prazna-baza).
 
-Na `/manage/Administrators` administrator menja korisničko ime i lozinku samo na svom nalogu. Administrator dodat tamo nema podatke za prijavu dok ih ne postavi `provision_accounts.py`. Tako jedna osoba ne može da se prijavi kao drugi administrator i sama prođe proveru nezavisnog odobrenja.
+### 5. Pokrenite aplikaciju
+
+```sh
+python -m flask --app app run --host 127.0.0.1 --port 5055
+```
+
+Otvorite [glavnu prijavu](http://127.0.0.1:5055/) ili [dodatni interfejs](http://127.0.0.1:5055/course/). Prijave su odvojene. Ako je port zauzet, izaberite slobodan port u komandi i u adresi. Zaustavite server pomoću `Ctrl+C`. Kada otvorite novi terminal, ponovo aktivirajte okruženje i postavite promenljive za istu bazu pre pokretanja.
+
+### 6. Proverite ispravan i neispravan unos
+
+1. Probajte pogrešnu lozinku za `admin`. Posle odbijanja prijavite se ispravnom lozinkom.
+2. Otvorite **Items → Categories → Create Category**. Upišite `Kontrola klona`, ostavite status `Active` i sačuvajte. Pronađite kategoriju preko **Search categories**.
+3. Pokušajte da dodate `KONTROLA KLONA`. Aplikacija odbija duplikat. Broj kategorija na svežoj bazi ostaje 108.
+4. Zaustavite Flask, ponovite komandu iz koraka 5 i prijavite se. Proverite da je kategorija sačuvana. Izaberite **Edit Category**, promenite ime, zatim obrišite praznu kategoriju preko **Delete Category**. Broj se vraća na 107.
+5. Za primer kupovine i povraćaja pogledajte [proveru poslovnog toka](docs/PROVERE.md#kupovina-i-povraćaj).
 
 ## Testovi
 
-```bash
+Iz korena projekta sa aktivnim virtuelnim okruženjem, bez podešene promenljive `LOYALTY_TEST_DATABASE`, pokrenite sledeću komandu.
+
+```sh
 python -m unittest discover -s tests -t .
 ```
 
-Bez baze se izvršava 73 testa, a 23 testa sa bazom se preskaču. Za sve testove napravite praznu probnu bazu čije ime počinje sa `rs_test` i postavite obe promenljive na isto ime. Testovi upisuju podatke, pa nikad ne koristite pravu bazu:
+Od 104 otkrivena testa 74 rade bez servera baze, a 30 se preskače. Za svih 104 testa potrebna je MariaDB. **Testovi upisuju podatke.** Izaberite posebno, nekorišćeno ime koje počinje sa `rs_test`. Obe promenljive moraju imati istu vrednost. Testovi pripremaju šemu. Ne koristite radnu bazu.
 
-```bash
+Na macOS-u i Linuxu sledeća komanda menja ime baze samo za trajanje testa.
+
+```sh
 LOYALTY_DB_NAME=rs_test_proba LOYALTY_TEST_DATABASE=rs_test_proba python -m unittest discover -s tests -t .
 ```
 
-Na Windowsu u PowerShellu prvo izvršite `$env:LOYALTY_DB_NAME="rs_test_proba"; $env:LOYALTY_TEST_DATABASE="rs_test_proba"`, pa zatim komandu za testove.
+U PowerShell-u sačuvajte prethodne vrednosti i vratite ih posle provere.
 
-## Ograničenja
+```powershell
+$oldDb = $env:LOYALTY_DB_NAME
+$oldTest = $env:LOYALTY_TEST_DATABASE
+try {
+    $env:LOYALTY_DB_NAME = "rs_test_proba"
+    $env:LOYALTY_TEST_DATABASE = "rs_test_proba"
+    python -m unittest discover -s tests -t .
+} finally {
+    $env:LOYALTY_DB_NAME = $oldDb
+    $env:LOYALTY_TEST_DATABASE = $oldTest
+}
+```
 
-Plaćanje, dostava, slanje poruka i odobravanja su lokalne simulacije. Aplikacija nije povezana sa stvarnim platnim servisom ni sa servisom za slanje poruka. Zahtev za zaboravljenu lozinku je samo prikaz i ne čuva se. Lozinku zaposlenog resetuje administrator. Detalji o obimu su u [docs/PROJEKAT.md](docs/PROJEKAT.md).
+## Organizacija projekta
+
+| Putanja | Odgovornost |
+|---|---|
+| [app.py](app.py), [workspace.py](workspace.py) | Flask aplikacija, navigacija, rute, transakcija po poslovnom zahtevu |
+| [account_auth.py](account_auth.py), [access.py](access.py), [staff_accounts.py](staff_accounts.py) | Prijava, ovlašćenja, zaposleni i zadaci |
+| [course_app.py](course_app.py), `course_service.py`, `course_data.py`, `course_advanced.py` | Interfejs `/course/` i njegovi poslovni postupci |
+| [loyalty.py](loyalty.py), `catalog.py`, `program_actions.py`, `program_reports.py`, `settings_service.py` | Obračun bodova, katalog, komande, izveštaji i podešavanja |
+| [models.py](models.py), [database.py](database.py), [orm.py](orm.py), `sql_access.py` | SQLAlchemy klase za 61 tabelu i 9 pogleda, sesije i veza sa MariaDB |
+| [loyalty_service.py](loyalty_service.py), `*_store.py`, `normalized_catalog.py`, `records.py`, `relational_sections.py` | Učitavanje i čuvanje članstva, prodaje, kataloga i ponuda |
+| [db_management.py](db_management.py) | Administratorski pregled dozvoljenih tabela |
+| [templates/](templates/), [static/](static/) | Jinja2 šabloni, CSS, JavaScript i slike, organizovani po modulima |
+| [database/](database/), `install_v25.py`, `init_database.py`, `schema_upgrade.py`, `verify_v25.py` | Šema, početni podaci, instalacija, migracije i kontrola baze |
+| [provision_accounts.py](provision_accounts.py), [run_demo.py](run_demo.py) | Postavljanje naloga i opciono lokalno pokretanje uz XAMPP na macOS-u |
+| [tests/](tests/), [docs/](docs/) | Testovi, probni podaci za testove i dokumentacija |

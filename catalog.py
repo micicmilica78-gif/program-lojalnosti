@@ -1,9 +1,15 @@
 """Catalog commands run within the same transaction as the inventory checks."""
 
 import re
-import pymysql
-from flask import g, request, redirect
+
+import sqlalchemy as sa
+from flask import g, redirect, request
+from sqlalchemy import exc as sa_exc
+
+import models
 from loyalty import check
+
+CATEGORY_NAME_LIMIT = 100
 
 
 def save_catalog(d, page):
@@ -21,16 +27,18 @@ def save_catalog(d, page):
                     "Move products before removing a category.",
                 )
                 check(
-                    not category_in_use(db.cursor, pk),
+                    not category_in_use(db.session, pk),
                     "Remove the category from promotions and rewards first.",
                 )
-                db.cursor.execute(
-                    "DELETE FROM product_categories WHERE category_id=%s", (pk,)
+                db.session.execute(
+                    sa.delete(models.ProductCategory).where(
+                        models.ProductCategory.category_id == pk
+                    )
                 )
             else:
                 name = form["categoryName"].strip()
                 check(
-                    0 < len(name) <= 100
+                    0 < len(name) <= CATEGORY_NAME_LIMIT
                     and form["categoryStatus"] in ("Active", "Inactive"),
                     "Check name and status.",
                 )
@@ -116,18 +124,24 @@ def save_catalog(d, page):
         return redirect(request.path)
     except (ValueError, KeyError) as e:
         return (str(e) if type(e) is ValueError else "Check all fields."), 400
-    except pymysql.IntegrityError:
+    except sa_exc.IntegrityError:
         # A 4xx response rolls back the whole request transaction.
         return "The change conflicts with related records. Nothing was saved.", 409
 
 
-def category_in_use(cursor, category_id):
-    """Campaigns, price offers and rewards (current and archived) refer to the category id."""
-    cursor.execute(
-        """SELECT EXISTS(SELECT 1 FROM campaigns WHERE category_id=%s)
-             OR EXISTS(SELECT 1 FROM offer_targets WHERE category_id=%s)
-             OR EXISTS(SELECT 1 FROM rewards WHERE matching_category_id=%s)
-             OR EXISTS(SELECT 1 FROM reward_history WHERE matching_category_id=%s) AS used""",
-        (category_id, category_id, category_id, category_id),
+def category_in_use(session, category_id):
+    references = (
+        models.Campaign.category_id,
+        models.OfferTarget.category_id,
+        models.Reward.matching_category_id,
+        models.RewardHistory.matching_category_id,
     )
-    return bool(cursor.fetchone()["used"])
+    return bool(
+        session.scalar(
+            sa.select(
+                sa.or_(
+                    *(sa.exists().where(field == category_id) for field in references)
+                )
+            )
+        )
+    )

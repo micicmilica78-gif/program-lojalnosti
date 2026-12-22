@@ -1,53 +1,52 @@
 """Typed projections shared by the repositories. Only internal identifiers enter SQL."""
 
 from collections import defaultdict
-from datetime import date, datetime, timezone, timedelta
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
+
+import sqlalchemy as sa
+from sqlalchemy.dialects.mysql import INTEGER, insert
+
+import models as m
 from loyalty import ZONE
+from orm import projection, rows
 
 
-def rows(c, sql, *args):
-    c.execute(sql, args or None)
-    return c.fetchall()
+def sequence_number(code):
+    return sa.cast(sa.func.substring_index(code, "-", -1), INTEGER(unsigned=True))
 
 
-def grouped(c, table, key, order, convert):
+def grouped(c, model, group_column, order, convert):
     out = defaultdict(list)
-    for row in rows(c, f"SELECT * FROM {table} ORDER BY {order}"):
-        out[row[key]].append(convert(row))
+    for row in rows(c, projection(model).order_by(order)):
+        out[row[group_column.key]].append(convert(row))
     return out
 
 
-def put(c, table, data, replace=False):
+def put(c, model, data, replace=False):
     if not data:
         return
     if isinstance(data, dict):
         data = [data]
-    keys = tuple(data[0])
-    fields = ",".join(f"`{k}`" for k in keys)
-    values = ",".join(["%s"] * len(keys))
-    suffix = ""
     if replace:
-        suffix = " ON DUPLICATE KEY UPDATE " + ",".join(
-            f"`{k}`=VALUES(`{k}`)" for k in keys
+        # MariaDB must handle conflicts on every unique key, not just the PK.
+        stmt = insert(model).values(data)
+        stmt = stmt.on_duplicate_key_update(
+            [(key, stmt.inserted[key]) for key in data[0]]
         )
-    c.executemany(
-        f"INSERT INTO `{table}` ({fields}) VALUES ({values})" + suffix,
-        [tuple(d[k] for k in keys) for d in data],
-    )
+        c.execute(stmt)
+    else:
+        c.execute(sa.insert(model), data, execution_options={"render_nulls": True})
 
 
-def update(c, table, key, pk, values):
+def update(c, model, key, pk, values):
     if values:
-        cols = ",".join(f"`{k}`=%s" for k in values)
-        c.execute(
-            f"UPDATE `{table}` SET {cols} WHERE `{key}`=%s", (*values.values(), pk)
-        )
+        c.execute(sa.update(model).where(key == pk).values(values))
 
 
-def replace_rows(c, table, key, owner, data):
-    c.execute(f"DELETE FROM {table} WHERE {key}=%s", (owner,))
-    put(c, table, data)
+def replace_rows(c, model, key, owner, data):
+    c.execute(sa.delete(model).where(key == owner))
+    put(c, model, data)
 
 
 def stamp(d):
@@ -97,7 +96,8 @@ class References:
     def __init__(self, c):
         self.c = c
         self.tiers = rows(
-            c, "SELECT * FROM membership_tiers ORDER BY membership_tier_id"
+            c,
+            projection(m.MembershipTier).order_by(m.MembershipTier.membership_tier_id),
         )
         self.ids = [r["membership_tier_id"] for r in self.tiers]
         self.names = [r["tier_name"] for r in self.tiers]
@@ -109,7 +109,9 @@ class References:
             for i, r in enumerate(
                 rows(
                     c,
-                    "SELECT sales_channel_id FROM sales_channels WHERE channel_type='Store' ORDER BY sales_channel_id",
+                    sa.select(m.SalesChannel.sales_channel_id)
+                    .where(m.SalesChannel.channel_type == "Store")
+                    .order_by(m.SalesChannel.sales_channel_id),
                 )
             )
         }
@@ -120,7 +122,7 @@ class References:
                 "Online": "Online Store",
                 "Mobile": "Mobile",
             }.get(r["channel_type"], r["channel_type"])
-            for r in rows(c, "SELECT * FROM sales_channels")
+            for r in rows(c, projection(m.SalesChannel))
         }
 
     def tier(self, idx):

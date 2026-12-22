@@ -1,2 +1,2 @@
-# SQL fajlovi uvek ostaju sa LF krajevima redova (install_v25.py proverava SHA-256).
-*.sql text eol=lf
+# The installer verifies the exact bytes of the SQL snapshot on all platforms.
+/database/loyalty_v25_r6.sql text eol=lf

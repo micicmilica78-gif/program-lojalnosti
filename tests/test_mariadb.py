@@ -5,7 +5,7 @@ import re
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
-import pymysql
+from sqlalchemy import exc as sa_exc
 from secrets import token_hex
 from unittest.mock import patch
 from flask import url_for
@@ -519,28 +519,43 @@ class DatabaseTests(unittest.TestCase):
         self.assertIn(ref, client.get("/module/reports/sales-summary").text)
 
     def test_supplementary_checkout_and_main_refund(self):
-        from app import course_app
-        from course_service import purchase
-        from flask import session
-
         with transaction() as db:
             pid = db.list("Products", {"sku": self.sku})[0]["product_id"]
             db.update("Products", pid, dict(price=1049))
             cid = db.list("Sales_Channels", {"channel_type": "Store"})[0][
                 "sales_channel_id"
             ]
-            data = dict(
-                member=self.pk,
-                product=pid,
-                channel=cid,
-                quantity="2",
-                payment_result="Successful",
-            )
-            with course_app.test_request_context(
-                "/manage/purchase", method="POST", data=data
-            ):
-                session.update(role="admin", identity=self.admin, username=self.user)
-                purchase(db.cursor)
+        client = app.test_client()
+        login = client.get("/course/")
+        token = re.search('name="csrf" value="([^"]+)"', login.text)[1]
+        response = client.post(
+            "/course/", data=dict(username=self.user, password=self.password, csrf=token)
+        )
+        self.assertEqual(response.status_code, 302)
+        path = "/course/manage/purchase"
+        form = client.get(path)
+        data = dict(
+            csrf=re.search('name="csrf" value="([^"]+)"', form.text)[1],
+            member=self.pk,
+            product=pid,
+            channel=cid,
+            payment_result="Successful",
+        )
+        for quantity, error in (
+            ("abc", "Enter a valid quantity."),
+            ("0", "Number is outside the allowed range."),
+            ("101", "Maximum quantity is 100."),
+        ):
+            with self.subTest(quantity=quantity):
+                response = client.post(path, data=dict(data, quantity=quantity))
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(error, response.text)
+                with transaction() as db:
+                    self.assertFalse(db.list("Transactions", dict(member_id=self.pk)))
+                    self.assertEqual(db.points_balance(self.pk), 0)
+                    self.assertEqual(ProgramStore(db, self.admin).load().stock[self.sku], 12)
+        response = client.post(path, data=dict(data, quantity="2"))
+        self.assertEqual(response.status_code, 302)
         self.assertEqual(self.balance(), 41)
         with transaction() as db:
             store = ProgramStore(db, self.admin)
@@ -565,7 +580,6 @@ class DatabaseTests(unittest.TestCase):
         self.assertEqual(self.balance(), 20)
 
     def test_reject_conflicting_owners_and_missing_grants(self):
-        import pymysql
 
         self.pay(self.quote())
         with transaction() as db:
@@ -588,7 +602,7 @@ class DatabaseTests(unittest.TestCase):
                     (self.sku, self.pk, tid),
                 ),
             ]:
-                with self.assertRaises(pymysql.MySQLError):
+                with self.assertRaises(sa_exc.DBAPIError):
                     db.cursor.execute(statement, values)
 
     def test_dispatch_review_and_reversal(self):
@@ -704,6 +718,91 @@ class DatabaseTests(unittest.TestCase):
             )
         )
 
+    def test_category_name_limits_and_retry(self):
+        def create(name):
+            return self.raw_post(
+                "items/categories",
+                categoryName=name,
+                categoryStatus="Active",
+                categoryDescription="Boundary test",
+                categoryIcon="M",
+            )
+
+        def count():
+            return self.one("SELECT COUNT(*) AS n FROM product_categories")["n"]
+
+        page = self.client.get("/module/items/categories")
+        self.assertRegex(page.text, r'id="categoryName"[^>]*maxlength="100"')
+        before = count()
+        name = self.sku.ljust(100, "x")
+        for invalid in ("", "   ", name + "x"):
+            with self.subTest(length=len(invalid)):
+                response = create(invalid)
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.text, "Check name and status.")
+                self.assertEqual(count(), before)
+        self.assertEqual(create(name).status_code, 302)
+        row = self.one(
+            "SELECT category_id, category_name FROM product_categories WHERE category_name=%s",
+            name,
+        )
+        self.assertEqual(row["category_name"], name)
+        duplicate = create(name.swapcase())
+        self.assertEqual(duplicate.status_code, 400)
+        self.assertEqual(duplicate.text, "Duplicate category.")
+        self.assertEqual(count(), before + 1)
+        for status in (302, 400):
+            response = self.raw_post(
+                "items/categories", categoryEditId=row["category_id"], archive=1
+            )
+            self.assertEqual(response.status_code, status)
+            self.assertEqual(count(), before)
+        self.assertEqual(response.text, "Category not found.")
+
+    def test_category_with_existing_product_cannot_be_removed(self):
+        query = (
+            "SELECT c.category_id, c.category_name, p.product_id "
+            "FROM product_categories c JOIN products p ON p.category_id=c.category_id "
+            "WHERE p.sku=%s"
+        )
+        row = self.one(query, self.sku)
+        response = self.raw_post(
+            "items/categories", categoryEditId=row["category_id"], archive=1
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.text, "Move products before removing a category.")
+        self.assertEqual(self.one(query, self.sku), row)
+
+    def test_product_price_and_stock_limits(self):
+        def create(sku, price, stock):
+            return self.raw_post(
+                "items/item-library",
+                productName="Limits",
+                productSKU=sku,
+                productCategory=self.sku,
+                productPrice=price,
+                productStatus="Active",
+                productBrand="Other",
+                productStock=stock,
+            )
+
+        sku = self.sku + "-INVALID"
+        for price, stock in (
+            ("abc", 1), (0, 1), (10**9 + 1, 1), (1, -1), (1, 10**8 + 1)
+        ):
+            with self.subTest(price=price, stock=stock):
+                self.assertEqual(create(sku, price, stock).status_code, 400)
+                with transaction() as db:
+                    self.assertFalse(db.list("Products", dict(sku=sku)))
+        for price, stock in ((1, 0), (10**9, 10**8)):
+            with self.subTest(price=price, stock=stock):
+                sku = f"{self.sku}-{price}"
+                self.assertEqual(create(sku, price, stock).status_code, 302)
+                with transaction() as db:
+                    row = db.list("Products", dict(sku=sku))[0]
+                    self.assertEqual(row["price"], price)
+                    self.assertEqual(ProgramStore(db, self.admin).load().stock[sku], stock)
+
     def test_missing_category_is_reported_precisely(self):
         for pk in ("999999999", "abc"):
             response = self.raw_post("items/categories", categoryEditId=pk, archive=1)
@@ -726,7 +825,7 @@ class DatabaseTests(unittest.TestCase):
         with transaction() as db:
             d = ProgramStore(db, self.admin).load()
             self.assertEqual(d.drafts[scanned][0]["mid"], self.mid)
-            with self.assertRaises(pymysql.MySQLError):
+            with self.assertRaises(sa_exc.DBAPIError):
                 db.cursor.execute(
                     "UPDATE checkout_quotes SET member_code=%s WHERE quote_code=%s",
                     (self.mid, scanned),
@@ -921,3 +1020,59 @@ class DatabaseTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 302)
         self.login(self.user)
+
+    def test_course_admin_orm_pages(self):
+        from course_data import TABLES
+
+        client = app.test_client()
+        login = client.get("/course/")
+        token = re.search('name="csrf" value="([^"]+)"', login.text)[1]
+        response = client.post(
+            "/course/", data=dict(username=self.user, password=self.password, csrf=token)
+        )
+        self.assertEqual(response.status_code, 302)
+        pages = ["home"] + ["tables/" + name for name in TABLES]
+        pages.extend("manage/" + kind for kind in (
+            "members", "products", "staff", "tasks", "shifts", "stock", "purchase", "refund"
+        ))
+        pages.extend("advanced/" + section for section in (
+            "reports", "campaigns", "messages", "rules", "adjustments", "reviews", "payments"
+        ))
+        for page in pages:
+            with self.subTest(page=page):
+                response = client.get("/course/" + page)
+                self.assertEqual(response.status_code, 200)
+                if page.startswith("tables/"):
+                    self.assertNotIn("password_hash", response.text)
+                    self.assertNotIn("signing_secret", response.text)
+
+    def test_employee_role_and_task_round_trip(self):
+        from models import Staff, StaffTask
+        from sqlalchemy import select
+
+        with self.client.session_transaction() as s:
+            csrf = s["csrf"]
+        username = "employee-" + token_hex(6)
+        credentials = dict(csrf=csrf, action="create", first_name="Test", last_name="Employee",
+                           email=username + "@example.test", username=username,
+                           password=self.password, job_role="Cashier")
+        self.assertEqual(self.client.post("/staff-accounts", data=credentials).status_code, 302)
+        duplicate = self.client.post("/staff-accounts", data=credentials)
+        self.assertIn("Username or email is already in use.", duplicate.text)
+        with transaction() as db:
+            employee = db.session.scalar(select(Staff).where(Staff.username == username))
+            self.assertEqual(employee.role.role_name, "Cashier")
+            ident = employee.staff_id
+        task = dict(csrf=csrf, action="task", staff_id=ident, title="Check stock", description="Count")
+        self.assertEqual(self.client.post("/staff-accounts", data=task).status_code, 302)
+        with transaction() as db:
+            task_id = db.session.scalar(select(StaffTask.task_id).where(StaffTask.staff_id == ident))
+        client = self.login(username)
+        self.assertIn("Check stock", client.get("/employee").text)
+        with client.session_transaction() as s:
+            token = s["csrf"]
+        url = f"/employee/tasks/{task_id}/complete"
+        self.assertEqual(client.post(url, data=dict(csrf=token)).status_code, 302)
+        self.assertEqual(client.post(url, data=dict(csrf=token)).status_code, 404)
+        with transaction() as db:
+            self.assertEqual(db.session.get(StaffTask, task_id).status, "Completed")

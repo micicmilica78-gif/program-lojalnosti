@@ -1,15 +1,17 @@
 """MariaDB administration for the tables in the loyalty ER model."""
 
+import hmac
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 
-import pymysql
 from flask import abort, redirect, render_template, request, session, url_for
+from sqlalchemy import delete
+from sqlalchemy import exc as sa_exc
 from werkzeug.security import generate_password_hash
 
 from account_auth import csrf_token
 from database import TABLES, transaction
-import hmac
+from models import TABLE_MODELS, Report
 
 
 def verify_form():
@@ -19,9 +21,18 @@ def verify_form():
         abort(400)
 
 
-def columns(db, table):
-    db.cursor.execute(f"SHOW COLUMNS FROM `{table.lower()}`")
-    return {row["Field"]: row for row in db.cursor.fetchall()}
+def columns(table):
+    model = TABLE_MODELS[table.lower()]
+    return {
+        col.name: {
+            "Null": "YES" if col.nullable else "NO",
+            "Default": (
+                str(col.server_default.arg) if col.server_default is not None else None
+            ),
+            "Type": str(col.type).lower(),
+        }
+        for col in model.__table__.columns
+    }
 
 
 # An administrator may not set another administrator's sign-in details: one person
@@ -35,7 +46,8 @@ def form_fields(table, editing, own):
     key, fields = TABLES[table]
     return [
         f
-        for f in fields.split() + ([key] if table == "Membership_Cards" and not editing else [])
+        for f in fields.split()
+        + ([key] if table == "Membership_Cards" and not editing else [])
         if own or f not in CREDENTIALS.get(table, ())
     ]
 
@@ -103,7 +115,11 @@ def page(table=None):
     if table:
         context.update(
             page_title=table.replace("_", " "),
-            page_description="Editable table." if table in {"Administrators", "Reports"} else "Read-only table.",
+            page_description=(
+                "Editable table."
+                if table in {"Administrators", "Reports"}
+                else "Read-only table."
+            ),
         )
     return context
 
@@ -133,7 +149,7 @@ def install_management(app):
         )
         try:
             with transaction() as db:
-                metadata = columns(db, table) if editable else {}
+                metadata = columns(table) if editable else {}
                 if request.method == "POST":
                     verify_form()
                     action = request.form.get("action")
@@ -143,8 +159,8 @@ def install_management(app):
                             abort(403)
                         if request.form.get("confirm") != "yes":
                             raise ValueError("Confirm deletion first.")
-                        db.cursor.execute(
-                            f"DELETE FROM `{table.lower()}` WHERE `{key}`=%s", (record_id,)
+                        db.session.execute(
+                            delete(Report).where(Report.report_id == record_id)
                         )
                     elif action == "save":
                         values = parse_fields(table, metadata, bool(record_id), own)
@@ -187,8 +203,13 @@ def install_management(app):
                 )
         except (ValueError, InvalidOperation):
             error = "Check required fields and their values."
-        except pymysql.IntegrityError:
+        except sa_exc.IntegrityError:
             error = "The change conflicts with an existing record or relationship."
-        except pymysql.MySQLError:
+        except sa_exc.DBAPIError:
             return "Database unavailable.", 503
-        return render_template("database_error.html", error=error, table=table, **page(table)), 400
+        return (
+            render_template(
+                "database_error.html", error=error, table=table, **page(table)
+            ),
+            400,
+        )

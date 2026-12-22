@@ -3,15 +3,21 @@
 import json
 from datetime import datetime
 from decimal import Decimal
-from loyalty import Program, member, wallet
-import normalized_catalog
-from database import TABLES
+
+import sqlalchemy as sa
+from sqlalchemy.dialects.mysql import insert
+
 import membership_store
-import sales_store
+import models
+import normalized_catalog
 import offers_store
 import operations_store
-from records import References, fields, project, rows, update, stamp
 import relational_sections
+import sales_store
+from database import TABLES
+from loyalty import Program, member, wallet
+from orm import add, projection, rows
+from records import References, fields, project, stamp, update
 
 
 def dump(value):
@@ -52,7 +58,7 @@ def packed(value, columns):
 class ProgramStore:
     def __init__(self, db, admin_id):
         self.db = db
-        self.c = db.cursor
+        self.c = db.session
         self.admin_id = admin_id
         self.ids = {}
         self.orders = {}
@@ -87,9 +93,9 @@ class ProgramStore:
         rewards = {}
         for r in rows(
             c,
-            "SELECT r.*,mc.category_name AS match_category_name FROM rewards r "
-            f"{offers_store.REWARD_CATEGORY} "
-            "WHERE r.sku IS NOT NULL AND r.offer_version IS NOT NULL",
+            offers_store.reward_projection(models.Reward).where(
+                models.Reward.sku.is_not(None), models.Reward.offer_version.is_not(None)
+            ),
         ):
             data = offers_store.reward_match(
                 r, membership_store.bools(project(r, offers_store.REWARD), "active")
@@ -107,7 +113,7 @@ class ProgramStore:
             r["product_id"]: membership_store.bools(
                 project(r, offers_store.PRODUCT), "allowed"
             )
-            for r in rows(c, "SELECT * FROM products")
+            for r in rows(c, projection(models.Product))
             if r["sale_percent"] is not None
         }
         return dict(
@@ -123,13 +129,14 @@ class ProgramStore:
     def snapshot(key, value):
         return dump(list(value.items()) if key == "scans" else value)
 
-    def rows(self, sql, *params):
-        self.c.execute(sql, params)
-        return self.c.fetchall()
-
     def load(self):
         d = Program()
-        settings = self.rows("SELECT * FROM program_settings WHERE id=1 FOR UPDATE")[0]
+        settings = rows(
+            self.c,
+            projection(models.ProgramSettings)
+            .where(models.ProgramSettings.id == 1)
+            .with_for_update(),
+        )[0]
         self.config = {"day": stamp(settings["business_day"])}
         ref = self.ref = References(self.c)
         for name, field in dict(
@@ -295,12 +302,31 @@ class ProgramStore:
                 store_name=d.stores["primary"],
                 store_id="primary",
             )
-            for r in self.rows(
-                "SELECT admin_id,admin_first_name,admin_last_name,admin_email,username FROM administrators"
+            for r in rows(
+                self.c,
+                sa.select(
+                    models.Administrator.admin_id,
+                    models.Administrator.admin_first_name,
+                    models.Administrator.admin_last_name,
+                    models.Administrator.admin_email,
+                    models.Administrator.username,
+                ),
             )
         ]
-        for r in self.rows(
-            "SELECT s.staff_id,s.first_name,s.last_name,s.email,s.status,r.role_name,s.sales_channel_id FROM staff s JOIN staff_roles r ON r.role_id=s.role_id ORDER BY s.staff_id"
+        staff = models.Staff
+        for r in rows(
+            self.c,
+            sa.select(
+                staff.staff_id,
+                staff.first_name,
+                staff.last_name,
+                staff.email,
+                staff.status,
+                models.StaffRole.role_name,
+                staff.sales_channel_id,
+            )
+            .join(staff.role)
+            .order_by(staff.staff_id),
         ):
             store_key = next(
                 (k for k, cid in self.branch.items() if cid == r["sales_channel_id"]),
@@ -558,8 +584,8 @@ class ProgramStore:
             if data != self.products[sku]["program_data"]:
                 update(
                     self.c,
-                    "products",
-                    "product_id",
+                    models.Product,
+                    models.Product.product_id,
                     self.products[sku]["product_id"],
                     fields(p, offers_store.PRODUCT, ["launch"]),
                 )
@@ -568,29 +594,24 @@ class ProgramStore:
             data = dump(r)
             if row and row["program_data"] == data:
                 continue
-            columns = (
-                "membership_tier_id,reward_name,points_required,valid_from,valid_to,sku"
+            values = dict(
+                membership_tier_id=self.tiers[int(r["tier"])]["membership_tier_id"],
+                reward_name=r["name"],
+                points_required=r["points"],
+                valid_from=r["start"],
+                valid_to=r["end"],
             )
-            updates = ",".join(f"{k}=VALUES({k})" for k in columns.split(",")[:-1])
-            args = (
-                self.tiers[int(r["tier"])]["membership_tier_id"],
-                r["name"],
-                r["points"],
-                r["start"],
-                r["end"],
-                sku,
-            )
+            stmt = insert(models.Reward).values(sku=sku, **values)
             self.c.execute(
-                f"INSERT INTO rewards({columns}) VALUES({','.join(['%s'] * len(args))}) ON DUPLICATE KEY UPDATE {updates}",
-                args,
+                stmt.on_duplicate_key_update({k: stmt.inserted[k] for k in values})
             )
-            reward_id = self.rows("SELECT reward_id FROM rewards WHERE sku=%s", sku)[0][
-                "reward_id"
-            ]
+            reward_id = self.c.scalar(
+                sa.select(models.Reward.reward_id).where(models.Reward.sku == sku)
+            )
             update(
                 self.c,
-                "rewards",
-                "reward_id",
+                models.Reward,
+                models.Reward.reward_id,
                 reward_id,
                 dict(
                     fields(r, offers_store.REWARD),
@@ -683,9 +704,17 @@ class ProgramStore:
                 or row.get("transaction_status") != t["status"]
                 or row.get("amount") != t["amount_rsd"]
             ):
-                self.c.execute(
-                    "UPDATE transactions SET order_ref=%s,event_ref=%s,amount=%s,transaction_status=%s WHERE transaction_id=%s",
-                    (o["id"], o["key"], t["amount_rsd"], t["status"], pk),
+                update(
+                    self.c,
+                    models.Transaction,
+                    models.Transaction.transaction_id,
+                    pk,
+                    dict(
+                        order_ref=o["id"],
+                        event_ref=o["key"],
+                        amount=t["amount_rsd"],
+                        transaction_status=t["status"],
+                    ),
                 )
                 sales_store.save_order(self.ref, pk, o)
             for u in o["units"]:
@@ -709,8 +738,8 @@ class ProgramStore:
                     )
                     update(
                         self.c,
-                        "transaction_items",
-                        "unit_ref",
+                        models.TransactionItem,
+                        models.TransactionItem.unit_ref,
                         item["id"],
                         dict(recheck_position=i),
                     )
@@ -718,16 +747,25 @@ class ProgramStore:
             if not r["cash"]:
                 continue
             pk = self.orders[r["order"]]["transaction_id"]
-            balance = self.rows(
-                "SELECT amount-COALESCE((SELECT SUM(refund_amount) FROM refund_details WHERE transaction_id=%s),0) AS remaining FROM transactions WHERE transaction_id=%s FOR UPDATE",
-                pk,
-                pk,
-            )[0]["remaining"]
+            refunded = (
+                sa.select(sa.func.sum(models.RefundDetails.refund_amount))
+                .where(models.RefundDetails.transaction_id == pk)
+                .scalar_subquery()
+            )
+            balance = self.c.scalar(
+                sa.select(models.Transaction.amount - sa.func.coalesce(refunded, 0))
+                .where(models.Transaction.transaction_id == pk)
+                .with_for_update()
+            )
             if r["cash"] > balance:
                 raise ValueError("Refund exceeds remaining payment")
-            self.c.execute(
-                "INSERT INTO refunds(refund_amount,refund_date,unit_ref,reason) VALUES(%s,%s,%s,%s)",
-                (r["cash"], local(r["date"]), r["unit"], r["reason"]),
+            add(
+                self.c,
+                models.Refund,
+                refund_amount=r["cash"],
+                refund_date=local(r["date"]),
+                unit_ref=r["unit"],
+                reason=r["reason"],
             )
 
     def save_events(self, d):
@@ -745,61 +783,61 @@ class ProgramStore:
             if e["reason"] == "Purchase" and order:
                 purchase = next(o for o in d.orders if o["id"] == ref.rsplit("-", 1)[0])
                 tier = self.tiers[purchase["level"]]["membership_tier_id"]
-                rule = self.rows(
-                    "SELECT rule_id FROM calculation_rules WHERE membership_tier_id=%s AND points_per_unit=%s ORDER BY rule_id DESC LIMIT 1",
-                    tier,
-                    Decimal(purchase["rate"]) / 10000,
+                rate = models.CalculationRule
+                rule = self.c.scalar(
+                    sa.select(rate.rule_id)
+                    .where(
+                        rate.membership_tier_id == tier,
+                        rate.points_per_unit == Decimal(purchase["rate"]) / 10000,
+                    )
+                    .order_by(rate.rule_id.desc())
+                    .limit(1)
                 )
-                rule = rule[0]["rule_id"] if rule else None
             # A merged member can return an item from the previous account.
             if (
                 pk
-                and self.rows(
-                    "SELECT member_id FROM transactions WHERE transaction_id=%s", pk
-                )[0]["member_id"]
+                and self.c.scalar(
+                    sa.select(models.Transaction.member_id).where(
+                        models.Transaction.transaction_id == pk
+                    )
+                )
                 != mid
             ):
                 pk = None
-            columns = "direct_member_id,transaction_id,rule_id,change_type,points_amount,change_date,event_ref"
             extra = membership_store.event_fields(self.ref, e, order, pk)
-            columns += "," + ",".join(extra)
-            args = (
-                None if pk else mid,
-                None if extra["item_ref"] else pk,
-                rule,
-                e["type"],
-                e["points_change"],
-                when,
-                e["id"],
-                *extra.values(),
+            change = add(
+                self.c,
+                models.PointChange,
+                direct_member_id=None if pk else mid,
+                transaction_id=None if extra["item_ref"] else pk,
+                rule_id=rule,
+                change_type=e["type"],
+                points_amount=e["points_change"],
+                change_date=when,
+                event_ref=e["id"],
+                **extra,
             )
-            self.c.execute(
-                f"INSERT INTO point_changes({columns}) VALUES({','.join(['%s'] * len(args))})",
-                args,
-            )
-            change = self.c.lastrowid
             membership_store.write_allocations(
-                self.c, "change_id", change, e["allocations"]
+                self.c, "change_id", change.change_id, e["allocations"]
             )
             if e["type"] == "Reward":
-                self.c.execute(
-                    "INSERT INTO reward_claims(reward_id,change_id) VALUES(%s,%s)",
-                    (
-                        self.rewards[e["reward_id"]]["reward_id"],
-                        change,
-                    ),
+                add(
+                    self.c,
+                    models.RewardClaim,
+                    reward_id=self.rewards[e["reward_id"]]["reward_id"],
+                    change=change,
                 )
             elif e["type"] == "Discount":
-                self.c.execute(
-                    "INSERT INTO discount_claims(change_id) VALUES(%s)", (change,)
-                )
+                add(self.c, models.DiscountClaim, change=change)
         # One aggregate checks every wallet, including merged and newly opened accounts.
-        balances = {
-            row["member_id"]: row["net"]
-            for row in self.rows(
-                "SELECT member_id, SUM(points_amount) AS net FROM points_ledger GROUP BY member_id"
-            )
-        }
+        ledger = models.PointsLedger
+        balances = dict(
+            self.c.execute(
+                sa.select(ledger.member_id, sa.func.sum(ledger.points_amount)).group_by(
+                    ledger.member_id
+                )
+            ).all()
+        )
         for mid, m in d.members.items():
             if balances.get(self.ids[mid], 0) != wallet(m)["net"]:
                 raise ValueError("Ledger and wallet must reconcile")

@@ -1,19 +1,20 @@
 """Member details, point grants, allocation trails and ledger projections."""
 
+import models
+from loyalty import shift
+from orm import projection, rows
 from records import (
-    rows,
+    clock,
+    dt,
+    epoch,
+    fields,
     grouped,
-    update,
+    project,
     put,
     replace_rows,
     stamp,
-    dt,
-    clock,
-    epoch,
-    project,
-    fields,
+    update,
 )
-from loyalty import shift
 
 M = dict(
     id="member_code",
@@ -50,9 +51,9 @@ def bools(d, *keys):
 def allocations(c, owner):
     return grouped(
         c,
-        "point_allocations",
-        owner,
-        "sequence_no",
+        models.PointAllocation,
+        getattr(models.PointAllocation, owner),
+        models.PointAllocation.sequence_no,
         lambda r: bools(project(r, A), "protected", "expired"),
     )
 
@@ -60,8 +61,8 @@ def allocations(c, owner):
 def write_allocations(c, owner, pk, parts):
     replace_rows(
         c,
-        "point_allocations",
-        owner,
+        models.PointAllocation,
+        getattr(models.PointAllocation, owner),
         pk,
         [dict(fields(x, A), sequence_no=i, **{owner: pk}) for i, x in enumerate(parts)],
     )
@@ -71,9 +72,9 @@ def members(ref, d):
     c = ref.c
     hist = grouped(
         c,
-        "membership_history",
-        "member_id",
-        "sequence_no",
+        models.MembershipHistory,
+        models.MembershipHistory.member_id,
+        models.MembershipHistory.sequence_no,
         lambda r: [
             stamp(r["changed_on"]),
             ref.codes[ref.level(r["previous_tier_id"])],
@@ -84,9 +85,9 @@ def members(ref, d):
     )
     opening = grouped(
         c,
-        "opening_purchases",
-        "member_id",
-        "sequence_no",
+        models.OpeningPurchase,
+        models.OpeningPurchase.member_id,
+        models.OpeningPurchase.sequence_no,
         lambda r: dict(
             reference=r["receipt_reference"],
             date=stamp(r["delivered_on"]),
@@ -95,9 +96,9 @@ def members(ref, d):
     )
     students = grouped(
         c,
-        "student_verifications",
-        "member_id",
-        "sequence_no",
+        models.StudentVerification,
+        models.StudentVerification.member_id,
+        models.StudentVerification.sequence_no,
         lambda r: [
             stamp(r["verified_at"]),
             r["evidence"],
@@ -125,14 +126,22 @@ def members(ref, d):
             g["coverage"] = coverage[g["id"]]
         return g
 
-    grants = grouped(c, "point_grants", "member_id", "sequence_no", grant)
+    grants = grouped(
+        c,
+        models.PointGrant,
+        models.PointGrant.member_id,
+        models.PointGrant.sequence_no,
+        grant,
+    )
     choices = {}
     for _, mid, kind, ch, status, *rest in reversed(d.consent_log):
         choices[mid, kind, ch] = status == "Granted"
     out = {}
     member_rows = rows(
         c,
-        "SELECT * FROM members WHERE member_code IS NOT NULL ORDER BY merge_sequence,member_id",
+        projection(models.Member)
+        .where(models.Member.member_code.is_not(None))
+        .order_by(models.Member.merge_sequence, models.Member.member_id),
     )
     children = {}
     for r in member_rows:
@@ -185,8 +194,8 @@ def save_member(ref, pk, m):
     card = m.get("card") or {}
     update(
         c,
-        "members",
-        "member_id",
+        models.Member,
+        models.Member.member_id,
         pk,
         dict(
             fields(m, M, ["ended", "review_due"]),
@@ -198,13 +207,13 @@ def save_member(ref, pk, m):
         ),
     )
     for i, child in enumerate(m.get("linked", [])):
-        c.execute(
-            "UPDATE members SET merge_sequence=%s WHERE member_code=%s", (i, child)
+        update(
+            c, models.Member, models.Member.member_code, child, {"merge_sequence": i}
         )
     replace_rows(
         c,
-        "membership_history",
-        "member_id",
+        models.MembershipHistory,
+        models.MembershipHistory.member_id,
         pk,
         [
             dict(
@@ -221,8 +230,8 @@ def save_member(ref, pk, m):
     )
     replace_rows(
         c,
-        "student_verifications",
-        "member_id",
+        models.StudentVerification,
+        models.StudentVerification.member_id,
         pk,
         [
             dict(
@@ -237,8 +246,8 @@ def save_member(ref, pk, m):
     )
     replace_rows(
         c,
-        "opening_purchases",
-        "member_id",
+        models.OpeningPurchase,
+        models.OpeningPurchase.member_id,
         pk,
         [
             dict(
@@ -263,7 +272,7 @@ def save_grants(ref, pk, m):
         partner = source == "Partner"
         put(
             c,
-            "point_grants",
+            models.PointGrant,
             dict(
                 fields(g, G),
                 member_id=pk,
@@ -289,9 +298,17 @@ def ledger(ref):
     out = {}
     for r in rows(
         c,
-        """SELECT p.*,t.order_ref,r.sku FROM point_balances p
-       LEFT JOIN transactions t USING(transaction_id) LEFT JOIN reward_claims a USING(change_id)
-       LEFT JOIN rewards r USING(reward_id) WHERE p.event_ref IS NOT NULL""",
+        projection(models.PointBalance, models.Transaction.order_ref, models.Reward.sku)
+        .outerjoin(
+            models.Transaction,
+            models.Transaction.transaction_id == models.PointBalance.transaction_id,
+        )
+        .outerjoin(
+            models.RewardClaim,
+            models.RewardClaim.change_id == models.PointBalance.change_id,
+        )
+        .outerjoin(models.RewardClaim.reward)
+        .where(models.PointBalance.event_ref.is_not(None)),
     ):
         pk = r["change_id"]
         after = int(r["balance_after"])

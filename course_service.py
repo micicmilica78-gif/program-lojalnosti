@@ -2,17 +2,29 @@
 
 from contextlib import contextmanager
 from uuid import uuid4
-from flask import session, request
+
+from flask import request, session
+from sqlalchemy import select, update
+
+from course_data import field, insert, number
 from database import Repository
-from course_data import field, number, one, insert
 from loyalty import check, member
 from loyalty_service import ProgramStore
+from models import (
+    Member,
+    SalesChannel,
+    Transaction,
+    TransactionItem,
+    UserAccount,
+    WorkflowEvent,
+)
+from orm import one
 
 
 @contextmanager
-def program(cursor, *, save=True):
+def program(c, *, save=True):
     admin = session["identity"] if session["role"] == "admin" else None
-    store = ProgramStore(Repository(cursor), admin)
+    store = ProgramStore(Repository(c), admin)
     domain = store.load()
     domain.actor = session["username"]
     yield store, domain
@@ -56,12 +68,17 @@ def register(c, username, email, password_hash):
         domain.log("Member registered", mid)
     pk = store.ids[mid]
     c.execute(
-        "UPDATE members SET member_first_name=%s,member_last_name=%s,member_address=%s WHERE member_id=%s",
-        (first, last, request.form.get("address", "")[:255], pk),
+        update(Member)
+        .where(Member.member_id == pk)
+        .values(
+            member_first_name=first,
+            member_last_name=last,
+            member_address=request.form.get("address", "")[:255],
+        )
     )
     insert(
         c,
-        "user_accounts",
+        UserAccount,
         dict(
             member_id=pk,
             admin_id=session["identity"],
@@ -72,11 +89,12 @@ def register(c, username, email, password_hash):
     )
 
 
-def inventory_channel(cursor, cid):
+def inventory_channel(c, cid):
     row = one(
-        cursor,
-        "SELECT sales_channel_id FROM sales_channels WHERE sales_channel_id=%s AND channel_type='Store'",
-        (cid,),
+        c,
+        select(SalesChannel.sales_channel_id).where(
+            SalesChannel.sales_channel_id == cid, SalesChannel.channel_type == "Store"
+        ),
     )
     check(row, "Select a stocking location.")
     return cid
@@ -147,7 +165,7 @@ def purchase(c):
     if outcome != "Successful":
         insert(
             c,
-            "workflow_events",
+            WorkflowEvent,
             dict(
                 event_type=(
                     "payment_incident" if outcome == "Uncertain" else "payment_declined"
@@ -163,9 +181,9 @@ def purchase(c):
 def refund(c):
     row = one(
         c,
-        """SELECT i.unit_ref,t.order_ref FROM transaction_items i
-        JOIN transactions t USING(transaction_id) WHERE i.transaction_item_id=%s""",
-        (number("item"),),
+        select(TransactionItem.unit_ref, Transaction.order_ref)
+        .join(TransactionItem.transaction)
+        .where(TransactionItem.transaction_item_id == number("item")),
     )
     check(row, "Unknown item.")
     with program(c) as (_, domain):

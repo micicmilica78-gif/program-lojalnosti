@@ -1,7 +1,9 @@
 """Versioned campaigns, price offers, rewards and program settings."""
 
-from records import rows, grouped, put, update, project, fields, dt, stamp
+import models as m
 from membership_store import bools
+from orm import projection, rows
+from records import dt, fields, grouped, project, put, sequence_number, stamp, update
 
 CAMPAIGN = dict(
     id="campaign_code",
@@ -55,11 +57,14 @@ ARCHIVE = dict(
     start="starts_on",
     end="ends_on",
 )
+
+
 # A reward names its compatible category in the program; the tables store the
 # category id, so renaming a category keeps the link (schema 8).
-REWARD_CATEGORY = (
-    "LEFT JOIN product_categories mc ON mc.category_id=r.matching_category_id"
-)
+def reward_projection(model):
+    return projection(
+        model, m.ProductCategory.category_name.label("match_category_name")
+    ).outerjoin(model.matching_category)
 
 
 def reward_match(row, x):
@@ -111,7 +116,7 @@ NOTICES = ["sales", "inventory", "loyalty", "security"]
 
 def load_versions(ref, d, settings):
     c = ref.c
-    rules = rows(c, "SELECT * FROM program_rules ORDER BY revision_no")
+    rules = rows(c, projection(m.ProgramRule).order_by(m.ProgramRule.revision_no))
 
     def tier(r):
         idx = ref.level(r["tier_id"])
@@ -123,7 +128,9 @@ def load_versions(ref, d, settings):
             birthday=r["birthday_points"],
         )
 
-    tiers = grouped(c, "tier_history", "version_code", "tier_id", tier)
+    tiers = grouped(
+        c, m.TierHistory, m.TierHistory.version_code, m.TierHistory.tier_id, tier
+    )
     for row in rules:
         rule = bools(project(row, RULE), "warranty_for_shipping")
         if row["version_code"] == settings["active_version"]:
@@ -134,7 +141,9 @@ def load_versions(ref, d, settings):
             )
     for r in rows(
         c,
-        "SELECT * FROM rule_proposals ORDER BY CAST(SUBSTRING_INDEX(proposal_code,'-',-1) AS UNSIGNED) DESC",
+        projection(m.RuleProposal).order_by(
+            sequence_number(m.RuleProposal.proposal_code).desc()
+        ),
     ):
         proposal = bools(project(r, PROPOSAL), "warranty_for_shipping")
         proposal["level"] = ref.level(r["tier_id"])
@@ -161,9 +170,9 @@ def load_versions(ref, d, settings):
     ref.promotions = {}
     for r in rows(
         c,
-        """SELECT c.*,k.category_name FROM campaigns c
-           LEFT JOIN product_categories k ON k.category_id=c.category_id
-           ORDER BY CAST(SUBSTRING_INDEX(c.campaign_code,'-',-1) AS UNSIGNED),c.revision""",
+        projection(m.Campaign, m.ProductCategory.category_name)
+        .outerjoin(m.Campaign.category)
+        .order_by(sequence_number(m.Campaign.campaign_code), m.Campaign.revision),
     ):
         x = bools(project(r, CAMPAIGN), "compatible")
         x.update(
@@ -180,21 +189,21 @@ def load_versions(ref, d, settings):
             archived[r["archive_position"]] = x
     for r in rows(
         c,
-        f"SELECT r.*,mc.category_name AS match_category_name FROM reward_history r {REWARD_CATEGORY}",
+        reward_projection(m.RewardHistory),
     ):
         x = reward_match(r, bools(project(r, ARCHIVE), "active"))
         x.update(tier=ref.level(r["tier_id"]), match_sku=r["matching_sku"] or "")
         archived[r["archive_position"]] = x
     targets = {}
-    for table, col in [("offer_targets", "targets"), ("offer_channels", "channels")]:
-        for r in rows(c, f"SELECT * FROM {table} ORDER BY sequence_no"):
+    for model, col in [(m.OfferTarget, "targets"), (m.OfferChannel, "channels")]:
+        for r in rows(c, projection(model).order_by(model.sequence_no)):
             v = (
                 r["channel_type"]
                 if col == "channels"
                 else str(r["product_id"] or r["category_id"])
             )
             targets.setdefault((r["offer_code"], r["revision"], col), []).append(v)
-    for r in rows(c, "SELECT * FROM price_offers ORDER BY display_order"):
+    for r in rows(c, projection(m.PriceOffer).order_by(m.PriceOffer.display_order)):
         x = project(r, OFFER)
         x.update(start_date=stamp(r["starts_on"]), end_date=stamp(r["ends_on"]))
         for name in ("targets", "channels"):
@@ -214,14 +223,14 @@ def save_versions(ref, d, changed):
         for i, (when, rule, levels) in enumerate(d.rate_history):
             put(
                 c,
-                "program_rules",
+                m.ProgramRule,
                 dict(fields(rule, RULE), superseded_at=dt(when), revision_no=i),
                 True,
             )
             for j, tier in enumerate(levels):
                 put(
                     c,
-                    "tier_history",
+                    m.TierHistory,
                     dict(
                         version_code=rule["version"],
                         tier_id=ref.tier(j),
@@ -231,14 +240,14 @@ def save_versions(ref, d, changed):
                     ),
                     True,
                 )
-        put(c, "program_rules", fields(d.rules, RULE), True)
+        put(c, m.ProgramRule, fields(d.rules, RULE), True)
     if changed("rule_changes", "simulations"):
         for x, s in zip(d.rule_changes, d.simulations, strict=True):
             if s[8] != x["id"]:
                 raise ValueError("Mismatched rule and simulation")
             put(
                 c,
-                "rule_proposals",
+                m.RuleProposal,
                 dict(
                     fields(x, PROPOSAL, ["approved_at"]),
                     tier_id=ref.tier(x["level"]),
@@ -261,11 +270,11 @@ def save_versions(ref, d, changed):
                 archive_position=archived,
                 rate_bps=x.get("rate_bps", x["pct"] * 100),
             )
-            put(c, "campaigns", r, True)
+            put(c, m.Campaign, r, True)
         elif "targets" in x:
             put(
                 c,
-                "price_offers",
+                m.PriceOffer,
                 dict(
                     fields(x, OFFER),
                     starts_on=x["start_date"] or None,
@@ -278,7 +287,7 @@ def save_versions(ref, d, changed):
             for i, value in enumerate(x["targets"]):
                 put(
                     c,
-                    "offer_targets",
+                    m.OfferTarget,
                     dict(
                         offer_code=x["id"],
                         revision=x["version"],
@@ -291,7 +300,7 @@ def save_versions(ref, d, changed):
             for i, value in enumerate(x["channels"]):
                 put(
                     c,
-                    "offer_channels",
+                    m.OfferChannel,
                     dict(
                         offer_code=x["id"],
                         revision=x["version"],
@@ -303,7 +312,7 @@ def save_versions(ref, d, changed):
         else:
             put(
                 c,
-                "reward_history",
+                m.RewardHistory,
                 dict(
                     fields(x, ARCHIVE),
                     tier_id=ref.tier(x["tier"]),
@@ -330,7 +339,10 @@ def preferences(c, d, settings):
     )
     for r in rows(
         c,
-        "SELECT * FROM administrators WHERE display_name IS NOT NULL OR notify_sales IS NOT NULL",
+        projection(m.Administrator).where(
+            m.Administrator.display_name.is_not(None)
+            | m.Administrator.notify_sales.is_not(None)
+        ),
     ):
         data = d.preferences.setdefault(str(r["admin_id"]), {})
         if r["display_name"] is not None:
@@ -348,8 +360,8 @@ def save_settings(ref, d):
     business = d.preferences.get("business", {})
     update(
         c,
-        "program_settings",
-        "id",
+        m.ProgramSettings,
+        m.ProgramSettings.id,
         1,
         dict(
             business_day=d.stamp,
@@ -381,4 +393,4 @@ def save_settings(ref, d):
             )
         if "notifications" in data:
             values.update({"notify_" + n: n in data["notifications"] for n in NOTICES})
-        update(c, "administrators", "admin_id", int(k), values)
+        update(c, m.Administrator, m.Administrator.admin_id, int(k), values)

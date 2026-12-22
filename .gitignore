@@ -25,3 +25,6 @@ _backups/
 
 # Logs
 *.log
+
+# Local XAMPP export with account data. Use the sanitized seed in database/.
+/database/loyalty_xampp.sql

@@ -39,8 +39,7 @@ def unlock(error):
 
 def setup(case):
     staff_db = MagicMock()
-    staff_db.cursor.fetchone.return_value = {'present': 1}
-    staff_db.cursor.fetchall.return_value = []
+    staff_db.session.execute.return_value.mappings.return_value = []
     staff_patch = patch('staff_accounts.transaction', return_value=nullcontext(staff_db))
     staff_patch.start()
     case.addCleanup(staff_patch.stop)

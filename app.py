@@ -4,7 +4,7 @@ from functools import wraps
 import os
 import secrets
 
-import pymysql
+from sqlalchemy import exc as sa_exc
 from werkzeug.middleware.dispatcher import DispatcherMiddleware
 from course_app import app as course_app
 from db_management import install_management
@@ -14,7 +14,7 @@ from flask import Flask, redirect, render_template, request, session, url_for
 
 from workspace import current, install
 from loyalty import ROLES
-from catalog import save_catalog
+from catalog import CATEGORY_NAME_LIMIT, save_catalog
 from settings_service import account_settings
 from staff_accounts import install_staff
 
@@ -560,6 +560,7 @@ def categories_page():
         "modules/items/categories.html",
         "items",
         "Categories",
+        category_name_limit=CATEGORY_NAME_LIMIT,
         product_categories=current().categories,
         products=current().catalog(current().products),
     )
@@ -907,13 +908,13 @@ install_staff(app)
 # response rolls back the request transaction, so nothing is saved partially.
 
 
-@app.errorhandler(pymysql.IntegrityError)
+@app.errorhandler(sa_exc.IntegrityError)
 def database_conflict(error):
-    app.logger.warning("Database constraint rejected a change: %s", error.args[0])
+    app.logger.warning("Database constraint rejected a change: %s", error.orig.args[0])
     return "The change conflicts with related records. Nothing was saved.", 409
 
 
-@app.errorhandler(pymysql.MySQLError)
+@app.errorhandler(sa_exc.DBAPIError)
 def database_unavailable(error):
     app.logger.error("Database error: %s", type(error).__name__)
     return "Database unavailable. Check that MariaDB is running.", 503

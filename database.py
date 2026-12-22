@@ -1,11 +1,17 @@
-"""MariaDB access for the loyalty model. Connections are scoped to transactions."""
+"""SQLAlchemy ORM repository for the loyalty model. One session per transaction."""
 
 import os
 from contextlib import contextmanager
+from functools import cached_property
 from pathlib import Path
 
-import pymysql
+import sqlalchemy as sa
+from sqlalchemy.orm import Session
+
+import models as m
 import normalized_catalog
+from orm import add, one, projection, rows
+from sql_access import Query, engine_for
 
 # Identifiers are selected only from this allowlist.
 TABLES = {
@@ -78,86 +84,52 @@ def database_name():
 
 
 def connect(name=None, *, multi=False):
-    return pymysql.connect(
-        client_flag=pymysql.constants.CLIENT.MULTI_STATEMENTS if multi else 0,
-        unix_socket=os.getenv("LOYALTY_DB_SOCKET"),
-        host=os.getenv("LOYALTY_DB_HOST", "127.0.0.1"),
-        port=int(os.getenv("LOYALTY_DB_PORT", "3306")),
-        user=os.getenv("LOYALTY_DB_USER", "root"),
-        password=os.getenv("LOYALTY_DB_PASSWORD", ""),
-        database=name or database_name(),
-        charset="utf8mb4",
-        cursorclass=pymysql.cursors.DictCursor,
-        autocommit=False,
-        connect_timeout=5,
-        init_command="SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED",
-    )
+    return engine_for(name or database_name(), multi=multi).connect()
 
 
 @contextmanager
 def transaction():
-    connection = connect()
-    try:
-        with connection.cursor() as cursor:
-            yield Repository(cursor)
-        connection.commit()
-    except Exception:
-        try:
-            connection.rollback()
-        except pymysql.MySQLError:
-            pass
-        raise
-    finally:
-        connection.close()
+    with Session(engine_for(database_name())) as session, session.begin():
+        yield Repository(session)
 
 
 class Repository:
-    def __init__(self, cursor):
-        self.cursor = cursor
+    def __init__(self, session: Session):
+        self.session = session
 
-    @staticmethod
-    def catalog_projection(table):
-        return normalized_catalog.PROJECTIONS.get(table)
+    @cached_property
+    def cursor(self):
+        """Administrative SQL checks share the session's transaction."""
+        return Query(self.session.connection())
 
     @staticmethod
     def _table(table):
         key, fields = TABLES[table]
         return key, set(fields.split())
 
-    def list(self, table, filters=None):
+    def _select(self, table, filters):
         key, fields = self._table(table)
-        filters = filters or {}
         if not set(filters) <= fields | {key}:
             raise ValueError("Unknown filter")
-        clauses = [f"`{field}` <=> %s" for field in filters]
-        where = " WHERE " + " AND ".join(clauses) if clauses else ""
-        projection = self.catalog_projection(table)
-        if projection:
-            self.cursor.execute(
-                f"SELECT * FROM ({projection}) AS catalog{where} ORDER BY `{key}`",
-                tuple(filters.values()),
-            )
-            return self.cursor.fetchall()
-        self.cursor.execute(
-            f"SELECT * FROM `{table.lower()}`{where} ORDER BY `{key}`",
-            tuple(filters.values()),
-        )
-        return self.cursor.fetchall()
+        if table in normalized_catalog.PROJECTIONS:
+            source = normalized_catalog.PROJECTIONS[table].subquery()
+            stmt = sa.select(source)
+            columns = source.c
+        else:
+            model = m.MODELS[table.lower()]
+            stmt = projection(model)
+            columns = {field: getattr(model, field) for field in fields | {key}}
+        for field, value in filters.items():
+            stmt = stmt.where(columns[field].is_not_distinct_from(value))
+        return stmt.order_by(columns[key])
+
+    def list(self, table, filters=None):
+        return rows(self.session, self._select(table, filters or {}))
 
     def get(self, table, key_value, *, for_update=False):
         key, _ = self._table(table)
-        suffix = " FOR UPDATE" if for_update else ""
-        projection = self.catalog_projection(table)
-        if projection:
-            self.cursor.execute(
-                f"SELECT * FROM ({projection}) AS catalog WHERE `{key}`=%s{suffix}",
-                (key_value,),
-            )
-            return self.cursor.fetchone()
-        self.cursor.execute(
-            f"SELECT * FROM `{table.lower()}` WHERE `{key}` = %s{suffix}", (key_value,)
-        )
-        return self.cursor.fetchone()
+        stmt = self._select(table, {key: key_value})
+        return one(self.session, stmt.with_for_update() if for_update else stmt)
 
     def insert(self, table, values):
         key, fields = self._table(table)
@@ -165,35 +137,28 @@ class Repository:
             {key} if table == "Membership_Cards" else set()
         ):
             raise ValueError("Invalid insert fields")
-        if self.catalog_projection(table) and table != "Order_Units":
-            return normalized_catalog.write(self.cursor, table, values)
-        columns = ", ".join(f"`{field}`" for field in values)
-        placeholders = ", ".join(["%s"] * len(values))
-        self.cursor.execute(
-            f"INSERT INTO `{table.lower()}` ({columns}) VALUES ({placeholders})",
-            tuple(values.values()),
-        )
-        return values[key] if table == "Membership_Cards" else self.cursor.lastrowid
+        if table in normalized_catalog.PROJECTIONS:
+            return normalized_catalog.write(self.session, table, values)
+        obj = add(self.session, m.TABLE_MODELS[table.lower()], **values)
+        return getattr(obj, key)
 
     def update(self, table, key_value, values):
         key, fields = self._table(table)
         if not values or not set(values) <= fields:
             raise ValueError("Invalid update fields")
-        if self.catalog_projection(table) and table != "Order_Units":
-            return normalized_catalog.write(self.cursor, table, values, key_value)
-        assignments = ", ".join(f"`{field}` = %s" for field in values)
-        self.cursor.execute(
-            f"UPDATE `{table.lower()}` SET {assignments} WHERE `{key}` = %s",
-            (*values.values(), key_value),
-        )
-        return self.cursor.rowcount
+        if table in normalized_catalog.PROJECTIONS:
+            return normalized_catalog.write(self.session, table, values, key_value)
+        model = m.TABLE_MODELS[table.lower()]
+        stmt = sa.update(model).where(getattr(model, key) == key_value).values(values)
+        return self.session.execute(stmt).rowcount
 
     def points_balance(self, member_id):
-        self.cursor.execute(
-            "SELECT COALESCE(SUM(points_amount), 0) AS balance FROM points_ledger WHERE member_id = %s",
-            (member_id,),
+        ledger = m.PointsLedger
+        return self.session.scalar(
+            sa.select(sa.func.coalesce(sa.func.sum(ledger.points_amount), 0)).where(
+                ledger.member_id == member_id
+            )
         )
-        return self.cursor.fetchone()["balance"]
 
 
 def schema_path():

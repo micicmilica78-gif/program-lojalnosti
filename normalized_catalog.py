@@ -1,156 +1,178 @@
-"""Map application catalog fields onto the existing normalized tables."""
+"""ORM projections between the loyalty catalog and normalized MariaDB tables."""
+
+from sqlalchemy import Integer, cast, func, select, update
+
+from models import (
+    Brand,
+    ItemAmounts,
+    Product,
+    ProductCategory,
+    ProductInventory,
+    ProductVariant,
+    RefundDetails,
+    TransactionItem,
+)
+from orm import add, projection
 
 PROJECTIONS = {
-    "Refunds": "SELECT * FROM refund_details",
-    "Products": """SELECT p.product_id,p.sku,p.product_name AS name,b.brand_name AS brand,
-        c.category_name AS category,CAST(p.price AS SIGNED) AS price,
-        CAST(COALESCE(p.online_price,p.price) AS SIGNED) AS online_price,
-        p.eligible,p.status FROM products p
-        LEFT JOIN brands b ON b.brand_id=p.brand_id
-        JOIN product_categories c ON c.category_id=p.category_id""",
-    "Product_Categories": """SELECT category_id,category_name AS name,
-        COALESCE(description,'') AS description,icon,status FROM product_categories""",
-    "Stock": """SELECT i.inventory_id AS stock_id,i.sales_channel_id,p.sku,i.quantity
-        FROM product_inventory i JOIN products p ON p.product_id=i.product_id""",
-    "Order_Units": """SELECT i.transaction_item_id AS unit_id,i.transaction_id,i.unit_ref,
-        p.sku,i.unit_state,CAST(i.unit_price AS SIGNED) AS paid,CAST(i.eligible AS SIGNED) AS eligible,
-        i.delivered_at FROM item_amounts i
-        JOIN product_variants v ON v.variant_id=i.variant_id
-        JOIN products p ON p.product_id=v.product_id WHERE i.unit_ref IS NOT NULL""",
+    "Refunds": projection(RefundDetails),
+    "Products": select(
+        Product.product_id,
+        Product.sku,
+        Product.product_name.label("name"),
+        Brand.brand_name.label("brand"),
+        ProductCategory.category_name.label("category"),
+        cast(Product.price, Integer).label("price"),
+        cast(func.coalesce(Product.online_price, Product.price), Integer).label(
+            "online_price"
+        ),
+        Product.eligible,
+        Product.status,
+    )
+    .outerjoin(Product.brand)
+    .join(Product.category),
+    "Product_Categories": select(
+        ProductCategory.category_id,
+        ProductCategory.category_name.label("name"),
+        func.coalesce(ProductCategory.description, "").label("description"),
+        ProductCategory.icon,
+        ProductCategory.status,
+    ),
+    "Stock": select(
+        ProductInventory.inventory_id.label("stock_id"),
+        ProductInventory.sales_channel_id,
+        Product.sku,
+        ProductInventory.quantity,
+    ).join(ProductInventory.product),
+    "Order_Units": select(
+        ItemAmounts.transaction_item_id.label("unit_id"),
+        ItemAmounts.transaction_id,
+        ItemAmounts.unit_ref,
+        Product.sku,
+        ItemAmounts.unit_state,
+        cast(ItemAmounts.unit_price, Integer).label("paid"),
+        cast(ItemAmounts.eligible, Integer).label("eligible"),
+        ItemAmounts.delivered_at,
+    )
+    .select_from(ItemAmounts)
+    .join(ProductVariant, ProductVariant.variant_id == ItemAmounts.variant_id)
+    .join(ProductVariant.product)
+    .where(ItemAmounts.unit_ref.is_not(None)),
 }
 
 
-def brand_id(cursor, name):
-    cursor.execute("SELECT brand_id FROM brands WHERE brand_name=%s", (name,))
-    row = cursor.fetchone()
-    if row:
-        return row["brand_id"]
-    cursor.execute("INSERT INTO brands(brand_name) VALUES(%s)", (name,))
-    return cursor.lastrowid
+def brand_id(session, name):
+    pk = session.scalar(select(Brand.brand_id).where(Brand.brand_name == name))
+    return pk if pk is not None else add(session, Brand, brand_name=name).brand_id
 
 
-def category_id(cursor, name):
-    cursor.execute(
-        "SELECT category_id FROM product_categories WHERE category_name=%s", (name,)
+def category_id(session, name):
+    pk = session.scalar(
+        select(ProductCategory.category_id).where(ProductCategory.category_name == name)
     )
-    row = cursor.fetchone()
-    if not row:
+    if pk is None:
         raise ValueError("Unknown category")
-    return row["category_id"]
+    return pk
 
 
-def product_id(cursor, sku):
-    cursor.execute("SELECT product_id FROM products WHERE sku=%s", (sku,))
-    row = cursor.fetchone()
-    if not row:
+def product_id(session, sku):
+    pk = session.scalar(select(Product.product_id).where(Product.sku == sku))
+    if pk is None:
         raise ValueError("Unknown product SKU")
-    return row["product_id"]
+    return pk
 
 
-def write(cursor, table, values, key=None):
+def write(session, table, values, key=None):
     v = dict(values)
-    physical = table.lower()
-    pk = {
-        "Products": "product_id",
-        "Product_Categories": "category_id",
-        "Stock": "inventory_id",
-    }[table]
     if table == "Products":
-        physical = "products"
+        model = Product
         if "name" in v:
             v["product_name"] = v.pop("name")
         if "brand" in v:
-            v["brand_id"] = brand_id(cursor, v.pop("brand"))
+            v["brand_id"] = brand_id(session, v.pop("brand"))
         if "category" in v:
-            v["category_id"] = category_id(cursor, v.pop("category"))
+            v["category_id"] = category_id(session, v.pop("category"))
     elif table == "Product_Categories":
-        physical = "product_categories"
+        model = ProductCategory
         if "name" in v:
             v["category_name"] = v.pop("name")
     elif table == "Stock":
-        physical = "product_inventory"
+        model = ProductInventory
         if "sku" in v:
-            v["product_id"] = product_id(cursor, v.pop("sku"))
+            v["product_id"] = product_id(session, v.pop("sku"))
+    else:
+        raise ValueError("Read-only projection")
+    pk = model.__mapper__.primary_key[0].key
     if key is None:
-        cols = ",".join(f"`{k}`" for k in v)
-        cursor.execute(
-            f'INSERT INTO `{physical}` ({cols}) VALUES ({",".join(["%s"] * len(v))})',
-            tuple(v.values()),
-        )
-        return cursor.lastrowid
-    sets = ",".join(f"`{k}`=%s" for k in v)
-    cursor.execute(
-        f"UPDATE `{physical}` SET {sets} WHERE `{pk}`=%s", (*v.values(), key)
-    )
-    changed = cursor.rowcount
-    if table == "Products":
-        cursor.execute(
-            """UPDATE product_variants v JOIN products p USING(product_id)
-            SET v.status=p.status,v.price=p.price WHERE v.product_id=%s AND v.is_default=1""",
-            (key,),
-        )
+        return getattr(add(session, model, **v), pk)
+    changed = session.execute(
+        update(model).where(getattr(model, pk) == key).values(v)
+    ).rowcount
+    if model is Product:
+        product = session.get(Product, key, populate_existing=True)
+        if product:
+            session.execute(
+                update(ProductVariant)
+                .where(ProductVariant.product_id == key, ProductVariant.is_default == 1)
+                .values(status=product.status, price=product.price)
+            )
     return changed
 
 
-def set_stock(cursor, channel, sku, quantity):
-    pid = product_id(cursor, sku)
-    cursor.execute(
-        "SELECT inventory_id FROM product_inventory WHERE product_id=%s AND sales_channel_id=%s FOR UPDATE",
-        (pid, channel),
+def set_stock(session, channel, sku, quantity):
+    pid = product_id(session, sku)
+    stock = session.scalar(
+        select(ProductInventory)
+        .where(
+            ProductInventory.product_id == pid,
+            ProductInventory.sales_channel_id == channel,
+        )
+        .with_for_update()
     )
-    row = cursor.fetchone()
-    if row:
-        cursor.execute(
-            "UPDATE product_inventory SET quantity=%s WHERE inventory_id=%s",
-            (quantity, row["inventory_id"]),
-        )
-    else:
-        cursor.execute(
-            "INSERT INTO product_inventory(product_id,sales_channel_id,quantity) VALUES(%s,%s,%s)",
-            (pid, channel, quantity),
-        )
+    if stock is None:
+        stock = ProductInventory(product_id=pid, sales_channel_id=channel)
+        session.add(stock)
+    stock.quantity = quantity
+    session.flush()
 
 
-def default_variant(cursor, pid):
-    cursor.execute(
-        "SELECT product_id FROM products WHERE product_id=%s FOR UPDATE", (pid,)
-    )
-    if not cursor.fetchone():
+def default_variant(session, pid):
+    product = session.get(Product, pid, with_for_update=True, populate_existing=True)
+    if product is None:
         raise ValueError("Product not found.")
-    cursor.execute(
-        "SELECT variant_id FROM product_variants WHERE product_id=%s AND is_default=1",
-        (pid,),
-    )
-    existing = cursor.fetchone()
-    if existing:
-        return existing["variant_id"]
-    cursor.execute(
-        """INSERT INTO product_variants(product_id,sku,variant_name,price,status,is_default)
-        SELECT product_id,CONCAT('DEFAULT-',product_id),'Default',price,status,1
-        FROM products WHERE product_id=%s""",
-        (pid,),
-    )
-    return cursor.lastrowid
-
-
-def save_unit(cursor, transaction_id, unit, delivered):
-    pid = product_id(cursor, unit["sku"])
-    cursor.execute(
-        "SELECT transaction_item_id FROM transaction_items WHERE unit_ref=%s",
-        (unit["id"],),
-    )
-    row = cursor.fetchone()
-    values = (unit["state"], delivered)
-    if row:
-        cursor.execute(
-            """UPDATE transaction_items SET unit_state=%s,
-            delivered_at=%s WHERE transaction_item_id=%s""",
-            (*values, row["transaction_item_id"]),
+    existing = session.scalar(
+        select(ProductVariant.variant_id).where(
+            ProductVariant.product_id == pid, ProductVariant.is_default == 1
         )
-        return row["transaction_item_id"]
-    cursor.execute(
-        """INSERT INTO transaction_items(transaction_id,variant_id,quantity,unit_ref,unit_state,delivered_at)
-                    VALUES(%s,%s,1,%s,%s,%s)""",
-        (transaction_id, default_variant(cursor, pid), unit["id"], *values),
     )
-    return cursor.lastrowid
+    if existing is not None:
+        return existing
+    return add(
+        session,
+        ProductVariant,
+        product=product,
+        sku=f"DEFAULT-{pid}",
+        variant_name="Default",
+        price=product.price,
+        status=product.status,
+        is_default=1,
+    ).variant_id
+
+
+def save_unit(session, transaction_id, unit, delivered):
+    pid = product_id(session, unit["sku"])
+    item = session.scalar(
+        select(TransactionItem).where(TransactionItem.unit_ref == unit["id"])
+    )
+    if item is None:
+        item = TransactionItem(
+            transaction_id=transaction_id,
+            variant_id=default_variant(session, pid),
+            quantity=1,
+            unit_ref=unit["id"],
+        )
+        session.add(item)
+    item.unit_state = unit["state"]
+    item.delivered_at = delivered
+    session.flush()
+    return item.transaction_item_id

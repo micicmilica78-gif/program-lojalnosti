@@ -6,8 +6,8 @@ import subprocess
 import time
 from contextlib import contextmanager
 from pathlib import Path
-from database import database_name
-import pymysql
+from database import database_name, connect
+from sqlalchemy import exc as sa_exc
 
 BASE = Path("/Applications/XAMPP/xamppfiles")
 HOME = Path.home() / "Library/Application Support/RS-Loyalty-pr2"
@@ -35,8 +35,8 @@ def configure():
         raise SystemExit("Install XAMPP for macOS first.")
     if SOCKET.exists():
         try:
-            db = pymysql.connect(unix_socket=str(SOCKET), user="root")
-        except pymysql.MySQLError:
+            db = connect("information_schema")
+        except sa_exc.DBAPIError:
             pass
         else:
             db.close()
@@ -83,18 +83,18 @@ def server():
                 if process.poll() is not None:
                     break
                 try:
-                    with pymysql.connect(unix_socket=str(SOCKET), user="root") as db:
-                        with db.cursor() as cur:
-                            cur.execute("SELECT @@datadir, @@socket, @@port")
-                            directory, sock, port = cur.fetchone()
-                            if (
-                                Path(directory).resolve() != DATA.resolve()
-                                or sock != str(SOCKET)
-                                or port != 0
-                            ):
-                                raise RuntimeError("Unexpected database server")
+                    with connect("information_schema") as db:
+                        directory, sock, port = db.exec_driver_sql(
+                            "SELECT @@datadir, @@socket, @@port"
+                        ).one()
+                        if (
+                            Path(directory).resolve() != DATA.resolve()
+                            or sock != str(SOCKET)
+                            or port != 0
+                        ):
+                            raise RuntimeError("Unexpected database server")
                     break
-                except pymysql.MySQLError:
+                except sa_exc.DBAPIError:
                     time.sleep(0.2)
             else:
                 raise SystemExit(f"Startup timed out. See {HOME / 'server.log'}")

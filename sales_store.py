@@ -1,20 +1,25 @@
 """Sale and checkout projections. Store price inputs once and reconstruct totals."""
 
 from collections import defaultdict
+
+import sqlalchemy as sa
+
+import models as m
+from membership_store import allocations, bools
+from orm import add, projection, rows
 from records import (
-    rows,
-    grouped,
-    put,
-    update,
-    replace_rows,
-    stamp,
+    clock,
     dt,
     epoch,
-    clock,
     fields,
+    grouped,
     project,
+    put,
+    replace_rows,
+    sequence_number,
+    stamp,
+    update,
 )
-from membership_store import bools, allocations
 
 LINE = dict(
     name="item_name",
@@ -118,11 +123,23 @@ def items(ref, d):
     ref.rechecks = defaultdict(list)
     for r in rows(
         c,
-        """SELECT i.*,p.sku,t.order_ref,f.refund_date,f.reason AS return_reason
-        FROM transaction_items i JOIN product_variants v USING(variant_id)
-        JOIN products p USING(product_id) JOIN transactions t USING(transaction_id)
-        LEFT JOIN refunds f ON f.unit_ref=i.unit_ref AND f.return_ref IS NOT NULL
-        WHERE i.unit_ref IS NOT NULL ORDER BY i.transaction_item_id""",
+        projection(
+            m.TransactionItem,
+            m.Product.sku,
+            m.Transaction.order_ref,
+            m.Refund.refund_date,
+            m.Refund.reason.label("return_reason"),
+        )
+        .join(m.TransactionItem.variant)
+        .join(m.ProductVariant.product)
+        .join(m.TransactionItem.transaction)
+        .outerjoin(
+            m.Refund,
+            (m.Refund.unit_ref == m.TransactionItem.unit_ref)
+            & m.Refund.return_ref.is_not(None),
+        )
+        .where(m.TransactionItem.unit_ref.is_not(None))
+        .order_by(m.TransactionItem.transaction_item_id),
     ):
         pk = r["transaction_item_id"]
         uid = r["unit_ref"]
@@ -181,20 +198,24 @@ def aggregates(o, units):
 def orders(ref):
     c = ref.c
     notes = grouped(
-        c, "order_notes", "transaction_id", "sequence_no", lambda r: r["reason"]
+        c,
+        m.OrderNote,
+        m.OrderNote.transaction_id,
+        m.OrderNote.sequence_no,
+        lambda r: r["reason"],
     )
     prev = grouped(
         c,
-        "revision_items",
-        "revision_id",
-        "CAST(SUBSTRING_INDEX(unit_ref,'-',-1) AS UNSIGNED)",
+        m.RevisionItem,
+        m.RevisionItem.revision_id,
+        sequence_number(m.RevisionItem.unit_ref),
         lambda r: [r["unit_ref"], r["state"], r["earned_points"], r["used_points"]],
     )
     revisions = grouped(
         c,
-        "order_revisions",
-        "transaction_id",
-        "revision",
+        m.OrderRevision,
+        m.OrderRevision.transaction_id,
+        m.OrderRevision.revision,
         lambda r: dict(
             time=stamp(r["revised_at"]),
             revision=r["revision"],
@@ -205,7 +226,9 @@ def orders(ref):
     out = {}
     for r in rows(
         c,
-        "SELECT t.*,m.member_code FROM transactions t LEFT JOIN members m USING(member_id) WHERE order_ref IS NOT NULL",
+        projection(m.Transaction, m.Member.member_code)
+        .outerjoin(m.Transaction.member)
+        .where(m.Transaction.order_ref.is_not(None)),
     ):
         pk = r["transaction_id"]
         units = ref.by_tx[pk]
@@ -269,8 +292,8 @@ def save_order(ref, pk, o):
     again = o.get("recheck", {})
     update(
         c,
-        "transactions",
-        "transaction_id",
+        m.Transaction,
+        m.Transaction.transaction_id,
         pk,
         dict(
             fields(o, HEADER, ["paid_at"]),
@@ -290,8 +313,8 @@ def save_order(ref, pk, o):
     )
     replace_rows(
         c,
-        "order_notes",
-        "transaction_id",
+        m.OrderNote,
+        m.OrderNote.transaction_id,
         pk,
         [
             dict(transaction_id=pk, sequence_no=i, reason=x)
@@ -299,21 +322,27 @@ def save_order(ref, pk, o):
         ],
     )
     for entry in o["revisions"]:
-        if rows(
-            c,
-            "SELECT revision_id FROM order_revisions WHERE transaction_id=%s AND revision=%s",
-            pk,
-            entry["revision"],
+        if (
+            c.scalar(
+                sa.select(m.OrderRevision.revision_id).where(
+                    m.OrderRevision.transaction_id == pk,
+                    m.OrderRevision.revision == entry["revision"],
+                )
+            )
+            is not None
         ):
             continue
-        c.execute(
-            "INSERT INTO order_revisions(transaction_id,revision,revised_at,total_rsd) VALUES(%s,%s,%s,%s)",
-            (pk, entry["revision"], dt(entry["time"]), entry["total"]),
-        )
-        rid = c.lastrowid
+        rid = add(
+            c,
+            m.OrderRevision,
+            transaction_id=pk,
+            revision=entry["revision"],
+            revised_at=dt(entry["time"]),
+            total_rsd=entry["total"],
+        ).revision_id
         put(
             c,
-            "revision_items",
+            m.RevisionItem,
             [
                 dict(
                     revision_id=rid,
@@ -330,8 +359,8 @@ def save_order(ref, pk, o):
 def save_unit(c, pk, u):
     update(
         c,
-        "transaction_items",
-        "transaction_item_id",
+        m.TransactionItem,
+        m.TransactionItem.transaction_item_id,
         pk,
         dict(line_values(u), **fields(u, STATE, ["sent", "delivered"])),
     )
@@ -340,20 +369,25 @@ def save_unit(c, pk, u):
 def load_quotes(ref, d):
     c = ref.c
     notes = grouped(
-        c, "quote_notes", "quote_code", "sequence_no", lambda r: r["reason"]
+        c,
+        m.QuoteNote,
+        m.QuoteNote.quote_code,
+        m.QuoteNote.sequence_no,
+        lambda r: r["reason"],
     )
     lines = grouped(
         c,
-        "quote_items",
-        "quote_code",
-        "line_no",
+        m.QuoteItem,
+        m.QuoteItem.quote_code,
+        m.QuoteItem.line_no,
         lambda r: dict(line(ref, r), sku=r["sku"], state="Pending"),
     )
     # A quote opened with a scanned card takes its member from card_scans (3NF).
     for r in rows(
         c,
-        """SELECT q.*,s.member_code AS scanned_member FROM checkout_quotes q
-           LEFT JOIN card_scans s ON s.scan_token=q.scan_token""",
+        projection(
+            m.CheckoutQuote, m.CardScan.member_code.label("scanned_member")
+        ).outerjoin(m.CheckoutQuote.scan),
     ):
         key = r["quote_code"]
         units = lines[key]
@@ -405,7 +439,7 @@ def save_quotes(ref, d):
             continue
         put(
             c,
-            "checkout_quotes",
+            m.CheckoutQuote,
             dict(
                 quote_code=key,
                 admin_id=d.preferences.get("checkout_owners", {}).get(key),
@@ -432,7 +466,7 @@ def save_quotes(ref, d):
         )
         put(
             c,
-            "quote_items",
+            m.QuoteItem,
             [
                 dict(line_values(u), quote_code=key, line_no=i, sku=u["sku"])
                 for i, u in enumerate(q["units"])
@@ -440,7 +474,7 @@ def save_quotes(ref, d):
         )
         put(
             c,
-            "quote_notes",
+            m.QuoteNote,
             [
                 dict(quote_code=key, sequence_no=i, reason=x)
                 for i, x in enumerate(q["reasons"])

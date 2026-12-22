@@ -1,8 +1,13 @@
-"""Shared database connection and supplementary form helpers."""
+"""Shared ORM session and supplementary form helpers."""
 
 from contextlib import contextmanager
+
 from flask import request
+from sqlalchemy import select
+
 from database import transaction
+from models import ProgramSettings
+from orm import add
 
 TABLES = (
     "administrators",
@@ -41,33 +46,20 @@ TABLES = (
 @contextmanager
 def connection():
     with transaction() as db:
-        yield db.cursor
+        yield db.session
 
 
-def rows(c, sql, args=()):
-    c.execute(sql, args)
-    return c.fetchall()
-
-
-def one(c, sql, args=()):
-    c.execute(sql, args)
-    return c.fetchone()
-
-
-def insert(c, table, values):
-    if table not in TABLES:
+def insert(c, model, values):
+    if model.__tablename__ not in TABLES:
         raise ValueError("Unknown table.")
-    keys = tuple(values)
-    c.execute(
-        f"INSERT INTO `{table}` ({','.join('`'+k+'`' for k in keys)}) "
-        f"VALUES ({','.join(['%s'] * len(keys))})",
-        tuple(values.values()),
-    )
-    return c.lastrowid
+    obj = add(c, model, **values)
+    return getattr(obj, model.__mapper__.primary_key[0].key)
 
 
 def lock_program(c):
-    if not one(c, "SELECT id FROM program_settings WHERE id=1 FOR UPDATE"):
+    if not c.scalar(
+        select(ProgramSettings.id).where(ProgramSettings.id == 1).with_for_update()
+    ):
         raise ValueError("Program settings are missing.")
 
 
