@@ -1,6 +1,8 @@
-# AI statement (nacrt)
+# AI statement
 
-> Ovo je nacrt. Uputstvo traži jedan zajednički dokument tima, predat kao **zaseban DOCX ili PDF** do 23. 12. 2026. u 12.00. Proverite svaki red, popunite **[POPUNITI]** i sačuvajte dokument kao DOCX ili PDF. Dovoljan je konkretan opis svrhe, bez dnevnika rada, procenata i samoprocene.
+> Isti sadržaj kao dokument `AI_statement_Program_lojalnosti.docx`, koji se predaje zasebno.
+
+Članovi tima: Božidar Radovanović; Milica Mićić.
 
 ## Opis aplikacije
 
@@ -10,12 +12,15 @@ Aplikacija služi za vođenje programa lojalnosti u maloprodaji. Administrator v
 
 | Deo projekta | Svrha korišćenja AI |
 |---|---|
-| ER model i dijagrami procesa | **[POPUNITI]** (npr. „AI nije korišćen”) |
-| Interfejs (HTML šabloni, CSS, JavaScript) | **[POPUNITI]** |
-| Povezivanje sa bazom i prijava | **[POPUNITI]** |
-| Poslovna pravila bodova, popusta i povraćaja | **[POPUNITI]** |
-| Analiza normalnih formi i prelazak na šemu 6 | Analiza funkcionalnih zavisnosti, predlog razdvajanja tabela i skripta za prelazak postojećih podataka (Codex). |
-| Ispravke 3NF i prelazak na šemu 7 | Provera funkcionalnih zavisnosti na podacima, uklanjanje tranzitivne zavisnosti u `checkout_quotes`, veza kampanje sa kategorijom preko ID-a, skripta za nadogradnju, ispravka greške pri preimenovanju i brisanju kategorije i prateći testovi (Claude). |
-| Ispravke i prelazak na šemu 8 | Poređenje sa drugom verzijom projekta, zabrana menjanja tuđih podataka za prijavu na `/manage`, veza nagrade sa kategorijom preko ID-a, spajanje dva statusa člana u jedan, skripta za nadogradnju i prateći testovi (Claude). |
-| Automatizovani testovi | **[POPUNITI]** |
-| Priprema za predaju | Usklađivanje foldera sa uputstvom, README za pokretanje iz novog foldera, nacrt dokumentacije i izvođenje ručnih provera (Claude). |
+| Dijagram konteksta i dijagrami tokova podataka | Predlog modela. |
+| ER model | Objašnjenje greške. |
+| Interfejs: HTML šabloni, CSS i JavaScript | Sređivanje postojećeg koda, generisanje rute za prikaz stranica, objašnjenje greške i pomoć pri testiranju. |
+| Prijava i povezivanje sa bazom: izrada koda | Generisanje rute, objašnjenje greške i pomoć pri testiranju. |
+| Katalog i kategorije (CRUD) | Predlog modela, generisanje rute, objašnjenje greške i pomoć pri testiranju. |
+| Kupovina, bodovi, popusti i povraćaji | Predlog modela, generisanje rute, objašnjenje greške i pomoć pri testiranju. |
+| Dodatni interfejs /course/ i izveštaji | Predlog modela, generisanje rute, objašnjenje greške i pomoć pri testiranju. |
+| Struktura baze i normalizacija | Analiza funkcionalnih zavisnosti, predlog razdvajanja tabela i skripta za prelazak podataka na šemu 6 (Codex). Provera 3NF, veza kampanja i nagrada sa kategorijom preko ID-a, spajanje statusa člana i skripta za nadogradnju na šeme 7 i 8 (Claude). |
+| Ispravke grešaka i zaštita naloga | Ispravka greške pri preimenovanju i brisanju kategorije i zabrana menjanja tuđih podataka za prijavu (Claude). |
+| Osposobljavanje baze i pokretanje na Windowsu | Objašnjenje greške pri povezivanju sa bazom, pronalaženje pogrešnog imena baze i praznih tabela, izrada skripte pokreni.py za uvoz podataka i pokretanje i podešavanje fajla .gitattributes (Claude). |
+| Automatizovani testovi | Testovi za izmene u šemama 7 i 8 (Claude). Ostali testovi: predlog modela, objašnjenje greške i pomoć pri testiranju. |
+| Ručne provere i dokumentacija | Izvođenje i zapisivanje provera graničnih slučajeva, README i izrada projektne dokumentacije (Claude). |

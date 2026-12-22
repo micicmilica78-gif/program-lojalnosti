@@ -4,13 +4,16 @@
 |---|---|
 | `schema.sql` | Šema 8: 61 osnovna tabela, 9 pogleda, 128 stranih ključeva i 39 CHECK ograničenja |
 | `../schema_upgrade.py` | Nadogradnja postojeće baze sa šeme 6 ili 7 na šemu 8, bez brisanja podataka |
+| `loyalty_xampp.sql` | Probni početni podaci u šemi 8. Uvozi ih `../pokreni.py`, a može i phpMyAdmin |
 | `loyalty_v25_r6.sql` | Probni početni podaci u šemi 7. `install_v25.py` ih uvozi i odmah nadograđuje na šemu 8 |
 
 ## Načini instalacije
 
 Komande se pokreću iz korenskog foldera projekta. Podešavanja veze sa serverom opisana su u glavnom [README](../README.md).
 
-- **Sa probnim podacima (preporučeno).** `python install_v25.py` uvozi `loyalty_v25_r6.sql` u novu bazu i nadograđuje je na šemu 8. Pre uvoza proverava SHA-256 fajla, a postojeću bazu ne prepisuje. Posle ručnog uvoza istog fajla pokrenite `python install_v25.py` da bi baza prešla na šemu 8.
+- **Sa probnim podacima (preporučeno).** `python pokreni.py` uvozi `loyalty_xampp.sql` ako baza `loyalty_v25_r6` ne postoji ili je prazna, pa pokreće aplikaciju. Bazu koja već ima podatke ne menja. Administrator `admin` ima probnu lozinku `1234`.
+- **phpMyAdmin.** Izaberite **Import** i fajl `loyalty_xampp.sql`. Uvoz zamenjuje postojeće tabele baze `loyalty_v25_r6`.
+- **Skripta `install_v25.py`.** `python install_v25.py` uvozi `loyalty_v25_r6.sql` u novu bazu i nadograđuje je na šemu 8. Pre uvoza proverava SHA-256 fajla, a postojeću bazu ne prepisuje. Posle ručnog uvoza istog fajla pokrenite `python install_v25.py` da bi baza prešla na šemu 8. Skripta šalje ceo fajl u jednom paketu, pa `max_allowed_packet` na serveru mora da bude veći od veličine fajla (oko 1,3 MB). XAMPP na Windowsu podrazumevano ima 1 MB, pa tamo koristite `pokreni.py`.
 - **Prazna baza.** `python init_database.py` sa novim imenom baze u `LOYALTY_DB_NAME`, zatim `python provision_accounts.py --username admin --email admin@example.test` za prvog administratora.
 
 `python verify_v25.py` proverava reference i poklapanje salda bodova u izabranoj bazi.

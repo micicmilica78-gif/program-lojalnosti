@@ -6,8 +6,8 @@
 
 | Član | Način rada (bez AI / kombinovano / pretežno uz AI) |
 |---|---|
-| **[POPUNITI]** Ime i prezime, broj indeksa | **[POPUNITI]** |
-| **[POPUNITI]** Ime i prezime, broj indeksa | **[POPUNITI]** |
+| Božidar Radovanović | **[POPUNITI]** |
+| Milica Mićić | **[POPUNITI]** |
 
 ## Lista zadataka
 

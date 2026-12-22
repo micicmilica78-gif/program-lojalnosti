@@ -2,6 +2,7 @@
 
 Flask aplikacija za vođenje programa lojalnosti u maloprodaji. Prati članove, kupovine, bodove, popuste, nagrade i povraćaje. Podaci se čuvaju u relacionoj bazi MariaDB (MySQL).
 
+- Članovi tima: Božidar Radovanović i Milica Mićić.
 - Tehnologije: Python, Flask, Jinja2, HTML, CSS, vanilla JavaScript, MariaDB preko biblioteke PyMySQL.
 - Opis problema, korisnika, izabranog obima i veze sa modelima: [docs/PROJEKAT.md](docs/PROJEKAT.md).
 - Model baze (tabele, ključevi, veze): [docs/DATABASE_MODEL.md](docs/DATABASE_MODEL.md) i [database/schema.sql](database/schema.sql).
@@ -159,4 +160,4 @@ Na Windowsu u PowerShellu prvo izvršite `$env:LOYALTY_DB_NAME="rs_test_proba"; 
 
 ## Ograničenja
 
-Plaćanje, dostava, slanje poruka i odobravanja su lokalne simulacije. Aplikacija nije povezana sa stvarnim platnim servisom ni sa servisom za slanje poruka. Detalji o obimu su u [docs/PROJEKAT.md](docs/PROJEKAT.md).
+Plaćanje, dostava, slanje poruka i odobravanja su lokalne simulacije. Aplikacija nije povezana sa stvarnim platnim servisom ni sa servisom za slanje poruka. Zahtev za zaboravljenu lozinku je samo prikaz i ne čuva se. Lozinku zaposlenog resetuje administrator. Detalji o obimu su u [docs/PROJEKAT.md](docs/PROJEKAT.md).

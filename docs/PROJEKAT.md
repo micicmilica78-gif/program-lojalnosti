@@ -94,5 +94,6 @@ Pretraga i filteri postoje u katalogu, kategorijama, zalihama, popustima, transa
 ## Ograničenja
 
 - Plaćanje, dostava, poruke i odobravanja su lokalne simulacije.
+- Zahtev za zaboravljenu lozinku je samo prikaz i ne čuva se. Lozinku zaposlenog resetuje administrator.
 - Jedan program lojalnosti i fiksna vrednost boda prema pravilima V2.5.
 - Početni podaci su probni i ne predstavljaju stvarne osobe.
