@@ -6,8 +6,8 @@
 
 | Član | Način rada (bez AI / kombinovano / pretežno uz AI) |
 |---|---|
-| Božidar Radovanović | **[POPUNITI]** |
-| Milica Mićić | **[POPUNITI]** |
+| Božidar Radovanović | kombinovano |
+| Milica Mićić | kombinovano |
 
 ## Lista zadataka
 
@@ -16,6 +16,7 @@
 | Analiza i ER model | **[POPUNITI]** | Završeno | Pregled modela |
 | Dijagrami konteksta i tokova podataka | **[POPUNITI]** | Završeno | Pregled modela |
 | Šema baze i normalizacija (3NF) | **[POPUNITI]** | Završeno | `verify_v25.py`, testovi sa bazom |
+| Prelazak na SQLAlchemy ORM | Božidar | Završeno | `tests/test_orm.py` |
 | Povezivanje sa MariaDB bazom i prijava | **[POPUNITI]** | Završeno | Ručna provera K4 |
 | Katalog i kategorije (CRUD) | **[POPUNITI]** | Završeno | Ručne provere K5–K7 |
 | Kupovina, bodovi i povraćaji | **[POPUNITI]** | Završeno | Automatizovani testovi |
