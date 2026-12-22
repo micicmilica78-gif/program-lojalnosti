@@ -16,11 +16,11 @@ Za lokalnu proveru potrebni su Git, Python sa modulom `venv` i pokrenut MariaDB 
 
 ### 1. Preuzmite radnu kopiju
 
-Iz korena lokalnog Git repozitorijuma pokrenite sledeće komande. Ciljni direktorijum treba da bude nov. Ako već imate svež klon, otvorite terminal u folderu sa `app.py` i nastavite od koraka 2.
+Pokrenite sledeće komande u folderu u kom želite projekat. Ako već imate svež klon, otvorite terminal u folderu sa `app.py` i nastavite od koraka 2.
 
 ```sh
-git clone --no-local . ../Program-lojalnosti
-cd ../Program-lojalnosti
+git clone https://github.com/micicmilica78-gif/program-lojalnosti.git
+cd program-lojalnosti
 git status --short
 ```
 
@@ -39,6 +39,8 @@ U Windows PowerShell-u koristite sledeće komande.
 py -3 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
+
+Ako PowerShell javi da je pokretanje skripti onemogućeno, preskočite aktivaciju i u narednim komandama umesto `python` pišite `.\.venv\Scripts\python.exe`.
 
 Posle aktivacije okruženja na oba sistema proverite verziju Pythona i instalirajte pakete iz [requirements.txt](requirements.txt).
 
